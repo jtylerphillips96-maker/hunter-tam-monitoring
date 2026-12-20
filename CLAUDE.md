@@ -22,6 +22,8 @@
    - `1. Research/take-home.md`: the assignment, line by line with IDs (C1–C4, A1–A4, D1.1–D2.14)
    - `1. Research/context-notes.md`: Tyler's nuances and requirements
    - `1. Research/hunter-today.md`: what Hunter already ships, customer voice, competitors
+   - `1. Research/vendor-monitoring.md`: what vendors offer for monitoring, data sources per signal, build vs. vendor
+   - `1. Research/monitoring-economics.md`: cost at 200K accounts, Parallel, Flex Credits, standards, marketplace take rates, signal evidence
    - `1. Research/job-description.md`: the role (owns Data Gateway)
    - `2. Product/interview-questions.md`: the approved interview
 2. **NEVER delete or clean** `1. Research/`, `2. Product/`, `3. Design/` or `4. Prototype/`. The context was prepared before this session.
@@ -111,7 +113,7 @@ When Tyler types `/setup`, run this pipeline. Each phase ends with a short confi
 Use **exactly** the questions in `2. Product/interview-questions.md` (20 questions, 5 rounds).
 
 - Ask **one question at a time**. Show the question, its *Recommended* bullets, and its *Follow-ups*.
-- Use `hunter-today.md` and `context-notes.md` to sharpen the recommendations, and say when a recommendation comes from research.
+- Use `hunter-today.md`, `vendor-monitoring.md`, `monitoring-economics.md` and `context-notes.md` to sharpen the recommendations (especially Q10, Q14, Q15 and Q17), and say when a recommendation comes from research.
 - **Q6–Q9 (the three signals and the morning brief):** work through them in depth. Ask the follow-ups one by one until each signal and both accounts are fully specified. Push for concrete examples: real titles, a real transcript passage, real thresholds.
 - After each answer: confirm in one or two lines what you understood, log it in `decisions.md`, and update `coverage.md`.
 - Push back when an answer conflicts with the research, the take-home or an earlier decision.

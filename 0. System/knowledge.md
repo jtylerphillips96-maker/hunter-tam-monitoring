@@ -39,6 +39,22 @@ Sources: `1. Research/take-home.md`, `job-description.md`, `context-notes.md`, `
 ## Business model
 - **Flex credits:** customers consume credits. Vendor enrichment is a **pass-through** charge invoiced to the admin, and vendors are paid monthly against consumption.
 
+## Vendor monitoring landscape (public research: `1. Research/vendor-monitoring.md`)
+- **Push exists but is narrow.** ZoomInfo webhooks only cover updates to records you already enriched via API (add-on required). Scoops, intent and news are pulled. ZoomInfo's signal catalog already names all three take-home signals.
+- **Hiring surges are the best-served signal.** TheirStack and PredictLeads sell per-event webhooks on saved searches or followed companies. Coresignal, LinkUp, Lightcast and Revelio sell daily or weekly feeds. Dedup matters: Lightcast removes up to 80% of postings as duplicates.
+- **Job changes are contact watchlists re-checked in batches** (weekly to monthly), not real time: UserGems, Clay, Unify, Coresignal webhooks. The source is mostly LinkedIn-derived.
+- **Earnings calls cover a small slice of a TAM.** The largest IR API covers about 18k companies (≤9% of 200K accounts). Private companies need substitutes: press releases, news, investor events.
+- **LinkedIn is a hard wall** (partner program closed, scraping litigation). **GDPR Art. 14** notice obligations apply to compiled person data.
+- **Hunter would build:** a TAM and champion registry synced to vendors, webhook receivers and pollers in the Gateway, a common signal schema, entity resolution and dedup, LLM relevance scoring, the write path as signal events (not new Leads), and cost, provenance and GDPR guards.
+
+## Monitoring economics (public research: `1. Research/monitoring-economics.md`)
+- **The model call is cheap; fresh evidence is the cost.** A small model screening 200K accounts daily is about $1.5K/mo (about $735 with batch). A funnel (rules → small → frontier) is about $6K/mo. A frontier model on everything is $56–113K/mo. All at list prices `[assumption: token counts]`.
+- **Parallel Monitor API:** scheduled watches that push events to webhooks with citations and confidence, at $3–25 per 1K runs. Daily on 200K accounts is about $18K/mo, or about $5.7K tiered (daily for the top 40K, weekly for the rest).
+- **Flex Credits:** $0.005 per credit. An Agentforce action is 20 credits ($0.10), so one action per account per day is about $600K/mo. **Screening must run below the agent layer.** "Leads Worked" (400 credits, $2) is a precedent for per-account pricing.
+- **Marketplace take rates:** AWS Data Exchange 3% (down to 1.5%), AppExchange 15–25%. Clay doesn't charge for empty enrichments.
+- **Standards:** a CloudEvents envelope, Standard Webhooks (HMAC, idempotency key, retries), AsyncAPI. Entity IDs: D-U-N-S, LEI, domain, LinkedIn URL. Plus confidence, evidence links, vendor attribution and billing fields.
+- **Evidence that signals work is weak and mostly vendor-reported** (champion "win more" claims, intent false positives). Gartner: overwhelmed sellers are 45% less likely to hit quota (unconfirmed snippet).
+
 ## Cost and implementation notes
 - 200K accounts with an LLM call each may not be expensive, but monitoring has to stay cost efficient.
 - A cheaper path to explore: **Parallel** (web research API) plus a **decision model**.

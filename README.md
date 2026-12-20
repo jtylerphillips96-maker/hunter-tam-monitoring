@@ -33,7 +33,7 @@ Every product decision is logged with its rationale in `2. Product/decisions.md`
 CLAUDE.md               # The workflow engine Claude follows
 KICKOFF.md              # Prompt that starts the recorded session
 0. System/              # My context: background, writing voice, Hunter knowledge, lessons
-1. Research/            # Take-home (line by line), JD, context notes, Hunter-today research
+1. Research/            # Take-home (line by line), JD, context notes, public research (Hunter today, vendor monitoring, economics)
 2. Product/             # Interview questions, decisions, spec, coverage, SKILL.md, evals, one-pager
 3. Design/              # Design spec (Salesforce Lightning Design System)
 4. Prototype/           # Next.js + SLDS prototype
