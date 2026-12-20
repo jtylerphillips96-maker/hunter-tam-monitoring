@@ -1,39 +1,33 @@
 # Lessons Learned
 
 <!--
-  Carries forward across projects. Accumulates rules about building
-  strong PRDs, prototypes, and running the /setup flow.
-
-  After every correction from the user, add a rule here.
+  Carries forward across projects. After every correction from Tyler, add a rule here.
   Review at session start.
-
-  Format:
-  ## Rules
-  - **[Category]**: What went wrong → rule to prevent it
+  Format: - **[Category]**: What went wrong → rule to prevent it
 -->
 
 ## Rules
 
-- **Research Analysis — Quantitative**: After reading all research screenshots and data files, you MUST generate a master quantitative insights file (`1. Research/quantitative-insights.md`) before starting the product interview. Go through every single screenshot and chart in detail — read every axis, every number, every trend. Extract specific data points, not summaries. This file becomes the single source of truth for all numbers cited in the PRD.
+- **Never wipe prepared context**: the original template's `/setup` deleted `1. Research/` and `2. Product/`. → Never clean folders in this project. The context is prepared before the session.
 
-- **Research Analysis — Qualitative**: After reading all qualitative research (transcripts, support tickets, interview notes), you MUST generate a master qualitative insights file (`1. Research/qualitative-insights.md`) with categorized friction points, verbatim user quotes with attributions, and sentiment patterns. This file becomes the single source of truth for all quotes and user evidence cited in the PRD.
+- **Questions stay generic**: leading questions (for example, naming the personas in the question) steer Tyler's answer. → Ask a generic question, then put *Recommended* bullets (from the take-home or research) and *Follow-ups* underneath.
 
-- **Research Analysis — Order of Operations**: Generate both master insight files FIRST, before any product interview questions. Never cite a number or quote in the PRD without first verifying it exists in the master insight files. When the user corrects a number, go back to the source screenshots and fix the master file.
+- **One by one**: Tyler reviews decisions one at a time. → Present one question or decision, wait for approval or edits, then move on. Never batch.
 
-- **PRD Format**: Use the requirements table format with Priority, Requirement, Acceptance Criteria, and Jira columns. Group requirements under workstream headers. Problem framing uses user quotes as headers. No abstract milestones — everything maps to specific acceptance criteria. Keep "What are we proposing at a high-level" as a concise numbered list of workstreams, not a narrative. Excludes section stays brief.
+- **Interview depth on signals**: broad answers to Q6–Q9 (signals and the morning brief) leave the prototype vague. → Ask follow-ups one by one until there are concrete titles, thresholds, a real transcript passage, and both morning accounts fully specified.
 
-- **Folder Cleanup**: Never use shell glob expansion (`rm -rf "dir/"*`) for cleanup — it fails silently with spaces in paths on zsh. Use `find <dir> -mindepth 1 -delete` instead. Always verify with `ls` after cleanup and confirm to user.
+- **Evidence before claims**: never cite a number or quote that doesn't exist in `1. Research/`. → Mark unvalidated numbers `[assumption]`, and never invent customer quotes.
 
-- **Phase 0A — Source Collection Rhythm**: After pulling each research source, confirm what was saved and ask "What's your next source, or are we ready to move on?" Don't rush past research collection. Users add sources one at a time over multiple turns.
+- **Build on Hunter today**: re-proposing shipped features wastes the reader's time. → Check `hunter-today.md` before proposing a feature, and say what we extend.
 
-- **Phase 0A — MCP is the Default**: Always mention MCP source pulling (Notion, Slack, Figma, Glean, Granola) as the primary option for importing research. Users shouldn't need to export and drop files — they can give links and Claude pulls directly.
+- **Coverage before build, audit at the end**: requirements get missed in long sessions. → Map every take-home ID in `coverage.md` before building, and do a line-by-line audit before submitting.
 
-- **Phase 0B — Figma Requires Specific Nodes**: `get_design_context` needs a specific component/layer node URL, not a top-level file link. Always ask for a link to a specific component (button, card, etc.). Offer three paths: design system library, feature Figma files, or skip/derive later.
+- **Quorum checkpoint**: before the interview, summarize the context and name the gaps explicitly. Let Tyler decide whether to proceed.
 
-- **Large Files with Base64**: Google Docs exported as .md often contain embedded base64 images (200KB+). Strip base64 data before saving to `1. Research/`. Keep alt text and captions.
+- **Show before publishing**: always show the full one-pager and get Tyler's approval before creating the Google Doc.
 
-- **Interview Questions 10 & 13**: These are too broad for single answers. Q10 (solution overview) should be workstream-by-workstream. Q13 (what are we building) should be component-by-component. Ask for one at a time, then "what's next?" until done.
+- **Large files**: strip base64 image data from imported docs before saving to `1. Research/`. Keep alt text.
 
-- **Quorum Checkpoint**: Before starting the product interview (Phase 1), pause and assess research coverage: problem evidence, quantitative data, user quotes, competitive context. Call out gaps explicitly. Let the user decide whether to add more or proceed.
+- **Public sources only**: non-public context can slip into notes during planning. → Use only public sources plus Tyler's general expertise. Never record employer-internal or partner-confidential information (research, metrics, customer data, partner terms, roadmaps). When in doubt, ask Tyler and mark the point `[assumption]`.
 
-- **PRD Edits Before Notion**: Always show the complete PRD and ask for edits BEFORE publishing to Notion. Don't rush from draft to publish.
+- **Private content stays out**: this repo is shared with Salesforce. → Never copy personal or past-employer content into it. Writing samples are used for style only.

@@ -33,7 +33,7 @@
 <!-- Does the architecture make sense? Any friction with naming or organization? -->
 
 ## MCP Integrations
-<!-- Figma, Notion, Slack — what works, what breaks, what's missing? -->
+<!-- Google Drive, Vercel — what works, what breaks, what's missing? -->
 
 ## Context Window & Performance
 <!-- Where does Claude lose track? What causes context bloat? -->
