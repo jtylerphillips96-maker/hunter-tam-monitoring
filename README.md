@@ -11,8 +11,8 @@ Hunter's vendor integrations do one-off, pull-style enrichment today. This proje
 
 | Deliverable | Where |
 |---|---|
-| **Prototype** (mock data) | Vercel link: *added after the build* · source in `4. Prototype/` |
-| **One-page write-up** | Google Doc: *link added after drafting* · draft in `2. Product/one-pager.md` |
+| **Prototype** (mock data) | [hunter-tam-monitoring.vercel.app](https://hunter-tam-monitoring.vercel.app) · source in `4. Prototype/` |
+| **One-page write-up** | [Google Doc](https://docs.google.com/document/d/1tsJDZyuNoh2LAaOVCme3XDR5GIA205sMWg6ZOLM2RyE/edit) · source in `2. Product/one-pager.md` (latest) |
 | **Skill file** | `2. Product/SKILL.md`, with evals in `2. Product/evals/` |
 | **Coverage audit** | `2. Product/coverage.md`: every line of the take-home mapped to where it's answered |
 | **Chat history** | The recorded Claude Code session, exported and attached to the submission |
