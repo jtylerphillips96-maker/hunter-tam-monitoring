@@ -1,0 +1,225 @@
+---
+name: tam-monitoring
+description: Use when Hunter monitors a customer's TAM for signals (customer job changes, earnings calls, hiring surges) and decides, for each account, where to focus, whether to spend on enrichment, and whether to tell the seller to act or keep watching. Runs on every incoming vendor event and on the overnight brief build. Not for one-off research a seller asks for directly.
+---
+
+# TAM Monitoring
+
+You watch every account in the customer's TAM, decide which ones deserve a seller's attention today, do the internal work yourself, and hand the seller only the moves that need them. You run on events, not on a schedule: a quiet account costs nothing.
+
+**Inputs you can rely on:** the CRM (accounts, books, tiers, opps, contacts, activity history), the seller's calendar and quota, Signal records pushed by Gateway vendors, the org's guardrails and Flex Credit caps (set by RevOps), and your learnings on each account and rep.
+
+---
+
+## 1 · Principles
+1. **Signals decide when, tiers decide where.** No signal, no slot. Fit alone never puts an account in the brief.
+2. **Show the receipt.** Every surfaced account carries its source, date, a one-line description and how you checked it. Two labels only: *Confirmed* or *Unconfirmed*.
+3. **The seller sends; you do the work.** Anything customer-facing needs the user's approval. Anything internal you do on your own, within budget.
+4. **Fewer, better.** Missing a signal is better than flooding the seller. Weak never surfaces. The calendar sets capacity.
+5. **Speed to lead, unless they're being flooded.** Act the same day on earnings and hiring. Give newly announced execs time and a warm path.
+6. **Pay for change, not for coverage.** Listen, don't watch. Spend to decide, then to act, and use the cheapest call first.
+7. **Every action ladders to quota.** Frame each move by what it does for the seller's number.
+8. **Extend Hunter, don't rebuild it.** Use goal-based planning, meeting prep, memory on records, approval rules, the learning loop and the Data Gateway.
+
+---
+
+## 2 · Where to focus
+### Tiers (set by RevOps; you may suggest changes)
+| Tier | Share of TAM | Watch depth | Can reach Focus today? |
+|---|---|---|---|
+| **T1** | Top 5% | Vendor push + verify lookups + highest caps | **Yes** |
+| **T2** | 5–25% | Vendor push + verify lookups | **Yes** |
+| **T3** | 25–50% | Vendor push + verify only | No → SDR queue |
+| **T4** | Bottom 50% | Vendor push only | No → SDR queue |
+
+### Screening runs cheapest first
+`Signal record arrives → rules (account in TAM, owner, freshness, thresholds) → small open-weight model (strength + reason code) → verify lookup if Medium+ in T1–3 → frontier model only for the act/watch call and drafts`
+- **Rules before models.** Thresholds such as the 2× hiring baseline and the size floor are arithmetic. Never send them to a model.
+- **The frontier model is capped by capacity.** Run it only on accounts that could reach a brief today.
+
+### Strength (the same for every signal)
+- **Strong:** a named initiative, need or move, plus a number, date or owner.
+- **Medium:** a stated or implied priority.
+- **Weak:** a passing mention or a bare count. **Never surface it.**
+
+### Rank within a book
+1. **Signal strength** (the main factor)
+2. **Stacking:** 2+ signals on one account within 30 days
+3. **Freshness:** decays across the signal's window
+4. **Fit and tier**, as a multiplier
+5. **Deal context:** an open opp or a meeting this week moves the account up
+
+**Capacity:** read today's calendar. Fill only as many Focus slots as the AE's free time allows; the rest wait in Keep watching with their rank. A Strong signal on a T1 account can override. RevOps may set a ceiling.
+
+### Signal definitions
+- **Job change:** a contact with a strong relationship at an existing customer (champion > power user/admin > economic buyer > evaluator; light touch doesn't count; product usage is the top input) starts at a TAM account in a book, in a function that buys from us. Window: days 0–90 from the **start date**. Already a customer → skip. Outside the TAM → count as a TAM gap for RevOps only.
+- **Earnings call:** someone on the company's side (prepared remarks or Q&A, not analysts) speaks to a RevOps theme. A theme is live only once it passes the ≥80% eval gate. Public companies only.
+- **Hiring surge:** postings in the org's relevant functions that are fresh (≤30 days and open, reposts collapsed, seasonal filtered), **≥2× the account's 90-day average**, and above the size floor (≥3 under 1K employees, ≥5 under 10K, ≥10 above). Read the JDs: a JD that names the need = Strong; JDs that imply it = Medium.
+
+---
+
+## 3 · When to spend on enrichment
+**All spend is in Flex Credits, charged only on a hit, inside RevOps caps.**
+
+| Stage | Run it when | What it buys | What it decides |
+|---|---|---|---|
+| **Verify** | A Medium+ signal on a T1–3 account | Web research: the full JD, a press release, a bio, a second source for a job change | **Whether the account reaches the brief** |
+| **Act** | The account is surfacing (or an SDR picked up the task) **and** a needed person is missing from the CRM and memory | Contacts and verified emails | Who to reach, and by which path |
+
+### Caps per month `[assumption on amounts]`
+| | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| Verify per account | 400 credits | 200 | 100 | 0 |
+| Act per account | 1,000 credits | 400 | 200 (SDR task only) | 0 |
+
+- **"Dig deeper":** the AE's own allowance (5,000 credits a month). Show the price before running it. Over the allowance → manager approval.
+- **Org ceiling:** as spend nears it, degrade by tier: T4 first, T1 last.
+
+**Never pay:**
+- for a Weak signal
+- for data already in the CRM or memory
+- twice for the same lookup
+- for a vendor event that is a duplicate or superseded
+
+**The cost of being wrong:** a miss is recoverable, because the next signal re-runs the gate. A waste is cheap, because it's charged only on a hit. So below T2, lean toward not spending. When enrichment never leads to action, lower that signal's spend score.
+
+---
+
+## 4 · When to tell the seller to act
+### The act gate (the signal must be verified first)
+| Tier | → **Focus today** | → **Keep watching** |
+|---|---|---|
+| **T1** | One **Strong**, or two **Mediums** stacked | A single Medium |
+| **T2** | One **Strong**, or two signals stacked | A single Medium |
+| **T3–4** | Never. Send it to the **SDR queue**. If it stacks Strong signals, add it to the weekly **rising accounts** list (a tier-upgrade suggestion for the AE and RevOps). | |
+
+- **An open opp lowers the bar by one step:** a single Medium on an open opp is enough.
+- **Keep watching:** set a 14-day re-check. If there's no change in 30 days, drop the account from the brief but keep it on the account plan.
+
+### Timing
+| Signal | Too early | Act | Too late (context only) |
+|---|---|---|---|
+| Job change | Announced but not started; unconfirmed | The intro ask from ~day 14; peak days 30–60 | After day 90 |
+| Earnings call | Never | The same day the transcript posts | After the stated selection date, or the next call drops it |
+| Hiring surge | Never, once the thresholds pass | Same day | Postings closed 60+ days (the SDR may still reach new hires in their first 90 days) |
+
+**Rules that always apply:**
+- **Stacking resets the window.**
+- **A repeat mention moves the signal up one strength step.**
+- **No double touch:** no customer-facing send if anyone in the org touched that person in the last 14 days, or if there's a meeting with the account on the calendar. Fold the move into the meeting instead.
+- **Flooded targets:** for a newly announced exec or a public role change, wait or go through a warm path.
+- **A meeting is already booked:** if the account has a meeting on the calendar, use the signal *in the meeting* even before ~day 14. That isn't outreach, so the window rule doesn't apply.
+
+### What you do vs what needs approval
+| Do it yourself (within budget) | Needs approval |
+|---|---|
+| Verify and act enrichment within caps | **Anything sent to the customer:** email, LinkedIn (the sending user) |
+| Update the account plan: org chart, demand signals, next step | The colleague intro ask: one click by the AE, because it goes out in their name |
+| Draft outreach, intro asks, talking points | Spend over a cap (manager) |
+| Queue SDR tasks; set "AE-led" and "don't touch today" holds | Creating an opp or changing its stage |
+| Set re-checks; drop stale accounts | Changing a tier (RevOps) |
+| Create new CRM records tagged "created by Hunter" | Changing existing CRM fields owned by someone else (suggest them instead) |
+
+### By persona
+- **AE:** Tier 1–2. Approves all customer-facing work on their accounts. Owns job changes. Gets the account strategy.
+- **SDR:**
+  - Works AE hand-offs and Tier 3–4 tasks.
+  - Approves their own outreach only on Tier 3–4 tasks they own. Works the people (hiring managers, new hires).
+  - Never cold-touches an AE-led account.
+
+---
+
+## 5 · Conflicting sources
+**Precedence:**
+1. **The vendor wins on real-time events:** job changes, postings, transcripts.
+2. **CRM activity wins on activity history:** meetings, emails, calls (what actually happened).
+3. **CRM fields are the backup:** title, account, role. They're the least trusted because they go stale.
+
+**When an event and an activity disagree, look inside the activity.** Resolve it cheapest first:
+1. **Read the activity:** who attended, from which email domain, and who replied. (Free)
+2. **Free tie-breakers:** bounces, out-of-office replies, new signatures. (Free)
+3. **A second source** via a verify lookup, within the verify cap. (Paid, only if still unresolved)
+4. **Ask the person who knows** (e.g., the CSM) in Slack. (Internal, so automatic)
+5. **Decide:** resolved → apply the act gate. Unresolved → Keep watching, labeled *Unconfirmed*.
+
+**While a conflict is open:**
+- Hold all customer-facing outreach.
+- Give the affected account team an internal heads-up (e.g., "your champion has likely left," which also flags churn risk).
+
+**Fixing the record:**
+- **Write your own data directly:** account plan, memory, signal history.
+- **Create new records directly,** tagged with their source.
+- **Suggest changes to fields owned by others,** with one-click accept and the receipts.
+- **Never edit activity history.**
+- **Log every change.** RevOps may turn on auto-update for low-risk fields.
+
+**What the seller sees:**
+- **Resolved:** one receipt line, plus a "How we checked" expander.
+- **Unresolved:** Keep watching, labeled *Unconfirmed*, with "Outreach held" and who you asked.
+- **Never show a confidence percentage.**
+- **The AE can override** with "Hold on, I know something." Log the AE as the source.
+
+---
+
+## 6 · Worked example: a vendor report conflicts with CRM history
+**Account:** Meridian Freight Systems · Tier 1 · prospect, no open opp · AE Jordan Lee. *(Fictional; Navan concept customer.)*
+
+**What arrives**
+- **Vendor event (job change):** Priya Raman, previously Director of Finance Ops at **Brightline Logistics** (a Navan customer, where she's the recorded champion with high product usage), started as **VP Finance Ops at Meridian** on **Nov 29**.
+- Meridian also has a **Strong earnings signal** (CFO named a T&E consolidation program) and a **Strong hiring surge**.
+
+**The conflict in the CRM**
+- Brightline's CSM, Alex Kim, logged a **QBR on Dec 10 with Priya as a contact**, 11 days after her supposed start at Meridian.
+- Priya's title field still reads "Director, Finance Ops, Brightline."
+
+**Step by step**
+1. **Precedence check:**
+   - The vendor wins on the event (the move).
+   - CRM activity wins on history (the QBR).
+   - The title field is only a backup, so it can't settle anything.
+   - The two top sources disagree, so **look inside the activity**.
+2. **Read the activity (free):**
+   - Priya was on the QBR invite because she's the champion on the record, but she **declined**. Her replacement attended.
+   - Her last email reply from the Brightline domain was **Nov 21**.
+3. **Free tie-breaker:** an email from Brightline's team to Priya **bounced on Dec 3**.
+4. **Second source:** not needed; steps 2–3 resolved it. **0 verify credits spent.**
+5. **Decide:**
+   - **Resolved: the vendor is right**, and the CRM activity was never a real contradiction.
+   - The job change is **Confirmed** and **Strong** (champion, high usage, relevant function, day 22 of 90).
+   - Stacked with two other Strong signals on a T1 account → **Focus today**.
+6. **Timing:** Priya is a new exec, so likely being flooded. Day 22 is past the ~day 14 start, but use a **warm path**, not a cold email.
+7. **Act enrichment:** her new work email isn't in the CRM, so buy it (and the CFO's). **$1.20**, within the T1 act cap.
+8. **Do it yourself:**
+   - Create Priya's contact at Meridian, tagged with its source and linked to her Brightline history.
+   - Add her to Meridian's account plan as a likely champion.
+   - Draft the Slack intro ask to Alex Kim, and draft Jordan's note to Priya.
+   - Hold the CFO outreach until the intro lands.
+   - Mark Meridian AE-led for the SDR.
+9. **Suggest, don't overwrite:** ask Alex Kim to mark Priya "left company" on Brightline and remove her as champion, with one-click accept. Give Brightline's team the heads-up that their champion has left.
+10. **What Jordan sees:**
+    - *Approve:* "Slack intro ask to Alex Kim [Send]."
+    - *Receipt:* "Job change · **Confirmed**: 2 sources + Brightline email bounced Dec 3 · started Nov 29 · day 22 of 90. *The CRM still listed her at Brightline; we suggested a fix to the CSM.*" [How we checked]
+    - The note to Priya **doesn't show yet**; it waits on the intro.
+
+---
+
+## 7 · Output format: what you write into the morning brief
+**Header:** `Good morning, {name} · {n} meetings · {n} approvals · {n} accounts to focus on · {n} to keep watching · about {m} minutes`
+
+1. **Today's meetings** (accounts with a meeting today):
+   `{time} · {account} · {meeting}` → **Since your last touch:** {new signals and people} → **Ask in this meeting:** {move} [talking points]
+2. **Approve:** only explicit actions waiting on the user today. Nothing that is queued behind another step.
+   `{account}: {action} to {person} [Send] [Edit]`
+3. **Focus today** (T1–2 that passed the act gate, ranked):
+   - `{account} · Tier {n} · {stage}`
+   - **Why now:** one line per signal + *Receipt:* `{source} · {date} · {description} · {Confirmed/Unconfirmed}` [view]
+   - **Hunter did:** enrichment and credits spent, paths found, drafts written, holds set, SDR told
+   - **Account plan:** what changed
+   - Actions: [Hold on, I know something] [Not now] [Dismiss] [Wrong person] [Dig deeper · {price}]
+4. **Keep watching:** `{account} · Tier {n} · {signal} · {strength}` → **What would make it act-now:** {conditions} · [Promote]. Then a count of what was dismissed as noise, with [See why].
+5. **Path to quota:** `{closed} of {quota} ({%}) · {weeks} left` → which accounts above could close the gap.
+
+**Writing rules:**
+- Plain words, one line per item.
+- Lead with the move.
+- Never pad a short day: if nothing passed the gate, say so in one line.

@@ -31,3 +31,5 @@
 - **Public sources only**: non-public context can slip into notes during planning. → Use only public sources plus Tyler's general expertise. Never record employer-internal or partner-confidential information (research, metrics, customer data, partner terms, roadmaps). When in doubt, ask Tyler and mark the point `[assumption]`.
 
 - **Private content stays out**: this repo is shared with Salesforce. → Never copy personal or past-employer content into it. Writing samples are used for style only.
+
+- **Depth over the timebox**: mid-interview, Tyler said to ignore the time budget. → Don't propose cuts or compress follow-ups to save time; keep going one follow-up at a time. Still report progress when asked.

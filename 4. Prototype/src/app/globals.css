@@ -1,0 +1,57 @@
+/* Custom CSS only where SLDS has no blueprint. */
+body { background: #f3f3f3; margin: 0; }
+.app { min-height: 100vh; }
+.page { max-width: 1280px; margin: 0 auto; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: #0176d3; color: #fff; font-weight: 700;
+}
+.concept-banner { justify-content: flex-start; }
+.receipt { margin-top: 2px; }
+.receipt .confirmed { color: #2e844a; font-weight: 600; }
+.receipt .unconfirmed { color: #a96404; font-weight: 600; }
+.assumption { color: #706e6b; font-size: 0.75rem; font-style: italic; margin-left: 4px; }
+.passage { background: #fff; border-left: 4px solid #2e844a; padding: 0.75rem 1rem; font-size: 0.95rem; line-height: 1.6; }
+.passage.miss { border-left-color: #c9c7c5; }
+.passage mark { background: #d8f0dd; padding: 0 2px; border-radius: 2px; }
+.signal-row { border-top: 1px solid #e5e5e5; padding: 0.5rem 0; }
+.signal-row:first-child { border-top: none; }
+.list-plain li { margin-bottom: 0.25rem; }
+.list-dots li { list-style: disc; margin-left: 1.25rem; margin-bottom: 0.2rem; }
+.kpi { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.section-gap > * + * { margin-top: 1rem; }
+.compare th, .compare td { vertical-align: top; white-space: normal !important; }
+.step-done { color: #2e844a; }
+.slds-page-header__name-meta, .slds-page-header__name-meta * { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.persona-bar { border-left: 3px solid #0176d3; padding-left: 0.5rem; }
+.move-row { display: flex; gap: 0.75rem; align-items: flex-start; border-top: 1px solid #e5e5e5; padding: 0.75rem 0; }
+.move-row:first-child { border-top: none; }
+.move-time { min-width: 3.5rem; font-weight: 700; color: #0176d3; }
+.acct-row { border-top: 1px solid #e5e5e5; }
+.acct-row:first-child { border-top: none; }
+.acct-head { width: 100%; text-align: left; background: none; border: none; padding: 0.75rem 0; cursor: pointer; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.acct-head:hover { background: #f8f8f8; }
+.acct-body { padding: 0 0 0.75rem 1.5rem; }
+.header-stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.header-stats div strong { display: block; font-size: 1.25rem; }
+.slack-preview { border-left: 4px solid #611f69; background: #fff; padding: 0.5rem 0.75rem; display: grid; gap: 0.35rem; font-size: 0.875rem; }
+.more-menu { position: relative; display: inline-block; }
+.more-menu .slds-dropdown { display: block; }
+
+/* Hunter look, inferred from the public Salesforce Hunter page (screenshots): navy headings,
+   blue figures, rounded white cards on a soft teal gradient, prompt box, path-to-quota task cards. */
+body { background: linear-gradient(180deg, #eef6fb 0%, #e6f4f1 60%, #f3f3f3 100%); min-height: 100vh; }
+.slds-card, .slds-page-header, .slds-box.slds-theme_default { border-radius: 16px !important; border: 1px solid #e3e8ef !important; box-shadow: 0 2px 8px rgba(3, 45, 96, 0.06) !important; }
+.slds-card__header-title, .slds-page-header__title, h1, h2 { color: #032d60; }
+.hunter-hero { padding: 1.5rem 1.5rem 1rem; }
+.hunter-hero h1 { font-size: 1.9rem; font-weight: 700; line-height: 1.2; color: #032d60; }
+.hunter-hero .sub { font-size: 1.1rem; color: #3e3e3c; margin-top: 0.25rem; }
+.hunter-hero .sub b { color: #0176d3; }
+.hunter-prompt { margin-top: 1rem; border: 1px solid #c9c9c9; border-radius: 12px; padding: 0.75rem 1rem; color: #706e6b; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+.path-card { border: 1px solid #e3e8ef; border-radius: 12px; padding: 0.75rem 1rem; margin-top: 0.6rem; background: #fff; display: flex; gap: 0.75rem; align-items: flex-start; }
+.path-card .title { font-weight: 700; color: #032d60; font-size: 1rem; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; color: #444; margin-right: 0.75rem; }
+.chip::before { content: ""; width: 9px; height: 11px; border-radius: 2px; background: var(--chip, #2e844a); display: inline-block; }
+.playbook { display: flex; gap: 1.5rem; align-items: center; }
+.playbook .stat { font-size: 0.85rem; }

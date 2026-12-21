@@ -40,3 +40,9 @@
 
 ## Pet Peeves
 - Context that's missing before work starts ("fill the context before we start")
+
+## Product opinions (from the recorded session, 2026-12-20)
+- **Segment:** a 200K TAM means mid-market / enterprise, with books cut by RevOps and sales leaders.
+- **Primary user is the AE**, not the auto-SDR motion. SDRs are secondary; account management is out of v1.
+- **Signals are about timing, not picking accounts.** Reps trust nothing they can't see the "why" for.
+- Prefers brain-dumping detailed persona context, then having Claude structure it.

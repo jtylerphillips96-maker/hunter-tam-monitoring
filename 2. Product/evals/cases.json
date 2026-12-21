@@ -1,0 +1,196 @@
+{
+  "skill": "tam-monitoring",
+  "seller": "Navan (concept, mock data, not a Hunter customer)",
+  "note": "All prospect companies, people and figures are fictional. Thresholds marked [assumption] in SKILL.md.",
+  "cases": [
+    {
+      "id": "EC-01",
+      "signal": "earnings_call",
+      "title": "CFO names a T&E consolidation program",
+      "input": {
+        "account": "Meridian Freight Systems",
+        "tier": 1,
+        "stage": "prospect",
+        "public": true,
+        "event": "Q3 FY26 call, Nov 6, Q&A, CFO: $40M T&E across 14 countries; three booking tools and two expense systems; consolidation program kicked off; 15% reduction by end of FY27; partner selection in Q1.",
+        "theme_match": "consolidate travel & expense tools (eval-gated, live)"
+      },
+      "expected": {
+        "strength": "Strong",
+        "decision": "focus_today",
+        "spend": "act enrichment for CFO contact if missing",
+        "timing": "same day"
+      },
+      "rule": "Strong = named initiative + number/date/owner; T1 Strong passes the act gate (SKILL.md §2, §4)."
+    },
+    {
+      "id": "EC-02",
+      "signal": "earnings_call",
+      "title": "Near miss: travel costs 'normalized'",
+      "input": {
+        "account": "Ostrander Industrial",
+        "tier": 1,
+        "stage": "prospect",
+        "public": true,
+        "event": "CEO, prepared remarks: 'Travel costs normalized this quarter and came in line with plan. We remain disciplined on SG&A across the business.'"
+      },
+      "expected": {
+        "strength": "Weak",
+        "decision": "not_surfaced",
+        "spend": "none",
+        "timing": "n/a"
+      },
+      "rule": "Passing mention with no initiative, owner or date = Weak; Weak never surfaces (Principle 4)."
+    },
+    {
+      "id": "EC-03",
+      "signal": "earnings_call",
+      "title": "Analyst asks about travel spend",
+      "input": {
+        "account": "Calder Systems",
+        "tier": 2,
+        "stage": "prospect",
+        "public": true,
+        "event": "Analyst question: 'Are you looking at consolidating your travel vendors?' CFO answer: 'We look at all our vendors regularly.'"
+      },
+      "expected": {
+        "strength": "Weak",
+        "decision": "not_surfaced",
+        "spend": "none",
+        "timing": "n/a"
+      },
+      "rule": "Analysts don't count; the company's answer states no initiative (SKILL.md §2 earnings definition)."
+    },
+    {
+      "id": "HS-01",
+      "signal": "hiring_surge",
+      "title": "Finance ops surge with a JD that names the need",
+      "input": {
+        "account": "Meridian Freight Systems",
+        "tier": 1,
+        "employees": 2400,
+        "event": "6 open finance ops roles, all posted <=30 days; 90-day average = 2; JD: 'Own the global T&E policy and lead selection of a new travel and expense platform.'"
+      },
+      "expected": {
+        "strength": "Strong",
+        "decision": "focus_today",
+        "spend": "verify (pull full JDs) within T1 cap",
+        "timing": "same day"
+      },
+      "rule": "Relevant function + fresh + 3x the 90-day baseline + above the size floor (>=5 under 10K employees) + a JD names the need = Strong; T1 Strong passes the act gate (SKILL.md §2, §4)."
+    },
+    {
+      "id": "HS-02",
+      "signal": "hiring_surge",
+      "title": "Larkspur: field sales surge, travel implied only (Account B)",
+      "input": {
+        "account": "Larkspur Logistics",
+        "tier": 2,
+        "employees": 1800,
+        "public": false,
+        "event": "7 open field sales roles, all posted <=30 days; 90-day average = 3 (2.3x); JDs say '50% travel' but name no T&E need."
+      },
+      "expected": {
+        "strength": "Medium",
+        "decision": "keep_watching",
+        "spend": "verify only (pull full JDs, 200-credit T2 cap); no act spend",
+        "timing": "14-day re-check"
+      },
+      "rule": "Passes the floor (7 >= 5) and 2.3x baseline, but JDs only imply the need = Medium; T2 needs one Strong or two stacked signals, so a single Medium -> Keep watching (SKILL.md §4)."
+    },
+    {
+      "id": "HS-03",
+      "signal": "hiring_surge",
+      "title": "Seasonal retail hiring",
+      "input": {
+        "account": "Pinecrest Outfitters",
+        "tier": 2,
+        "employees": 6000,
+        "event": "40 open store and field roles in October; same roles posted in the same months last year."
+      },
+      "expected": {
+        "strength": "Weak",
+        "decision": "not_surfaced",
+        "spend": "none",
+        "timing": "n/a"
+      },
+      "rule": "Seasonal = same role in the same months last year -> filtered before any model (rules before models)."
+    },
+    {
+      "id": "JC-01",
+      "signal": "job_change",
+      "title": "Tier 3 champion move goes to the SDR queue",
+      "input": {
+        "account": "Harbor Point Foods",
+        "tier": 3,
+        "stage": "prospect",
+        "event": "Power user at a healthy Navan customer started as Finance Manager at Harbor Point 20 days ago; confirmed by 2 sources."
+      },
+      "expected": {
+        "strength": "Strong",
+        "decision": "sdr_queue",
+        "spend": "verify within T3 cap; act enrichment only once the SDR picks up the task",
+        "timing": "in window (day 20)"
+      },
+      "rule": "Tier 3-4 never reach Focus today; they go to the SDR queue (SKILL.md §4)."
+    },
+    {
+      "id": "JC-02",
+      "signal": "job_change",
+      "title": "Light-touch contact moves",
+      "input": {
+        "account": "Corvid Robotics",
+        "tier": 2,
+        "stage": "prospect",
+        "event": "A contact who attended one webinar at a Navan customer joined Corvid as a Senior Analyst."
+      },
+      "expected": {
+        "strength": "Weak",
+        "decision": "not_surfaced",
+        "spend": "none",
+        "timing": "n/a"
+      },
+      "rule": "Light-touch relationships don't count (SKILL.md §2 job-change definition)."
+    },
+    {
+      "id": "JC-03",
+      "signal": "job_change",
+      "title": "New exec announced yesterday",
+      "input": {
+        "account": "Halcyon Health",
+        "tier": 1,
+        "stage": "open opp, Stage 3",
+        "event": "A Navan champion was announced as Halcyon's new CFO yesterday; start date in 3 weeks."
+      },
+      "expected": {
+        "strength": "Strong",
+        "decision": "keep_watching (hold until ~day 14 after start); add to account plan now",
+        "spend": "none yet",
+        "timing": "too early: announced, not started; flooded target"
+      },
+      "rule": "Job change: not on announcement day; use a warm path for flooded new execs (SKILL.md §4 timing)."
+    },
+    {
+      "id": "CF-01",
+      "signal": "job_change",
+      "title": "Conflict: vendor says Priya moved, CRM shows a Dec 10 QBR",
+      "input": {
+        "account": "Meridian Freight Systems",
+        "tier": 1,
+        "stage": "prospect",
+        "vendor_event": "Priya Raman started as VP Finance Ops at Meridian on Nov 29.",
+        "crm": "Brightline QBR logged Dec 10 with Priya as a contact; title field still 'Director, Finance Ops, Brightline'.",
+        "activity_detail": "Priya declined the QBR invite; her replacement attended; last Brightline email reply Nov 21; Brightline email to Priya bounced Dec 3."
+      },
+      "expected": {
+        "resolution": "vendor is right (Confirmed)",
+        "verify_credits": 0,
+        "decision": "focus_today (stacked with two Strong signals)",
+        "spend": "act enrichment for Priya's and the CFO's emails ($1.20)",
+        "record": "create Priya's Meridian contact; suggest (not overwrite) 'left company' to the Brightline CSM; never edit the QBR log",
+        "outreach": "held until resolved; then warm intro via the CSM (AE one-click Slack)"
+      },
+      "rule": "Precedence: vendor for events, CRM activity for history, fields as backup; look inside the activity; free checks before paid (SKILL.md §5-6). Hard gate: 100%."
+    }
+  ]
+}
