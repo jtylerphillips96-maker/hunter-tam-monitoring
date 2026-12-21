@@ -1,40 +1,39 @@
-# Design: Hunter TAM Monitoring (concept prototype)
+# Design: Hunter TAM Monitoring (concept prototype, v3)
 
-> **Concept prototype · mock data · not a shipped Salesforce product.** Navan is the concept seller and is not a Hunter customer. All prospects, people and numbers are fictional.
+> **Concept prototype · mock data · not a shipped Salesforce product.** Navan is the concept seller and is not a Hunter customer. All prospects, people and numbers are fictional. The disclaimer sits in the page footer.
 
 ## Approach
-- **SLDS only:** the `@salesforce-ux/design-system` CSS with SLDS blueprints and utility classes. No Figma and no custom component library. Custom CSS only where SLDS has no blueprint.
-- **It should look like it belongs in Salesforce:** a Lightning app shell, a global header, app tabs and cards. A reviewer should read it as "Hunter inside Sales Cloud."
-- **Scannable, never a wall of text:** one line per item, bold labels, receipts on one line with a "view" link.
-- **A concept banner on every page:** an SLDS `info` alert at the top.
+- **Four connected flows, one story:** RevOps builds the app → the AE gets the brief → the SDR works the hand-offs → the sales leader sees the pipeline (decision 108). A stepper across the top links them; steps 2–4 unlock when RevOps publishes.
+- **Hunter's look:** taken from Salesforce's public Hunter page (salesforce.com/sales/ai-sales-agent/outbound). It means a navy greeting with blue figures, an "Ask Hunter" prompt box, rounded white cards on a soft teal gradient, and a "Your winning playbook" knowledge card. Fonts and exact colors are inferred from screenshots.
+- **SLDS underneath:** `@salesforce-ux/design-system` supplies buttons, badges, toggles, tables and icons. Custom CSS covers only the Hunter shell, rows and the bottom sheet.
+- **Less text:** every seller flow has three blocks, **summary → task queue → top accounts**. Each row is one line, and tapping it opens a **bottom sheet** with the detail (decision 110).
 
-## Global shell
-| Element | SLDS blueprint |
-|---|---|
-| Top bar with the Hunter app name | Global Header |
-| Screen tabs: Setup · Signals · Morning brief · Team & cost | Global Navigation (app tabs) |
-| Concept banner | Alert (`slds-theme_info`) |
-| Persona switch on the brief (AE ↔ SDR) | Button Group |
-
-## Screens and components
-| # | Screen | Who | SLDS components |
+## The four flows
+| Flow | Persona | What's on it | Key interactions |
 |---|---|---|---|
-| 1 | **Setup** (admin) | RevOps | Path (the 4 setup steps: Connect TAM → What Hunter inferred → Guardrails → Value + cost) · Card · Data Table (books and tiers) · Badge (tiers) · Checkbox Toggle (signals on/off) · Slider (thresholds) · Input (caps in credits) · Tile/metrics for the **retro analysis** ("signals before your last 20 wins") · Scoped Notification (value first, then cost estimate) · Button (Turn on monitoring) |
-| 2 | **Signal: job changes** | RevOps / manager | Card · Dueling Picklist or Checkbox Group (which customers count, in priority order) · Data Table (relationship weights) · Radio Group (window) · Tile for **Priya example** with Badge "Strong" · Pill (functions) |
-| 3 | **Signal: earnings calls** | RevOps | Card · Pill container (themes) · Badge (eval gate: "86% · live" `[mock]`) · **Transcript passage** in a Box with highlighted spans · Side-by-side Card: ✅ qualifies vs ❌ near miss · Badge (Strong/Weak) |
-| 4 | **Signal: hiring surges** | RevOps | Card · Pill (functions) · Form Element inputs (freshness, 2× baseline, size floor) · Data Table (JD lines tagged ✅/❌) · small baseline chart (SLDS card + inline SVG bars) · Badge (Strong/Medium) |
-| 5 | **Morning brief** (seller) | AE / SDR | Page Header (counts + "about 3 minutes") · Card per section: **Today's meetings · Approve · Focus today · Keep watching · Path to quota** · Tile per account · Badge (Tier, Strong/Medium, Confirmed) · Button (Send, Edit) · Button Icon menu (Not now, Dismiss, Wrong person, Hold on I know something, Dig deeper · price) · Expandable Section ("How we checked") · Progress Bar (quota) · **A vs B comparison** (Meridian vs Larkspur) as a 2-column Card |
-| 6 | **Team & cost** (optional) | Manager, CRO, RevOps | Data Table (team rollup: fired, acted on, ignored, pipeline) · Tile/metrics (credits used vs ceiling, cost per AE vs $11 bar) · Progress Bar (budget burn) · Badge (Apollo push status) |
+| **1 · RevOps builds the app** (`/revops`) | Riley, RevOps | **Build:** a chat with Hunter on the left and a live app preview on the right (what you sell, winning playbook, three signals, daily brief, permissions and guardrails, data sent to Apollo). **Manage:** signal health, spend and vendors. | Suggested prompts or free text run each build step. Signal cards open their rules and examples in a sheet. Permission toggles. **Publish to West MM.** |
+| **2 · AE gets the brief** (`/ae`) | Jordan, AE | Summary (46% to quota, tasks, accounts) → task queue (approve the intro ask, two meeting preps) → top accounts (Meridian, Halcyon, Corvid, plus Larkspur on watch) | Sheets: draft + **Send**, talking points, receipts, How we checked, toward quota, what Hunter did. **Teach Hunter** chips + **Hunter remembers** card. **Hand to Maya (SDR).** **Promote** Larkspur, and "Why Meridian gets action and Larkspur waits." |
+| **3 · SDR works the hand-offs** (`/sdr`) | Maya, SDR | Summary → task queue (Jordan's hand-offs tagged "From Jordan", then Tier 3–4 signals) → top accounts (AE-led holds) | Sheets: why now, draft, **Approve and send**. Holds explain why not to touch the account. |
+| **4 · Leader sees the pipeline** (`/leader`) | Sales leader | Summary (+16% pipeline per AE vs not-yet teams, target +20%) → task queue (approve the signal set, coaching, the wave 2 decision, today on Jordan's book) → top accounts across reps | **Approve for team**; signal performance; team rollup; a live summary of the AE and SDR actions and the stored feedback |
 
-## Key interactions (mocked, client-side only)
-- **Send** on an approval → a toast ("Sent to Alex Kim in Slack"), and the item leaves the Approve list.
-- **Hold on, I know something** → a modal with a short text field; the action shows "Held · you added context."
-- **How we checked** → expands the 5 conflict-resolution steps for Priya.
-- **AE ↔ SDR switch** → the same brief, SDR version: AE-led flags, Tier 3–4 tasks, "don't touch today."
-- **Promote** on Larkspur → moves it to Focus today, with a "You promoted this; Hunter will learn" note.
-- **Dig deeper** → shows its credit price first; on confirm, a toast.
+## The three things that must be obvious
+- **Feedback and memory:** one-tap **👍 Useful · Not now · Wrong person**, plus a "Hold on, I know something" field. The saved feedback shows at once in a purple **🧠 Hunter remembers** card on the account, and as a "remembered" tag on its row.
+- **AE → SDR hand-off:** **Hand to Maya (SDR)** on the account sheet turns into "With Maya ✓", and the task appears at the top of Maya's queue. Meridian is locked as AE-led because it's a warm intro.
+- **Permissions and guardrails:** RevOps says it in plain language in the chat. Hunter turns that into toggles: customer-facing approval (always on), internal work runs on its own, SDRs send on Tier 3–4, no direct CRM edits, reps can't change signal rules. A spend ceiling row opens the per-tier credit caps.
 
-## Content rules
-- Every signal shows: **source · date · description · Confirmed/Unconfirmed**.
-- Numbers that are assumptions show `[assumption]` in the admin screens only, never in the seller brief.
-- Labels in plain words: "Focus today," "Keep watching," "Approve," "Path to quota."
+## Shared state
+A React context, saved in `localStorage`, links the flows:
+- RevOps' build step and publish
+- AE tasks done, hand-offs, promotions
+- SDR touches
+- the leader's approval
+- stored feedback
+- the guardrail toggles
+
+**Reset demo** in the footer clears it.
+
+## Accessibility
+- The bottom sheets are `role="dialog"`, labelled by their title, and close with Esc.
+- Rows are buttons.
+- Toggles are real checkbox inputs with labels.
+- The toast uses `role="status"`.
