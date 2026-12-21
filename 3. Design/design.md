@@ -1,39 +1,45 @@
-# Design: Hunter TAM Monitoring (concept prototype, v3)
+# Design: Hunter TAM Monitoring (concept prototype, v4)
 
 > **Concept prototype · mock data · not a shipped Salesforce product.** Navan is the concept seller and is not a Hunter customer. All prospects, people and numbers are fictional. The disclaimer sits in the page footer.
 
 ## Approach
-- **Four connected flows, one story:** RevOps builds the app → the AE gets the brief → the SDR works the hand-offs → the sales leader sees the pipeline (decision 108). A stepper across the top links them; steps 2–4 unlock when RevOps publishes.
-- **Hunter's look:** taken from Salesforce's public Hunter page (salesforce.com/sales/ai-sales-agent/outbound). It means a navy greeting with blue figures, an "Ask Hunter" prompt box, rounded white cards on a soft teal gradient, and a "Your winning playbook" knowledge card. Fonts and exact colors are inferred from screenshots.
-- **SLDS underneath:** `@salesforce-ux/design-system` supplies buttons, badges, toggles, tables and icons. Custom CSS covers only the Hunter shell, rows and the bottom sheet.
-- **Less text:** every seller flow has three blocks, **summary → task queue → top accounts**. Each row is one line, and tapping it opens a **bottom sheet** with the detail (decision 110).
+- **Four connected flows, one story:** RevOps builds the app → the AE gets the brief → the SDR works the hand-offs → the sales leader sees the pipeline (decision 108). A pill stepper in the frosted top bar links them; steps 2–4 unlock when RevOps publishes. There are no "Next" buttons at the bottom of pages (decision 118).
+- **Premium, Apple-like look (decision 117):** system font, big tight headlines with one blue phrase, a #f5f5f7 background, white cards with soft shadows, pill buttons, much less copy.
+- **SLDS underneath:** `@salesforce-ux/design-system` is still loaded for icons, badges and toggles. A small custom system in `globals.css` covers the shell, widgets, sheets and chat.
+- **Each seller home is a customizable widget grid (decision 112).** Defaults follow summary → task queue → top accounts. Tapping a row opens a **bottom sheet** with the detail (decision 110).
 
 ## The four flows
-| Flow | Persona | What's on it | Key interactions |
+| Flow | Persona | Default widgets | Key interactions |
 |---|---|---|---|
-| **1 · RevOps builds the app** (`/revops`) | Riley, RevOps | **Build:** a chat with Hunter on the left and a live app preview on the right (what you sell, winning playbook, three signals, daily brief, permissions and guardrails, data sent to Apollo). **Manage:** signal health, spend and vendors. | Suggested prompts or free text run each build step. Signal cards open their rules and examples in a sheet. Permission toggles. **Publish to West MM.** |
-| **2 · AE gets the brief** (`/ae`) | Jordan, AE | Summary (46% to quota, tasks, accounts) → task queue (approve the intro ask, two meeting preps) → top accounts (Meridian, Halcyon, Corvid, plus Larkspur on watch) | Sheets: draft + **Send**, talking points, receipts, How we checked, toward quota, what Hunter did. **Teach Hunter** chips + **Hunter remembers** card. **Hand to Maya (SDR).** **Promote** Larkspur, and "Why Meridian gets action and Larkspur waits." |
-| **3 · SDR works the hand-offs** (`/sdr`) | Maya, SDR | Summary → task queue (Jordan's hand-offs tagged "From Jordan", then Tier 3–4 signals) → top accounts (AE-led holds) | Sheets: why now, draft, **Approve and send**. Holds explain why not to touch the account. |
-| **4 · Leader sees the pipeline** (`/leader`) | Sales leader | Summary (+16% pipeline per AE vs not-yet teams, target +20%) → task queue (approve the signal set, coaching, the wave 2 decision, today on Jordan's book) → top accounts across reps | **Approve for team**; signal performance; team rollup; a live summary of the AE and SDR actions and the stored feedback |
+| **1 · RevOps builds the app** (`/revops`) | Riley, RevOps | **Build:** chat on the left, live app preview on the right (what you sell, playbook, three signals, daily brief, guardrails, data sent to Apollo). **Manage:** signal health, spend, vendors. | Suggested prompts or free text drive each step; **Publish to West MM** sits inside Hunter's reply. Signal cards open rules and examples in a sheet. |
+| **2 · AE gets the brief** (`/ae`) | Jordan, AE | Quota · Today · Hunter remembers · Task queue (5) · Top accounts (5) | Each account has **one action** (Send intro ask, Prep 10:00 ask, Approve follow-up, Prep 14:00 call, Promote) plus **Review with AI**. Sheets: Teach Hunter, Hand off to Maya with a note. |
+| **3 · SDR works the hand-offs** (`/sdr`) | Maya, SDR | Today · Notes from Jordan · Hunter remembers · Task queue (up to 5) · Top accounts | Jordan's hand-offs arrive with Jordan's notes, then Maya's own Tier 3–4 tasks. AE-led holds (Meridian, Halcyon) explain why not to touch them. |
+| **4 · Leader sees the pipeline** (`/leader`) | Sales leader | Pipeline per AE · Adoption · Cost · Task queue · Top accounts across the team | Approve the signal set, coaching, wave 2, nudge a rep. Optional widgets: pipeline by signal, by team. |
+
+**Optional widgets** in the "+ Add widget" library include Slack digest, What fired overnight, Pipeline by signal and By team.
+
+## Review with AI (decisions 113, 115)
+"Dig deeper" became **Review with AI**: a full-screen chat that follows Claude and ChatGPT conventions.
+- centered reading column; Hunter's replies are plain text, the user's are soft pills
+- replies stream in, leading with "Do first", then the reasons
+- source chips under each reply, an action button inside the answer, and suggested follow-ups
+- a rounded composer pinned to the bottom
+
+The RevOps build chat uses the same pattern.
 
 ## The three things that must be obvious
-- **Feedback and memory:** one-tap **👍 Useful · Not now · Wrong person**, plus a "Hold on, I know something" field. The saved feedback shows at once in a purple **🧠 Hunter remembers** card on the account, and as a "remembered" tag on its row.
-- **AE → SDR hand-off:** **Hand to Maya (SDR)** on the account sheet turns into "With Maya ✓", and the task appears at the top of Maya's queue. Meridian is locked as AE-led because it's a warm intro.
-- **Permissions and guardrails:** RevOps says it in plain language in the chat. Hunter turns that into toggles: customer-facing approval (always on), internal work runs on its own, SDRs send on Tier 3–4, no direct CRM edits, reps can't change signal rules. A spend ceiling row opens the per-tier credit caps.
+- **Feedback and memory:** quick chips plus "Hold on, I know something." Saved feedback shows at once in the **Hunter remembers** widget and on the account.
+- **AE → SDR hand-off:** **Hand off to Maya** takes a note. The task jumps to the top of Maya's queue and the note shows in Maya's **Notes from Jordan** widget and chat (decision 116). Meridian is locked as AE-led because it's a warm intro.
+- **Permissions and guardrails:** RevOps says them in plain language; Hunter turns them into five toggles (customer-facing approval always on, internal work runs on its own, SDRs send on Tier 3–4, no direct CRM edits, reps can't change signal rules) plus a spend ceiling.
+
+## Customize mode
+**Customize home** puts widgets into edit mode (a gentle wiggle). Each widget gets ↑ / ↓ / remove, and **+ Add widget** opens the library. The layout is saved per persona.
 
 ## Shared state
-A React context, saved in `localStorage`, links the flows:
-- RevOps' build step and publish
-- AE tasks done, hand-offs, promotions
-- SDR touches
-- the leader's approval
-- stored feedback
-- the guardrail toggles
-
-**Reset demo** in the footer clears it.
+A React context saved in `localStorage` links the flows: build step and publish, AE tasks done, hand-offs with notes, promotions, SDR touches, the leader's approval, stored feedback, guardrail toggles and widget layouts. **Reset demo** in the footer clears it.
 
 ## Accessibility
-- The bottom sheets are `role="dialog"`, labelled by their title, and close with Esc.
-- Rows are buttons.
+- Bottom sheets and the chat are `role="dialog"`, labelled, and close with Esc.
+- Rows and widget controls are buttons with labels.
 - Toggles are real checkbox inputs with labels.
 - The toast uses `role="status"`.
