@@ -120,6 +120,24 @@ export const aeBrief: Brief = {
       quotaImpact: "~$90K new pipeline (next quarter) [assumption]",
       accountPlan: "Created an account plan with Marcus as champion.",
     },
+    {
+      id: "northgate",
+      name: "Northgate Supply",
+      tier: 2,
+      stage: "Open opp · Stage 2 · $140K",
+      signals: [
+        {
+          kind: "Earnings call",
+          strength: "Medium",
+          headline: "CFO named “simplifying spend tools” a 2027 priority, with no number or date yet.",
+          receipt: { source: "Q3 FY26 earnings call", date: "Dec 11", description: "CFO, prepared remarks", confirmed: true },
+        },
+      ],
+      hunterDid: ["Matched the CFO's priority to your open opp", "Drafted a follow-up to your champion, Ines Alvarez, citing the call"],
+      creditsSpent: "0 credits",
+      quotaImpact: "$140K open opp; a Medium signal on an open opp is enough to act",
+      accountPlan: "Added the CFO's 2027 spend-tools priority to demand signals.",
+    },
   ],
   watching: [
     {
@@ -158,6 +176,7 @@ export const sdrTasks: SdrTask[] = [
   { account: "Halcyon Health", tier: 1, task: "Lena Cho queued for you after Jordan's 10:00 call. First-touch draft ready for Jordan's approval.", flag: "Don't touch today · AE meeting" },
   { account: "Corvid Robotics", tier: 2, task: "Your booked intro call is at 14:00 with Jordan. Marcus Bell context added to the prep.", flag: "Don't touch today · AE meeting" },
   { account: "Harbor Point Foods", tier: 3, task: "Strong job change: a power user at a Navan customer started as Finance Manager 20 days ago. Draft ready; you approve.", flag: "Yours to work" },
+  { account: "Ellison Labs", tier: 3, task: "Job change: an admin at a Navan customer joined as Controller 9 days ago. Draft ready; you approve.", flag: "Yours to work" },
   { account: "Quillon Freightways", tier: 4, task: "Hiring surge in AP + controller roles (Strong). Suggested for a tier upgrade on this week's rising-accounts list.", flag: "Yours to work" },
 ];
 

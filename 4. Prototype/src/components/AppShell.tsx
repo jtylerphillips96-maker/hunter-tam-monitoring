@@ -43,7 +43,7 @@ function Shell({ children }: { children: ReactNode }) {
       <main className="page">{children}</main>
       <footer className="concept-foot">
         Concept prototype · mock data · Navan is not a Hunter customer; prospects, people and numbers are fictional. ·{" "}
-        <button className="slds-button" onClick={reset}>Reset demo</button>
+        <button className="link" onClick={reset}>Reset demo</button>
       </footer>
     </div>
   );

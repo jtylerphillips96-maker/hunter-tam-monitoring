@@ -7,7 +7,8 @@ import { JobChangesRules } from "@/components/signals/JobChanges";
 import { EarningsRules } from "@/components/signals/Earnings";
 import { HiringRules } from "@/components/signals/Hiring";
 import { Badge, StrengthBadge } from "@/components/slds";
-import { BottomSheet, NextFlow, Toast } from "@/components/ui";
+import { BottomSheet, Toast } from "@/components/ui";
+import Link from "next/link";
 import { useStory } from "@/state/story";
 
 type Step = { user: string; hunter: ReactNode };
@@ -59,52 +60,53 @@ export default function RevOpsPage() {
   return (
     <div>
       <Toast msg={toast} />
-      <div className="hero" style={{ padding: "1rem 1.5rem" }}>
-        <div className="slds-text-title_caps">RevOps · Riley Chen</div>
-        <h1 style={{ fontSize: "1.5rem" }}>Build your TAM monitoring app with Hunter</h1>
-        <div className="slds-button-group slds-m-top_small" role="group">
-          <button className={`slds-button ${tab === "build" ? "slds-button_brand" : "slds-button_neutral"}`} onClick={() => setTab("build")}>Build</button>
-          <button className={`slds-button ${tab === "manage" ? "slds-button_brand" : "slds-button_neutral"}`} onClick={() => setTab("manage")} disabled={!s.published}>Manage</button>
+      <div className="eyebrow">Riley Chen · RevOps</div>
+      <h1 className="hero-title">Build your monitoring app<br /><span className="blue">by describing it.</span></h1>
+      <div className="hero-actions">
+        <div className="seg" role="tablist">
+          <button className={tab === "build" ? "on" : ""} onClick={() => setTab("build")}>Build</button>
+          <button className={tab === "manage" ? "on" : ""} onClick={() => setTab("manage")} disabled={!s.published}>Manage</button>
         </div>
+        {s.published && <Link className="btn btn-sm btn-soft" href="/ae">See Jordan&apos;s brief →</Link>}
       </div>
 
       {tab === "build" ? (
-        <div className="build slds-m-top_medium">
-          <div className="chat">
-            <div className="chat-log" ref={logRef}>
-              <div className="msg msg-hunter">Hi Riley. Tell me what your sellers should watch, and I&apos;ll build it from your sales history. You can change anything before you publish.</div>
-              {steps.slice(0, n).map((st, i) => (
-                <div key={i} style={{ display: "contents" }}>
-                  <div className="msg msg-user">{st.user}</div>
-                  <div className="msg msg-hunter">{st.hunter}</div>
-                </div>
-              ))}
-              {n >= steps.length && (
-                <div className="msg msg-hunter">
-                  Your app is ready. {s.published ? <b>Published to West MM.</b> : <>Publish it to <b>West MM</b> (8 AEs, 3 SDRs)? Their manager approves the signal set.</>}
-                </div>
-              )}
+        <div className="build">
+          <div className="build-chat">
+            <div className="chat-scroll" ref={logRef}>
+              <div className="chat-col">
+                <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">Hi Riley. Describe what your sellers should watch. I&apos;ll build it from your sales history, and you can change anything before you publish.</div></div>
+                {steps.slice(0, n).map((st, i) => (
+                  <div key={i} style={{ display: "contents" }}>
+                    <div className="turn-user">{st.user}</div>
+                    <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">{st.hunter}</div></div>
+                  </div>
+                ))}
+                {n >= steps.length && (
+                  <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">
+                    Your app is ready. {s.published ? <b>Published to West MM.</b> : <>Publish to <b>West MM</b> (8 AEs, 3 SDRs)? Their manager approves the signal set.</>}
+                    {!s.published && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={publish}>Publish to West MM</button></div>}
+                  </div></div>
+                )}
+              </div>
             </div>
             {n < steps.length && (
-              <div className="chat-suggest">
-                <button className="suggest" onClick={advance}>{prompts[n]}</button>
-              </div>
+              <div className="suggest-row"><button className="followup" onClick={advance}>{prompts[n]}</button></div>
             )}
-            <form className="chat-input" onSubmit={(e) => { e.preventDefault(); if (n < steps.length) advance(); else if (!s.published) publish(); }}>
-              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={n < steps.length ? "Describe what to watch… (any text runs the next step in this demo)" : "Ask Hunter to change anything"} aria-label="Message Hunter" />
-              {n >= steps.length && !s.published ? (
-                <button type="button" className="slds-button slds-button_brand" onClick={publish}>Publish</button>
-              ) : (
-                <button type="submit" className="slds-button slds-button_brand">Send</button>
-              )}
-            </form>
+            <div className="composer-wrap">
+              <form className="composer" onSubmit={(e) => { e.preventDefault(); if (n < steps.length) advance(); else if (!s.published) publish(); }}>
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={n < steps.length ? "Describe what to watch…" : "Ask Hunter to change anything"} aria-label="Message Hunter" />
+                <button className="send" type="submit" aria-label="Send">↑</button>
+              </form>
+              <div className="composer-note">Demo: any message runs the next build step.</div>
+            </div>
           </div>
 
           <div className="preview">
             <div className="preview-inner">
               <div className="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
-                <div><div className="slds-text-title_caps">App preview</div><div className="slds-text-heading_medium"><b>Navan · TAM Monitoring</b></div></div>
-                {s.published ? <Badge theme="success">Published</Badge> : <Badge>Draft</Badge>}
+                <div><div className="eyebrow">App preview</div><div style={{ fontSize: "1.3rem", fontWeight: 700 }}>Navan · TAM Monitoring</div></div>
+                {s.published ? <span className="tag tag-green">Published</span> : <span className="tag">Draft</span>}
               </div>
 
               <Card show={n >= 1} title="What you sell" ghost="Waiting for what you sell">Travel booking + expense management for mid-market finance and travel teams.</Card>
@@ -129,7 +131,6 @@ export default function RevOpsPage() {
               <Card show={n >= 4} title="Data sent to Apollo" ghost="" onOpen={() => setSheet("data")}>
                 Account IDs + function filters only · 90-day retention · DPA accepted
               </Card>
-              {s.published && <NextFlow href="/ae" label="See Jordan's brief tomorrow morning" />}
             </div>
           </div>
         </div>
@@ -218,15 +219,15 @@ function Guardrails({ onCost }: { onCost: () => void }) {
 function Manage({ onOpen }: { onOpen: (id: string) => void }) {
   const used = Math.round((cost.creditsUsed / cost.ceiling) * 100);
   return (
-    <div className="two-col slds-m-top_medium">
-      <section className="block" style={{ marginTop: 0 }}>
-        <div className="block-head"><h2>Signal health</h2><span className="slds-text-body_small slds-text-color_weak">December to date · West MM</span></div>
+    <div className="two-col" style={{ marginTop: "1.75rem" }}>
+      <section className="w" style={{ gridColumn: "auto" }}>
+        <div className="w-head"><span className="w-title">Signal health</span><span className="w-meta">December to date · West MM</span></div>
         <table className="slds-table slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Signal</th><th>Fired</th><th>Acted on</th><th>Act rate</th></tr></thead>
           <tbody>{bySignal.map((b) => <tr key={b.signal}><td>{b.signal}</td><td>{b.fired}</td><td>{b.actedOn}</td><td>{Math.round((b.actedOn / b.fired) * 100)}%</td></tr>)}</tbody></table>
         <div className="slds-m-top_small"><StrengthBadge strength="Medium" label="Hiring surge" /> <span className="slds-text-body_small">Lowest act rate (54%). Hunter suggests raising the size floor for Tier 2.</span></div>
       </section>
-      <section className="block" style={{ marginTop: 0 }}>
-        <div className="block-head"><h2>Spend and vendors</h2></div>
+      <section className="w" style={{ gridColumn: "auto" }}>
+        <div className="w-head"><span className="w-title">Spend and vendors</span></div>
         <button className="row" onClick={() => onOpen("spend")}><span className="row-main"><span className="row-title">{used}% of the pilot credit ceiling</span><span className="row-sub">{cost.creditsUsed.toLocaleString()} of {cost.ceiling.toLocaleString()} credits · {cost.costPerAccountSurfaced} per account surfaced</span></span></button>
         {cost.vendors.map((v) => <div key={v.name} className="row" style={{ cursor: "default" }}><span className="row-main"><span className="row-title">{v.name} <Badge theme={v.status === "Push live" ? "success" : undefined}>{v.status}</Badge></span><span className="row-sub">{v.role} · {v.events}</span></span></div>)}
         <button className="row" onClick={() => onOpen("data")}><span className="row-main"><span className="row-title">Data sent to Apollo</span><span className="row-sub">Fields, region, retention, deletion</span></span></button>

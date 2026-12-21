@@ -13,6 +13,8 @@ export interface StoryState {
   signalsApproved: boolean; // sales leader approved the signal set
   memories: { account: string; text: string; kind: string }[]; // feedback Hunter stored
   guardrails: Record<string, boolean>; // RevOps permission toggles
+  layouts: Record<string, string[]>; // customizable home: widget ids per persona
+  notes: Record<string, string>; // AE notes attached to hand-offs, by account id
 }
 
 export const defaultGuardrails: Record<string, boolean> = {
@@ -23,11 +25,11 @@ export const defaultGuardrails: Record<string, boolean> = {
   repsChangeSignals: false,
 };
 
-const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails };
+const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {} };
 
 type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: "aeDone" | "handoffs" | "promoted" | "sdrDone", id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
 const StoryCtx = createContext<Ctx | null>(null);
-const KEY = "hunter-tam-story-v4";
+const KEY = "hunter-tam-story-v5";
 
 export function StoryProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<StoryState>(initial);

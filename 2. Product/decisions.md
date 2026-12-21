@@ -115,3 +115,10 @@ Every product decision Tyler makes during the recorded session, with a one-line 
 | 109 | Proto | **RevOps setup is a natural-language build experience:** chat with Hunter to create signal subscriptions, the daily brief and guardrails, with a live app preview, like building an app in ChatGPT but for Salesforce. Not a step-by-step form. | The v2 setup was too literal; setup should feel like creating an agent app. |
 | 110 | Proto | **Every seller-facing flow uses three blocks: summary → task queue → top accounts.** Tapping a task or account opens a **bottom sheet** with the detail; nothing else on the page. | Scannable; details only on demand. |
 | 111 | Proto | **Remove the concept banner from the top of the page.** | Tyler: not needed at the top. (A small footer note keeps the "concept, mock data" disclaimer for Navan.) |
+| 112 | Proto | **Customizable homepage:** each user can add, remove and reorder widgets on their home. | The best homepages are customizable. |
+| 113 | Proto | **"Dig deeper" becomes "Review with AI,"** which opens a chat with Hunter about that account or task. | Review is the job; chat is how users already work with AI. |
+| 114 | Proto | **Task queue and top accounts show 5 items each;** every top account has one clear next action plus "Review with AI." | Enough to fill a day, short enough to scan. |
+| 115 | Proto | **Chat follows Claude / ChatGPT conventions**, not a chatbot widget. | Familiar, premium, readable. |
+| 116 | Proto | **The SDR brief mirrors the AE brief**, with notes from the AE on each hand-off. | One mental model across roles; the note carries the AE's context. |
+| 117 | Proto | **Premium, Apple-like visual design** with less text; drop the old-school enterprise look. | The current UX feels dated. |
+| 118 | Proto | **Remove the buttons at the bottom of the page.** | Not needed. |

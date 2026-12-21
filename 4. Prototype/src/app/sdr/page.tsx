@@ -2,86 +2,108 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, StrengthBadge, TierBadge } from "@/components/slds";
-import { BottomSheet, Block, NextFlow, Row, Toast } from "@/components/ui";
+import { BottomSheet, Row, ReviewChat, Toast, WidgetHome, useToast, type Answer } from "@/components/ui";
 import { useStory } from "@/state/story";
 
-type Task = { id: string; title: string; sub: string; tier: 1 | 2 | 3 | 4; from: string; why: string; draft: string };
+type Task = { id: string; account: string; title: string; sub: string; tier: number; why: string; draft: string; fromJordan?: boolean };
 
 const own: Task[] = [
-  { id: "harbor", title: "Harbor Point Foods: first touch to the new Finance Manager", sub: "Job change · Strong · Tier 3", tier: 3, from: "Hunter (Tier 3 signal)", why: "A power user at a healthy Navan customer started as Finance Manager at Harbor Point 20 days ago; confirmed by 2 sources.", draft: "Hi Dana, congrats on the new role at Harbor Point. Your old team at Brightwater used Navan to get T&E under control. Worth 15 minutes to see if it fits your first 90 days?" },
-  { id: "quillon", title: "Quillon Freightways: reach the AP hiring manager", sub: "Hiring surge · Strong · Tier 4", tier: 4, from: "Hunter (Tier 4 signal, rising account)", why: "6 AP + controller roles open (3× normal). One JD: “consolidate expense tools across 4 entities.” Suggested for a tier upgrade this week.", draft: "Hi Sam, saw Quillon is building out AP across four entities. Teams in that spot often consolidate expense tools first. Open to a quick look at how others did it?" },
+  { id: "harbor", account: "Harbor Point Foods", title: "First touch to the new Finance Manager", sub: "Job change · Strong · Tier 3", tier: 3, why: "A power user at a healthy Navan customer started at Harbor Point 20 days ago; 2 sources confirm.", draft: "Congrats on the new role at Harbor Point. Your old team used Navan to get T&E under control. Worth 15 minutes in your first 90 days?" },
+  { id: "ellison", account: "Ellison Labs", title: "First touch to the new Controller", sub: "Job change · Strong · Tier 3", tier: 3, why: "An admin at a Navan customer joined Ellison as Controller 9 days ago.", draft: "Welcome to Ellison. Controllers we work with usually start by cleaning up expense policy. Happy to share a 2-minute checklist." },
+  { id: "quillon", account: "Quillon Freightways", title: "Reach the AP hiring manager", sub: "Hiring surge · Strong · Tier 4 · rising", tier: 4, why: "6 AP + controller roles open (3× normal). One JD: “consolidate expense tools across 4 entities.”", draft: "Saw Quillon is building out AP across four entities. Teams in that spot often consolidate expense tools first. Open to a quick look?" },
 ];
 
+const handoffTask: Record<string, Omit<Task, "id">> = {
+  halcyon: { account: "Halcyon Health", title: "Follow up with Lena Cho after Jordan's call", sub: "From Jordan · Tier 1", tier: 1, why: "Lena started as Head of Workplace on Dec 2 and runs quarterly offsites across 6 offices.", draft: "Jordan mentioned you're planning quarterly offsites across six offices. Happy to share how teams book and expense group travel in one place.", fromJordan: true },
+  corvid: { account: "Corvid Robotics", title: "Multi-thread finance after the intro call", sub: "From Jordan · Tier 2", tier: 2, why: "Marcus Bell, a former champion, just joined as Director of Finance.", draft: "Following today's call with Jordan, sharing a 2-minute overview of how finance teams close T&E faster.", fromJordan: true },
+  northgate: { account: "Northgate Supply", title: "Reach the spend-tools owner under the CFO", sub: "From Jordan · Tier 2", tier: 2, why: "The CFO named “simplifying spend tools” a 2027 priority.", draft: "Your CFO flagged simplifying spend tools for 2027. Happy to share how peers scoped it.", fromJordan: true },
+  larkspur: { account: "Larkspur Logistics", title: "Test the need with the field sales hiring manager", sub: "From Jordan · Tier 2", tier: 2, why: "7 field sales roles open (2.3× normal); JDs say 50% travel.", draft: "Noticed Larkspur is growing the field team with a lot of travel. Happy to share how similar teams keep travel costs predictable.", fromJordan: true },
+};
+
 const holds = [
-  { id: "meridian", name: "Meridian Freight Systems", tier: 1 as const, flag: "AE-led · don't cold-touch", detail: "Jordan owns the warm intro to Priya Raman via Alex Kim. Hold all touches until the intro lands." },
-  { id: "halcyon", name: "Halcyon Health", tier: 1 as const, flag: "Don't touch today · AE meeting", detail: "Jordan meets Sam Ortiz at 10:00. Lena Cho comes to you after the call if Jordan hands her off." },
-  { id: "corvid", name: "Corvid Robotics", tier: 2 as const, flag: "Don't touch today · AE meeting", detail: "Your booked intro call is at 14:00 with Jordan. Marcus Bell context is in the prep." },
+  { id: "meridian", account: "Meridian Freight Systems", tier: 1, status: "AE-led", action: "Hold: Jordan's warm intro", detail: "Jordan owns the intro to Priya Raman via Alex Kim. No touches until it lands." },
+  { id: "halcyon", account: "Halcyon Health", tier: 1, status: "AE meeting today", action: "Hold until after 10:00", detail: "Jordan meets Sam Ortiz at 10:00. Lena Cho comes to you if Jordan hands her off." },
 ];
 
 export default function SdrPage() {
   const { s, push } = useStory();
-  const [open, setOpen] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const notify = (m: string) => { setToast(m); setTimeout(() => setToast(null), 3000); };
+  const { msg, notify } = useToast();
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [chat, setChat] = useState<string | null>(null);
+  if (!s.published) return <div><div className="eyebrow">Maya Okafor · SDR</div><h1 className="hero-title">No queue yet.</h1><div className="hero-actions"><Link className="btn btn-primary" href="/revops">Go to step 1</Link></div></div>;
 
-  if (!s.published) return <div className="hero"><h1>No queue yet</h1><div className="sub">RevOps hasn&apos;t published the app.</div><Link className="slds-button slds-button_brand slds-m-top_medium" href="/revops">Go to step 1</Link></div>;
+  const fromJordan: Task[] = s.handoffs.filter((h) => handoffTask[h]).map((h) => ({ id: h, ...handoffTask[h] }));
+  const tasks = [...fromJordan, ...own].slice(0, 5);
+  const left = tasks.filter((t) => !s.sdrDone.includes(t.id)).length;
+  const t = tasks.find((x) => x.id === sheet);
+  const h = holds.find((x) => x.id === sheet && !t);
+  const send = (id: string) => { push("sdrDone", id); notify("First touch sent. Logged for Jordan."); };
 
-  const lena: Task = { id: "lena", title: "Halcyon Health: first touch to Lena Cho after Jordan's call", sub: "Hand-off from Jordan · Tier 1", tier: 1, from: "Jordan Lee (AE), after the 10:00 call", why: "Lena started as Head of Workplace on Dec 2 and will run quarterly offsites across 6 offices. Jordan asked Sam to loop her in; you follow up.", draft: "Hi Lena, Jordan mentioned you're planning quarterly offsites across six offices. Happy to share how teams like yours book and expense group travel in one place." };
-  const handed: Record<string, Task> = {
-    lena,
-    halcyon: lena,
-    corvid: { id: "corvid", title: "Corvid Robotics: follow up after the 14:00 intro call", sub: "Hand-off from Jordan · Tier 2", tier: 2, from: "Jordan Lee (AE)", why: "Marcus Bell, a former champion, joined as Director of Finance. Jordan wants the finance team multi-threaded after the call.", draft: "Hi team, following Jordan's call with Corvid today, sharing a 2-minute overview of how finance teams like yours close T&E faster." },
-    larkspur: { id: "larkspur", title: "Larkspur Logistics: reach the field sales hiring manager", sub: "Hand-off from Jordan · Tier 2", tier: 2, from: "Jordan Lee (AE)", why: "7 field sales roles open (2.3× normal); JDs say 50% travel. Jordan asked you to test the need with the hiring manager.", draft: "Hi Chris, noticed Larkspur is growing the field team fast with a lot of travel. Happy to share how similar teams keep travel costs predictable." },
+  const accounts = [
+    ...holds.filter((x) => !s.handoffs.includes(x.id)).map((x) => ({ id: x.id, name: x.account, line: `Tier ${x.tier} · ${x.status}`, action: x.action, can: false })),
+    ...tasks.map((x) => ({ id: x.id, name: x.account, line: x.sub, action: s.sdrDone.includes(x.id) ? "Sent ✓" : "Approve first touch", can: !s.sdrDone.includes(x.id) })),
+  ].slice(0, 5);
+
+  const registry = {
+    summary: { title: "Today", size: "third" as const, render: () => (<><div className="stat-big">{left}</div><div className="stat-sub">first touches to approve</div><div className="stat-sub">{fromJordan.length} from Jordan · {holds.length} on hold</div></>) },
+    notes: { title: "Notes from Jordan", size: "third" as const, render: () => (fromJordan.length ? fromJordan.map((f) => <div key={f.id} className="note" style={{ marginBottom: ".5rem" }}><div className="note-head">{f.account}</div>{s.notes[f.id] || "Handed off without a note"}</div>) : <div className="stat-sub">When Jordan hands you an account, the note appears here.</div>) },
+    memory: { title: "Hunter remembers", size: "third" as const, render: () => (s.memories.length ? s.memories.slice(-3).map((m, i) => <div key={i} className="memory-item"><span className="tag tag-violet">{m.kind}</span> {m.account}</div>) : <div className="stat-sub">Jordan&apos;s feedback on shared accounts shows up here.</div>) },
+    tasks: { title: "Task queue", meta: `${left} of ${tasks.length} left`, render: () => tasks.map((x) => <Row key={x.id} lead={x.fromJordan ? <span className="tag tag-blue">Jordan</span> : <span className="tag">T{x.tier}</span>} title={x.title} sub={x.account} done={s.sdrDone.includes(x.id)} onOpen={() => setSheet(x.id)} />) },
+    accounts: { title: "Top accounts", meta: "one action each", render: () => accounts.map((a) => (
+      <div key={a.id} className="acct">
+        <div style={{ flex: 1, minWidth: 0 }}><button className="acct-name" onClick={() => setSheet(a.id)}>{a.name}</button><div className="acct-action">{a.line}</div></div>
+        {a.can ? <button className="btn btn-sm btn-primary" onClick={() => send(a.id)}>{a.action}</button> : <span className="tag tag-amber">{a.action}</span>}
+        <button className="btn btn-sm btn-ai" onClick={() => setChat(a.id)}>Review with AI</button>
+      </div>
+    )) },
   };
-  const fromJordan = Array.from(new Set(s.handoffs.map((h) => handed[h]).filter(Boolean)));
-  const tasks = [...fromJordan, ...own];
-  const all = [...tasks];
-  const t = all.find((x) => x.id === open);
-  const h = holds.find((x) => x.id === open);
-  const left = tasks.filter((x) => !s.sdrDone.includes(x.id)).length;
+
+  const chatTask = tasks.find((x) => x.id === chat);
+  const chatHold = holds.find((x) => x.id === chat);
 
   return (
     <div>
-      <Toast msg={toast} />
-      <div className="hero">
-        <div className="slds-text-title_caps">SDR · Maya Okafor · works Jordan&apos;s book</div>
-        <h1>Morning, Maya. {left} to work, {holds.length} on hold</h1>
-        <div className="sub">Tier 3–4 signals are yours. Tier 1–2 come to you only when <b>Jordan hands them off</b>, so no one gets double-touched.</div>
-        <div className="hero-stats">
-          <div><strong>{left}</strong>first touches to approve</div>
-          <div><strong>{fromJordan.length}</strong>hand-offs from Jordan</div>
-          <div><strong>{holds.length}</strong>accounts on hold today</div>
-        </div>
-      </div>
+      <Toast msg={msg} />
+      <div className="eyebrow">Maya Okafor · SDR · works Jordan&apos;s book</div>
+      <h1 className="hero-title">Morning, Maya.<br /><span className="blue">{left} first touches</span> ready for you.</h1>
+      <div className="hero-sub">{fromJordan.length ? `${fromJordan.length} came from Jordan, with notes.` : "Tier 3–4 signals are yours; Jordan's hand-offs land at the top."}</div>
 
-      <div className="two-col">
-        <Block title="Task queue" meta="you approve your own drafts">
-          {tasks.map((x) => <Row key={x.id} lead={fromJordan.includes(x) ? <Badge theme="success">From Jordan</Badge> : undefined} title={x.title} sub={x.sub} done={s.sdrDone.includes(x.id)} onOpen={() => setOpen(x.id)} />)}
-          {fromJordan.length === 0 && <div className="row" style={{ cursor: "default" }}><span className="row-main"><span className="row-title" style={{ color: "#706e6b" }}>No hand-offs from Jordan yet</span><span className="row-sub">When Jordan taps &ldquo;Hand to Maya,&rdquo; the task lands here.</span></span></div>}
-        </Block>
-        <Block title="Top accounts" meta="AE-owned: hold">
-          {holds.map((x) => <Row key={x.id} title={x.name} sub={x.flag} right={<TierBadge tier={x.tier} />} onOpen={() => setOpen(x.id)} />)}
-        </Block>
-      </div>
-      <NextFlow href="/leader" label="See the sales leader's view" />
+      <WidgetHome persona="sdr" registry={registry} defaults={["summary", "notes", "memory", "tasks", "accounts"]} />
 
       {t && (
-        <BottomSheet open title={t.title} subtitle={`From: ${t.from}`} onClose={() => setOpen(null)}
-          footer={s.sdrDone.includes(t.id) ? <Badge theme="success">Sent</Badge> : <>
-            <button className="slds-button slds-button_neutral" onClick={() => notify("Draft opened for editing")}>Edit</button>
-            <button className="slds-button slds-button_brand" onClick={() => { push("sdrDone", t.id); setOpen(null); notify("First touch sent. Logged on the account for Jordan."); }}>Approve and send</button></>}>
-          <div><div className="label">Why now</div><StrengthBadge strength="Strong" label={t.sub.split(" · ")[0]} /> {t.why}</div>
-          <div><div className="label">Draft</div><div className="passage" style={{ borderLeftColor: "#0176d3" }}>{t.draft}</div></div>
-          <div className="slds-text-body_small slds-text-color_weak">Already tried at this account: nothing in the last 14 days. Contact found within the Tier {t.tier} budget.</div>
+        <BottomSheet open title={t.account} subtitle={t.sub} onClose={() => setSheet(null)}
+          footer={<>
+            <button className="btn btn-ai" onClick={() => { setSheet(null); setChat(t.id); }}>Review with AI</button>
+            <button className="btn btn-primary" disabled={s.sdrDone.includes(t.id)} onClick={() => send(t.id)}>{s.sdrDone.includes(t.id) ? "Sent ✓" : "Approve and send"}</button>
+          </>}>
+          {t.fromJordan && <div className="note"><div className="note-head">Note from Jordan</div>{s.notes[t.id] || "Handed off without a note"}</div>}
+          <div><div className="label">Why now</div>{t.why}</div>
+          <div><div className="label">Draft</div><div className="passage">{t.draft}</div></div>
+          <div className="w-meta">No one at this account has been touched in the last 14 days.</div>
         </BottomSheet>
       )}
       {h && (
-        <BottomSheet open title={h.name} subtitle={<><TierBadge tier={h.tier} /> {h.flag}</>} onClose={() => setOpen(null)}>
+        <BottomSheet open title={h.account} subtitle={`Tier ${h.tier} · ${h.status}`} onClose={() => setSheet(null)}>
           <div>{h.detail}</div>
-          {h.id === "meridian" && s.aeDone.includes("ap-1") && <div><Badge theme="success">Update</Badge> Jordan sent the intro ask to Alex Kim this morning.</div>}
+          {h.id === "meridian" && s.aeDone.includes("ap-1") && <div className="note"><div className="note-head">Update</div>Jordan sent the intro ask to Alex Kim this morning.</div>}
         </BottomSheet>
       )}
+
+      <ReviewChat open={!!chat} onClose={() => setChat(null)}
+        context={chatTask?.account ?? chatHold?.account ?? ""} sub={chatTask?.sub ?? chatHold?.status}
+        opener={chatHold ? `Why can't I touch ${chatHold.account} today?` : `Help me with the first touch to ${chatTask?.account ?? "this account"}.`}
+        respond={(q): Answer => {
+          if (chatHold) return { paras: [`<b>${chatHold.account} is on hold.</b> ${chatHold.detail}`, "Holding avoids a double touch that could burn Jordan's warm path."], followups: ["When can I reach out?"] };
+          if (!chatTask) return { paras: ["Pick an account to review."] };
+          if (q.toLowerCase().includes("shorter")) return { paras: ["Shorter:", `“${chatTask.draft.split(".")[0]}. Worth a quick look?”`], actions: [{ label: "Approve and send", run: () => send(chatTask.id) }] };
+          return {
+            paras: [`<b>Why now:</b> ${chatTask.why}`, `<b>Suggested first touch:</b> “${chatTask.draft}”`],
+            bullets: chatTask.fromJordan ? [`Jordan's note: ${s.notes[chatTask.id] || "none"}`] : undefined,
+            cites: ["Apollo · signal record", "CRM activity · last 14 days"],
+            actions: [{ label: "Approve and send", run: () => send(chatTask.id) }],
+            followups: ["Make it shorter", "Who else at the account should I reach?"],
+          };
+        }} />
     </div>
   );
 }

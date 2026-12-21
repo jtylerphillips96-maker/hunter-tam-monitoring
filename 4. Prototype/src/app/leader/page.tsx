@@ -3,96 +3,112 @@
 import Link from "next/link";
 import { useState } from "react";
 import { bySignal, cost, teamRollup } from "@/data/team";
-import { Badge, StrengthBadge, TierBadge } from "@/components/slds";
-import { BottomSheet, Block, NextFlow, Row, Toast } from "@/components/ui";
+import { BottomSheet, Row, ReviewChat, Toast, WidgetHome, useToast, type Answer } from "@/components/ui";
 import { useStory } from "@/state/story";
 
 const m = (n: number) => `$${(n / 1e6).toFixed(2)}M`;
 
-const topAccounts = [
-  { id: "meridian", name: "Meridian Freight Systems", rep: "Jordan Lee", tier: 1 as const, signals: "Earnings + job change + hiring", impact: "~$150K new pipeline (next quarter)" },
-  { id: "halcyon", name: "Halcyon Health", rep: "Jordan Lee", tier: 1 as const, signals: "Hiring surge on an open opp", impact: "$210K open opp, closing this quarter" },
-  { id: "brightpath", name: "Brightpath Logistics", rep: "Ana Ruiz", tier: 1 as const, signals: "Earnings call (Strong)", impact: "~$240K new pipeline" },
-  { id: "keystone", name: "Keystone Retail Group", rep: "Dev Patel", tier: 2 as const, signals: "Job change (Strong)", impact: "~$120K new pipeline" },
+const top = [
+  { id: "brightpath", name: "Brightpath Logistics", rep: "Ana Ruiz", tier: 1, why: "Earnings call · Strong", impact: "~$240K new pipeline", action: "Ask Ana for the plan" },
+  { id: "halcyon", name: "Halcyon Health", rep: "Jordan Lee", tier: 1, why: "Hiring surge on an open opp", impact: "$210K, closing this quarter", action: "Join the 10:00 call" },
+  { id: "meridian", name: "Meridian Freight Systems", rep: "Jordan Lee", tier: 1, why: "Earnings + job change + hiring", impact: "~$150K new pipeline", action: "Back the warm intro" },
+  { id: "northgate", name: "Northgate Supply", rep: "Jordan Lee", tier: 2, why: "Earnings call on an open opp", impact: "$140K open opp", action: "Review the follow-up" },
+  { id: "keystone", name: "Keystone Retail Group", rep: "Dev Patel", tier: 2, why: "Job change · Strong", impact: "~$120K new pipeline", action: "Nudge Dev: untouched 2 days" },
 ];
 
 export default function LeaderPage() {
   const { s, set } = useStory();
-  const [open, setOpen] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const notify = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 3000); };
-
-  if (!s.published) return <div className="hero"><h1>Nothing to show yet</h1><div className="sub">RevOps hasn&apos;t published the app.</div><Link className="slds-button slds-button_brand slds-m-top_medium" href="/revops">Go to step 1</Link></div>;
+  const { msg, notify } = useToast();
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [chat, setChat] = useState<string | null>(null);
+  if (!s.published) return <div><div className="eyebrow">Sales leader</div><h1 className="hero-title">Nothing yet.</h1><div className="hero-actions"><Link className="btn btn-primary" href="/revops">Go to step 1</Link></div></div>;
 
   const on = teamRollup.filter((t) => t.pipeline > 0);
   const perOn = on.reduce((a, t) => a + t.pipeline, 0) / on.reduce((a, t) => a + t.aes, 0);
   const perOff = 168000;
   const lift = Math.round((perOn / perOff - 1) * 100);
-  const today = s.aeDone.length + s.sdrDone.length;
-  const acct = topAccounts.find((a) => a.id === open);
+  const done = (id: string) => (id === "approve" && s.signalsApproved);
+
+  const tasks = [
+    { id: "approve", title: "Approve the signal set for West MM", sub: s.signalsApproved ? "Approved · live tomorrow" : "Drafted by Riley in RevOps" },
+    { id: "coach", title: "Coach on hiring surges", sub: "54% acted on vs 74% for job changes" },
+    { id: "wave2", title: "Decide on wave 2", sub: `+${lift}% lift vs +20% target` },
+    { id: "nudge", title: "Nudge Dev on Keystone", sub: "Strong signal, untouched 2 days" },
+    { id: "today", title: "Today on Jordan's book", sub: `${s.aeDone.length} done · ${s.handoffs.length} hand-offs · ${s.memories.length} learnings` },
+  ];
+
+  const registry = {
+    lift: { title: "Pipeline per AE", size: "third" as const, render: () => (<><div className="stat-big">+{lift}%</div><div className="stat-sub">${Math.round(perOn / 1000)}K with Hunter vs ${Math.round(perOff / 1000)}K not yet on · target +20%</div></>) },
+    adoption: { title: "Adoption", size: "third" as const, render: () => (<><div className="stat-big">{cost.interactionRate}%</div><div className="stat-sub">positive task interaction · target 60%</div></>) },
+    cost: { title: "Cost", size: "third" as const, render: () => (<><div className="stat-big">${cost.monitoringPerAe.toFixed(2)}</div><div className="stat-sub">monitoring per AE · bar ${cost.bar}</div></>) },
+    tasks: { title: "Task queue", meta: "for you", render: () => tasks.map((t) => <Row key={t.id} title={t.title} sub={t.sub} done={done(t.id)} onOpen={() => setSheet(t.id)} />) },
+    accounts: { title: "Top accounts across the team", meta: "one action each", render: () => top.map((a) => (
+      <div key={a.id} className="acct">
+        <div style={{ flex: 1, minWidth: 0 }}><button className="acct-name" onClick={() => setSheet(a.id)}>{a.name}</button><div className="acct-action">{a.rep} · {a.why}</div></div>
+        <button className="btn btn-sm btn-primary" onClick={() => notify(`${a.action}: sent to ${a.rep}`)}>{a.action}</button>
+        <button className="btn btn-sm btn-ai" onClick={() => setChat(a.id)}>Review with AI</button>
+      </div>
+    )) },
+    signals: { title: "Pipeline by signal", render: () => bySignal.map((b) => <div key={b.signal} className="acct"><div style={{ flex: 1 }}>{b.signal}</div><span className="w-meta">{b.actedOn}/{b.fired} acted</span><b>{m(b.pipeline)}</b></div>) },
+    teams: { title: "By team", render: () => teamRollup.map((t) => <div key={t.team} className="acct"><div style={{ flex: 1 }}>{t.team}</div><b>{t.pipeline ? m(t.pipeline) : "—"}</b></div>) },
+  };
+
+  const acct = top.find((a) => a.id === sheet);
+  const chatAcct = top.find((a) => a.id === chat);
 
   return (
     <div>
-      <Toast msg={toast} />
-      <div className="hero">
-        <div className="slds-text-title_caps">Sales leader · West MM (8 AEs, 3 SDRs)</div>
-        <h1>+{lift}% pipeline per AE with Hunter</h1>
-        <div className="sub">Wave 1 <b>${Math.round(perOn / 1000)}K</b> vs not-yet teams <b>${Math.round(perOff / 1000)}K</b> per AE · target +20% · same weeks</div>
-        <div className="hero-stats">
-          <div><strong>{cost.interactionRate}%</strong>positive task interaction</div>
-          <div><strong>{m(on.reduce((a, t) => a + t.pipeline, 0))}</strong>pipeline from acted-on signals</div>
-          <div><strong>{today}</strong>tasks done by your team today</div>
-          <div><strong>${cost.monitoringPerAe.toFixed(2)}</strong>monitoring cost per AE</div>
-        </div>
-      </div>
+      <Toast msg={msg} />
+      <div className="eyebrow">Sales leader · West MM · 8 AEs, 3 SDRs</div>
+      <h1 className="hero-title"><span className="blue">+{lift}%</span> pipeline per AE<br />with Hunter.</h1>
+      <div className="hero-sub">Below the +20% target. Tune the act gate before wave 2.</div>
 
-      <div className="two-col">
-        <Block title="Task queue" meta="for you">
-          <Row title="Approve RevOps' signal set for West MM" sub={s.signalsApproved ? "Approved · live in tomorrow's briefs" : "3 signals drafted by Riley (RevOps)"} done={s.signalsApproved} onOpen={() => setOpen("approve")} />
-          <Row title="Coach: hiring surges get the lowest act rate" sub="54% acted on vs 74% for job changes" onOpen={() => setOpen("coach")} />
-          <Row title="Before wave 2: tune the act gate" sub={`Lift is +${lift}%, below the +20% target`} onOpen={() => setOpen("wave2")} />
-          <Row title="Today on Jordan's book" sub={`${s.aeDone.length} AE tasks · ${s.handoffs.length} hand-offs · ${s.sdrDone.length} SDR touches · ${s.memories.length} learnings`} onOpen={() => setOpen("today")} />
-        </Block>
-        <Block title="Top accounts" meta="across the team">
-          {topAccounts.map((a) => <Row key={a.id} title={a.name} sub={`${a.rep} · ${a.signals}`} right={<TierBadge tier={a.tier} />} onOpen={() => setOpen(a.id)} />)}
-        </Block>
-      </div>
-      <NextFlow href="/revops" label="Back to RevOps: manage signals and spend" />
+      <WidgetHome persona="leader" registry={registry} defaults={["lift", "adoption", "cost", "tasks", "accounts"]} />
 
-      <BottomSheet open={open === "approve"} title="Approve the signal set for West MM" subtitle="Same rules for every rep, set once" onClose={() => setOpen(null)}
-        footer={s.signalsApproved ? <Badge theme="success">Approved</Badge> : <button className="slds-button slds-button_brand" onClick={() => { set({ signalsApproved: true }); setOpen(null); notify("Signal set approved for West MM"); }}>Approve for team</button>}>
+      <BottomSheet open={sheet === "approve"} title="Approve the signal set" subtitle="Same rules for every rep, set once" onClose={() => setSheet(null)}
+        footer={s.signalsApproved ? <span className="tag tag-green">Approved</span> : <button className="btn btn-primary" onClick={() => { set({ signalsApproved: true }); setSheet(null); notify("Approved for West MM"); }}>Approve for team</button>}>
         <ul className="list-dots">
-          <li><b>Champion job changes:</b> champions and power users at healthy customers who join a Tier 1–2 account, days 0–90 in a buying function</li>
-          <li><b>Earnings calls:</b> company-side speakers naming a live Navan theme (≥80% eval gate)</li>
-          <li><b>Hiring surges:</b> ≥2× the account&apos;s 90-day average in relevant functions, above a size floor; a JD naming the need makes it Strong</li>
+          <li><b>Champion job changes:</b> champions and power users joining a Tier 1–2 account, days 0–90</li>
+          <li><b>Earnings calls:</b> company-side speakers naming a live theme (≥80% eval gate)</li>
+          <li><b>Hiring surges:</b> ≥2× the 90-day average in relevant functions, above a size floor</li>
         </ul>
-        <Link href="/revops" className="slds-text-link">See the full rules in RevOps&apos; app</Link>
+        <Link href="/revops" className="link">Full rules in the RevOps app</Link>
       </BottomSheet>
-      <BottomSheet open={open === "coach"} title="Signal performance" onClose={() => setOpen(null)}>
-        <table className="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Signal</th><th>Fired</th><th>Acted on</th><th>Pipeline</th></tr></thead>
-          <tbody>{bySignal.map((b) => <tr key={b.signal}><td>{b.signal}</td><td>{b.fired}</td><td>{b.actedOn} ({Math.round((b.actedOn / b.fired) * 100)}%)</td><td>{m(b.pipeline)}</td></tr>)}</tbody></table>
-        <div><StrengthBadge strength="Medium" label="Coaching" /> Two AEs dismissed most Medium hiring surges. Either coach on JD evidence or ask RevOps to raise the Tier 2 floor.</div>
+      <BottomSheet open={sheet === "coach"} title="Coach on hiring surges" onClose={() => setSheet(null)}>
+        {bySignal.map((b) => <div key={b.signal} className="acct"><div style={{ flex: 1 }}>{b.signal}</div><b>{Math.round((b.actedOn / b.fired) * 100)}% acted</b></div>)}
+        <div>Two AEs dismiss most Medium hiring surges. Coach on JD evidence, or ask RevOps to raise the Tier 2 floor.</div>
       </BottomSheet>
-      <BottomSheet open={open === "wave2"} title="Before wave 2" onClose={() => setOpen(null)}>
-        <table className="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Team</th><th>AEs</th><th>Acted on</th><th>Pipeline</th></tr></thead>
-          <tbody>{teamRollup.map((t) => <tr key={t.team}><td>{t.team}</td><td>{t.aes}</td><td>{t.actedOn || "—"}</td><td>{t.pipeline ? m(t.pipeline) : "—"}</td></tr>)}</tbody></table>
-        <div>Wave 2 is the comparison group for incremental pipeline. Lift is +{lift}% vs the +20% target, so tune the act gate (fewer Medium-only hiring surges) before switching wave 2 on.</div>
+      <BottomSheet open={sheet === "wave2"} title="Decide on wave 2" onClose={() => setSheet(null)}>
+        {teamRollup.map((t) => <div key={t.team} className="acct"><div style={{ flex: 1 }}>{t.team} · {t.aes} AEs</div><b>{t.pipeline ? m(t.pipeline) : "—"}</b></div>)}
+        <div>Wave 2 is the comparison group. At +{lift}% vs +20%, cut Medium-only hiring surges from Focus before switching it on.</div>
       </BottomSheet>
-      <BottomSheet open={open === "today"} title="Today on Jordan's book" onClose={() => setOpen(null)}>
+      <BottomSheet open={sheet === "nudge"} title="Nudge Dev on Keystone" onClose={() => setSheet(null)} footer={<button className="btn btn-primary" onClick={() => { setSheet(null); notify("Nudge sent to Dev in Slack"); }}>Send nudge</button>}>
+        <div>A former champion joined Keystone 12 days ago (Strong). It&apos;s been in Dev&apos;s focus list for 2 days with no action.</div>
+      </BottomSheet>
+      <BottomSheet open={sheet === "today"} title="Today on Jordan's book" onClose={() => setSheet(null)}>
         <ul className="list-dots">
-          <li>{s.aeDone.includes("ap-1") ? "Jordan sent the Meridian intro ask to Alex Kim" : "Meridian intro ask still waiting on Jordan"}</li>
-          <li>{s.handoffs.length ? `Jordan handed ${s.handoffs.length} account${s.handoffs.length > 1 ? "s" : ""} to Maya (${s.handoffs.join(", ")})` : "No hand-offs yet"}</li>
-          <li>{s.memories.length ? `Hunter stored ${s.memories.length} piece${s.memories.length > 1 ? "s" : ""} of feedback from the team` : "No feedback stored yet"}</li>
-          <li>{s.sdrDone.length ? `Maya sent ${s.sdrDone.length} first touch${s.sdrDone.length > 1 ? "es" : ""}` : "Maya hasn't sent first touches yet"}</li>
-          <li>{s.promoted.includes("larkspur") ? "Jordan promoted Larkspur from Keep watching" : "Larkspur stays on Keep watching"}</li>
+          <li>{s.aeDone.length} of 5 AE tasks done</li>
+          <li>{s.handoffs.length ? `Handed to Maya: ${s.handoffs.join(", ")}` : "No hand-offs yet"}</li>
+          <li>{s.sdrDone.length} SDR first touches sent</li>
+          <li>{s.memories.length} pieces of feedback stored in Hunter&apos;s memory</li>
         </ul>
       </BottomSheet>
       {acct && (
-        <BottomSheet open title={acct.name} subtitle={<><TierBadge tier={acct.tier} /> {acct.rep}</>} onClose={() => setOpen(null)}>
-          <div><div className="label">Signals</div>{acct.signals}</div>
+        <BottomSheet open title={acct.name} subtitle={`Tier ${acct.tier} · ${acct.rep}`} onClose={() => setSheet(null)}
+          footer={<><button className="btn btn-ai" onClick={() => { setSheet(null); setChat(acct.id); }}>Review with AI</button><button className="btn btn-primary" onClick={() => { setSheet(null); notify(`${acct.action}: sent to ${acct.rep}`); }}>{acct.action}</button></>}>
+          <div><div className="label">Why</div>{acct.why}</div>
           <div><div className="label">Toward the number</div>{acct.impact} <span className="assumption">[mock]</span></div>
         </BottomSheet>
       )}
+
+      <ReviewChat open={!!chat} onClose={() => setChat(null)} context={chatAcct?.name ?? ""} sub={chatAcct ? `${chatAcct.rep} · Tier ${chatAcct.tier}` : undefined}
+        opener={`How is ${chatAcct?.rep ?? "the rep"} doing on ${chatAcct?.name ?? "this account"}, and where can I help?`}
+        respond={(): Answer => ({
+          paras: [`<b>${chatAcct?.name}</b> fired on ${chatAcct?.why.toLowerCase()}. It's worth ${chatAcct?.impact}.`, `<b>Where you can help:</b> ${chatAcct?.action.toLowerCase()}.`],
+          cites: ["Team rollup · Dec to date", "Signal record"],
+          actions: chatAcct ? [{ label: chatAcct.action, run: () => notify(`${chatAcct.action}: sent to ${chatAcct.rep}`) }] : [],
+          followups: ["Compare with the rest of the team", "What should I coach on?"],
+        })} />
     </div>
   );
 }
