@@ -9,12 +9,12 @@
 
 ### 1 · How Hunter decides ([`SKILL.md`](https://github.com/jtylerphillips96-maker/hunter-tam-monitoring/blob/main/2.%20Product/SKILL.md))
 `Vendor pushes a change → rules screen it → Hunter verifies it → act or keep watching → morning brief`
-- **Tiers decide where:** RevOps sets T1 (top 5%) to T4 (bottom 50%). AEs get T1–2; SDRs get T3–4.
-- **Signals decide when:** ranked by how often each showed up ≤90 days before a win (last 6 months). Core: hiring surges (42%), job changes (34%), earnings calls (19%). Two more run in **Preview** until they clear 80%.
-- **When to act:** one Strong signal is enough, or two Mediums stacked. Most accounts that surface stack 3–5. A lone Medium waits for a 14-day re-check. Move the same day on earnings and hiring; give a new exec a few weeks and a warm path.
-- **What the AE sees:** a feed ranked High / Medium / Low by impact on quota, sized to open time.
-- **Who sends:** Hunter does the internal work; the rep approves anything customer-facing. RevOps can let a rep auto-approve one narrow type. New contacts always need approval.
-- **Spend:** signals are set and billed for the whole org, **~$29.5K/month for 200K accounts** `[assumption]`. Contacts come out of each AE's monthly cap.
+- **Tiers decide where:** RevOps tiers the TAM (T1 = top 5%). AEs get T1–2; SDRs get T3–4.
+- **Signals decide when:** setup checks each signal against the org's last 6 months of wins and ranks it by how often it showed up ≤90 days before close. Signals that pass the 80% eval bar go live; the next ones run in **Preview**.
+- **When to act:** **Strong** names an initiative plus a number, date or owner; **Medium** states a priority; **Weak** never surfaces. One Strong, or two Mediums within 30 days, puts a T1–2 account in *Act today*. A single Medium goes to *Keep watching* for a 14-day re-check.
+- **What the AE sees:** a High / Medium / Low feed by impact; T1 moves tie to account strategy.
+- **Who sends:** Hunter does the internal work; the rep approves anything customer-facing. Reps can ask RevOps to auto-send follow-ups to existing contacts. New contacts always need it.
+- **Spend:** signals are set and billed for the whole org, **~$29.5K/month for 200K accounts** `[assumption]`. A new contact's email comes out of each AE's monthly budget (15K credits, ~$75).
 - **Conflicts:** vendor wins on events, CRM activity on history, CRM fields last. *Example:* the vendor says Priya joined Meridian Nov 29; the CRM logs her at a Dec 10 QBR she declined, and her email bounced Dec 3. **Confirmed for $0.**
 
 ---

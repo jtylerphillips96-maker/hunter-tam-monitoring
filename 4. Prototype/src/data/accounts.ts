@@ -44,13 +44,15 @@ export interface Acct {
   asset?: { title: string; pages: number; sections: { h: string; p: string }[] };
   /** a preview signal beyond the core three */
   pilot?: boolean;
+  /** T1 only: the account strategy this step serves; "suggested" = the step came from the strategy, not a signal */
+  strategy?: { goal: string; fit: string; suggested?: boolean };
   /** an approval type the rep can auto-approve next time */
   autoType?: string;
 }
 
 export const aeAccounts: Acct[] = [
   {
-    id: "meridian", attain: 5.0, contact: { name: "Priya Raman", title: "VP Finance Ops · started Nov 29", resp: "Owns AP, T&E policy and finance systems across 14 countries; likely runs the CFO's consolidation program", how: "Verified: Apollo + a bounced Brightline email" }, name: "Meridian Freight Systems", tier: 1, stage: "Prospect · no open opp", value: "~$150K new pipeline",
+    id: "meridian", strategy: { goal: "Win Meridian before its Q1 partner pick: a champion in finance ops, then the CFO as sponsor", fit: "Priya is the finance-ops champion the strategy is missing. The warm intro comes first; the CFO follows." }, attain: 5.0, contact: { name: "Priya Raman", title: "VP Finance Ops · started Nov 29", resp: "Owns AP, T&E policy and finance systems across 14 countries; likely runs the CFO's consolidation program", how: "Verified: Apollo + a bounced Brightline email" }, name: "Meridian Freight Systems", tier: 1, stage: "Prospect · no open opp", value: "~$150K new pipeline",
     description: "Freight and logistics software. Public, 2,400 employees, offices in 14 countries.",
     signals: [{ kind: "Earnings call", strength: "Strong" }, { kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Strong" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Send the intro ask to Alex Kim", short: "CFO is consolidating T&E; your Brightline champion just joined",
@@ -96,7 +98,7 @@ export const aeAccounts: Acct[] = [
     credits: "0 credits",
   },
   {
-    id: "pellham", attain: 3.3, contact: { name: "Rowan Tate", title: "Controller · started Dec 3", resp: "Owns the close, expense audit and AP; field technician travel runs through this team", how: "Verified: Apollo + LinkedIn profile" }, name: "Pellham Energy Services", tier: 1, stage: "Prospect · no open opp", value: "~$120K new pipeline",
+    id: "pellham", strategy: { goal: "Open Pellham this quarter: first finance meeting by Feb, then sell field travel for 900 technicians", fit: "Rowan is the first finance contact in a year, and runs the team that pays for field travel." }, attain: 3.3, contact: { name: "Rowan Tate", title: "Controller · started Dec 3", resp: "Owns the close, expense audit and AP; field technician travel runs through this team", how: "Verified: Apollo + LinkedIn profile" }, name: "Pellham Energy Services", tier: 1, stage: "Prospect · no open opp", value: "~$120K new pipeline",
     description: "Field services for energy utilities. Private, 4,200 employees, heavy field travel.",
     signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Approve the note to Rowan Tate", short: "A Navan power user just became Controller here",
@@ -113,7 +115,7 @@ export const aeAccounts: Acct[] = [
     credits: "80 credits · $0.40",
   },
   {
-    id: "halcyon", attain: 16.3, contact: { name: "Lena Cho", title: "Head of Workplace · started Dec 2", resp: "New role: owns offices, offsites and travel policy for 5,600 staff; the JD names choosing a travel platform", how: "Verified: Apollo + Lena’s JD on the careers page" }, name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K, closing this quarter",
+    id: "halcyon", strategy: { goal: "Close by Jan 31: workplace and finance both sign off", fit: "Lena owns travel policy and offsites: the workplace sign-off the strategy calls for." }, attain: 16.3, contact: { name: "Lena Cho", title: "Head of Workplace · started Dec 2", resp: "New role: owns offices, offsites and travel policy for 5,600 staff; the JD names choosing a travel platform", how: "Verified: Apollo + Lena’s JD on the careers page" }, name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K, closing this quarter",
     description: "Outpatient clinic network. Private, 5,600 employees across 6 offices.",
     signals: [{ kind: "Office expansion", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "New finance leader", strength: "Medium" }],
     line: "Ask Sam to bring Lena Cho into the deal", short: "New Head of Workplace runs in-person offsites",
@@ -129,6 +131,21 @@ export const aeAccounts: Acct[] = [
     hunterDid: ["Found Lena Cho", "Drafted talking points for 10:00", "Queued Lena for Maya after the call"],
     credits: "80 credits · $0.40",
     managerNote: "Push for a mutual close plan by Jan 15.",
+  },
+  {
+    id: "halcyon-cfo", attain: 6.0, strategy: { goal: "Close by Jan 31: workplace and finance both sign off", fit: "No new signal. Finance is the sign-off the plan still lacks, and nobody has met the CFO.", suggested: true },
+    contact: { name: "Graham Okoye", title: "CFO · in role 3 years", resp: "Signs off on any spend tool over $100K; owns the T&E budget", how: "Verified: CRM + company leadership page" },
+    name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K open opp",
+    description: "Outpatient clinic network. Private, 5,600 employees across 6 offices.",
+    signals: [],
+    line: "Ask Sam to set up a business-case call with the CFO", short: "From the account strategy: finance hasn't been engaged",
+    whyNow: "Halcyon's account strategy needs workplace and finance to sign off by Jan 31 [1]. Workplace is covered with Lena. Nobody has met Graham, the CFO, and deals this size need his approval [2].",
+    sources: ["Account strategy · Halcyon · updated Dec 15", "Opp history · Stage 3 · $210K"],
+    lane: "you", who: "You", when: "This week", action: "Ask Sam", doneMsg: "Asked Sam for a CFO business-case call",
+    learns: "you act on strategy gaps, not just new signals",
+    draft: { to: "Sam (your champion)", channel: "Email", text: "Sam, to hit the Jan 31 date we'll need Graham comfortable with the business case. Could you help set up 30 minutes with him next week? I'll bring the savings model." },
+    activity: [{ date: "Dec 15", text: "Account strategy updated: finance sign-off still open" }],
+    hunterDid: ["Read the account strategy", "Found the gap: no finance contact engaged", "Drafted the ask to Sam"], credits: "0 credits",
   },
   {
     id: "corvid", attain: 3.0, contact: { name: "Marcus Bell", title: "Director of Finance · started Dec 9", resp: "Runs FP&A and spend controls; picked Navan at Lumen as champion", how: "Verified: Apollo + LinkedIn profile" }, name: "Corvid Robotics", tier: 2, stage: "Prospect · intro call today", value: "~$90K new pipeline",
@@ -324,7 +341,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Found both people", "Held the draft until you pick"], credits: "40 credits · $0.20",
   },
   {
-    id: "meridian-hold", attain: 1.1, name: "Meridian Freight Systems", tier: 1, stage: "Jordan's account",
+    id: "meridian-hold", strategy: { goal: "Win Meridian before its Q1 partner pick, led by Jordan", fit: "The strategy makes Meridian AE-led, so Hunter keeps SDR touches off until the intro lands." }, attain: 1.1, name: "Meridian Freight Systems", tier: 1, stage: "Jordan's account",
     description: "Freight and logistics software. Public, 2,400 employees.",
     signals: [{ kind: "Job change", strength: "Strong" }],
     line: "Waiting on Jordan's warm intro", short: "Jordan owns the intro to Priya via Alex Kim",

@@ -270,7 +270,7 @@ export function Prose({ text, sources, id }: { text: string; sources: string[]; 
 }
 
 const strengthTag = (s: string) => (s === "Strong" ? "tag tag-green" : s === "Medium" ? "tag tag-amber" : "tag");
-export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Preview signal</span>}<span className="tag">Tier {a.tier}</span></>;
+export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Preview signal</span>}{a.strategy && <span className="tag tag-strategy">🎯 {a.strategy.suggested ? "From account strategy" : "Fits account strategy"}</span>}<span className="tag">Tier {a.tier}</span></>;
 
 /* ---------- Account detail: description → links → activity → why now → next step (the person, then the action) ---------- */
 export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Acct; notes?: { head: string; text: string }[]; extra?: ReactNode; teach?: boolean; notify: (m: string, mem?: string) => void; onAsset?: () => void }) {
@@ -297,6 +297,13 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
         <div className="frow-chips" style={{ marginBottom: ".5rem" }}><SignalChips a={a} /></div>
         <Prose text={a.whyNow} sources={a.sources} id={a.id} />
       </section>
+      {a.strategy && (
+        <section className="strategy">
+          <div className="label">🎯 {a.strategy.suggested ? "Suggested by the account strategy" : "Fits the account strategy"}</div>
+          <div className="strategy-goal">{a.strategy.goal}</div>
+          <div className="strategy-fit">{a.strategy.fit}</div>
+        </section>
+      )}
       {a.lane !== "done" && (
         <section className="nextstep">
           <div className="label">{a.action ? "Next step" : "What happens next"}</div>

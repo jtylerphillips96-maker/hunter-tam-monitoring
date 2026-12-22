@@ -695,3 +695,10 @@ h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; margin: 0; }
 .next-contact .resp { font-size: .85rem; margin-top: .3rem; color: var(--ink-2, #3a3a3c); }
 .nba { display: flex; gap: .5rem; align-items: baseline; margin-top: .75rem; font-weight: 600; }
 .nba .label { margin: 0; }
+
+/* ===== Account strategy (T1) ===== */
+.strategy { background: linear-gradient(135deg, #f4f0ff, #eef4ff); border-radius: 16px; padding: .85rem 1rem; }
+.strategy .label { color: #5b3fc4; }
+.strategy-goal { font-weight: 600; margin-top: .2rem; }
+.strategy-fit { font-size: .88rem; color: var(--ink-2); margin-top: .25rem; }
+.tag-strategy { background: #f1ecff; color: #5b3fc4; }
