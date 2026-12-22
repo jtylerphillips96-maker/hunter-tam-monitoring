@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Acct, Lane } from "@/data/accounts";
 import { useStory } from "@/state/story";
-import { Avatar, HunterMark } from "./brand";
+import { Avatar, HunterMark, SlackGlyph } from "./brand";
 import type { Answer } from "./ui";
 
 /* ---------- Header: the RevOps home style carried over. Greeting left; Connect Slack + Customize top right ---------- */
@@ -19,8 +19,8 @@ export function PageTop({ title, sub, editing, onEdit, notify }: { title: ReactN
         </div>
       </div>
       <div className="pagetop-tools">
-        {s.slack ? <span className="pill-ok"><span className="dot" style={{ background: "#34c759" }} /> Slack connected</span>
-          : <button className="btn btn-sm btn-soft" onClick={() => { set({ slack: true }); notify("Slack connected. Your digest arrives at 7:30 with one-tap approvals."); }}># Connect Slack</button>}
+        {s.slack ? <span className="pill-ok"><SlackGlyph /> Slack connected <span className="dot" style={{ background: "#34c759" }} /></span>
+          : <button className="btn btn-sm btn-soft" onClick={() => { set({ slack: true }); notify("Slack connected. Your digest arrives at 7:30 with one-tap approvals."); }}><SlackGlyph /> Connect Slack</button>}
         <button className={`btn btn-sm ${editing ? "btn-dark" : "btn-soft"}`} onClick={onEdit}>{editing ? "Done" : "Customize"}</button>
       </div>
     </div>
@@ -28,7 +28,7 @@ export function PageTop({ title, sub, editing, onEdit, notify }: { title: ReactN
 }
 
 /* ---------- Finder: a feed ranked by estimated attainment; agent and human work kept apart by tabs ---------- */
-export type FItem = { id: string; title: string; line: string; sub: string; lane: Lane; actor: string; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; attain?: number; action?: string; onAct?: () => void };
+export type FItem = { id: string; title: string; line: string; sub: string; lane: Lane; actor: string; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; attain?: number; action?: string; onAct?: () => void; contact?: { name: string; title: string } };
 export type View = "feed" | "table" | "board";
 
 const LANES: { lane: Lane; title: string; tab: string }[] = [
@@ -63,7 +63,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
   const Cta = ({ i }: { i: FItem }) => i.lane === "done" ? <span className="tag tag-green">Done ✓</span>
     : i.onAct ? <button className={`btn btn-sm ${i.lane === "approve" ? "btn-primary" : "btn-dark"}`} onClick={(e) => { e.stopPropagation(); i.onAct!(); }}>{i.action}</button>
     : <span className="w-meta">{i.when}</span>;
-  const Attain = ({ i }: { i: FItem }) => i.attain ? <div className="attain"><b>+{i.attain.toFixed(1)}%</b><span>{unit}</span></div> : null;
+  const Attain = ({ i }: { i: FItem }) => i.attain ? <div className="attain"><Impact attain={i.attain} value={i.value} unit={unit} /></div> : null;
 
   return (
     <section className="finder">
@@ -98,6 +98,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
                 <div className="card-top"><b className="card-name">{i.title}</b>{tab === "all" && <span className={`lane lane-${i.lane}`}>{laneLabel(i.lane)}</span>}{i.when && <span className="w-meta">· {i.when}</span>}</div>
                 <div className="card-line">{i.line}</div>
                 <div className="card-sub">{i.sub}</div>
+                {i.contact && <div className="card-contact"><span className="cc-av">{i.contact.name.split(" ").map((w) => w[0]).join("")}</span><b>{i.contact.name}</b><span className="w-meta">{i.contact.title}</span><span className="cc-ok" title="Verified contact">✓</span></div>}
                 {(i.chips || i.flags) && <div className="frow-chips">{i.chips}{i.flags}</div>}
               </div>
               <Attain i={i} />
@@ -110,10 +111,10 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
       {view === "table" && (
         <div className="ftable-wrap">
           <table className="ftable">
-            <thead><tr><th style={{ width: 28 }} /><th>Account</th><th>Next step</th><th>Why now</th><th>Signal</th><th>Est. attainment</th><th>Owner</th><th>Status</th><th /></tr></thead>
+            <thead><tr><th style={{ width: 28 }} /><th>Account</th><th>Next step</th><th>Why now</th><th>Signal</th><th>Impact</th><th>Owner</th><th>Status</th><th /></tr></thead>
             <tbody>{shown.map((i) => (
               <tr key={i.id} onClick={() => open(i.id)} className={i.lane === "done" ? "frow-done" : ""}>
-                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.attain ? `+${i.attain.toFixed(1)}%` : "—"}</td>
+                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.attain ? <Impact attain={i.attain} value={i.value} unit={unit} /> : "—"}</td>
                 <td><Avatar who={i.actor} size={24} /></td><td><span className={`lane lane-${i.lane}`}>{laneLabel(i.lane)}</span></td><td><Cta i={i} /></td>
               </tr>
             ))}</tbody>
@@ -128,7 +129,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
               <div className="bcol-head"><span>{g.tab}</span><span className="w-meta">{count(g.lane)}</span></div>
               {items.filter((i) => i.lane === g.lane).sort(rank).map((i) => (
                 <div key={i.id} className="bcard" role="button" tabIndex={0} onClick={() => open(i.id)} onKeyDown={(e) => key(e, i.id)}>
-                  <div className="bcard-top"><Avatar who={i.actor} size={24} />{i.attain ? <span className="w-meta">+{i.attain.toFixed(1)}%</span> : null}</div>
+                  <div className="bcard-top"><Avatar who={i.actor} size={24} />{i.attain ? <Impact attain={i.attain} value={i.value} unit={unit} /> : null}</div>
                   <div className="bcard-title">{i.title}</div>
                   <div className="frow-sub">{i.line}</div>
                   <div className="bcard-foot"><span className="w-meta">{i.when}</span><Cta i={i} /></div>
@@ -147,6 +148,21 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
         </div>
       )}
     </section>
+  );
+}
+
+/* ---------- Impact: High / Medium / Low, with the estimate and its math on hover (reps don't trust precise numbers) ---------- */
+export function Impact({ attain, value, unit = "of quota" }: { attain: number; value?: string; unit?: string }) {
+  const level = attain >= 5 ? "High" : attain >= 2 ? "Medium" : "Low";
+  return (
+    <span className={`impact impact-${level.toLowerCase()}`} tabIndex={0} onClick={(e) => e.stopPropagation()}>
+      <span className="impact-bars" aria-hidden="true"><i /><i /><i /></span>{level} impact
+      <span className="impact-pop" role="tooltip">
+        <b>About +{attain.toFixed(1)}% {unit}</b>
+        <span>{value ? `${value} × the win rate for this signal and stage` : "Expected value × the win rate for this signal"}, as a share of your target.</span>
+        <span className="w-meta">An estimate from your last 6 months of wins, not a forecast.</span>
+      </span>
+    </span>
   );
 }
 
@@ -265,7 +281,8 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
         <div className="links">
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">🌐 Website ↗</a>
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">in LinkedIn ↗</a>
-          {a.value && <span className="w-meta">{a.value}{a.attain ? ` · +${a.attain.toFixed(1)}% est. attainment` : ""}</span>}
+          {a.value && <span className="w-meta">{a.value}</span>}
+          {a.attain ? <Impact attain={a.attain} value={a.value} /> : null}
         </div>
       </section>
       {a.contact && (
@@ -394,4 +411,68 @@ export function acctAnswer(a: Acct, q: string, learned: string[], act?: { label:
     actions: act ? [act] : [],
     followups: [a.draft ? "Show me the draft" : "Who else should I loop in?", "Show the activity history", a.tips ? "What would change your mind?" : "Hand part of this to Maya"],
   };
+}
+
+/* ---------- Call from Hunter: dial, follow the opener, take notes, pick an outcome; it logs itself ---------- */
+const outcomes = ["Meeting booked", "Connected, follow up", "Voicemail", "No answer"];
+export function CallSheet({ a, onClose, onLogged }: { a: Acct | null; onClose: () => void; onLogged: (outcome: string, notes: string) => void }) {
+  const [phase, setPhase] = useState<"ringing" | "live" | "ended">("ringing");
+  const [sec, setSec] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [out, setOut] = useState<string | null>(null);
+  useEsc(!!a, onClose);
+  useEffect(() => {
+    if (!a) return;
+    const t = setTimeout(() => setPhase((p) => (p === "ringing" ? "live" : p)), 1600);
+    return () => clearTimeout(t);
+  }, [a]);
+  useEffect(() => {
+    if (phase !== "live") return;
+    const id = setInterval(() => setSec((x) => x + 1), 1000);
+    return () => clearInterval(id);
+  }, [phase]);
+  if (!a?.contact) return null;
+  const mm = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  return (
+    <>
+      <div className="sheet-backdrop" style={{ zIndex: 105 }} onClick={onClose} />
+      <div className="callsheet" role="dialog" aria-modal="true" aria-labelledby="call-title">
+        <div className="call-top">
+          <span className="call-av">{a.contact.name.split(" ").map((w) => w[0]).join("")}</span>
+          <div style={{ flex: 1 }}>
+            <h2 id="call-title" className="sheet-title" style={{ fontSize: "1.2rem" }}>{a.contact.name}</h2>
+            <div className="w-meta">{a.contact.title} · {a.name} · {a.contact.phone}</div>
+          </div>
+          <div className={`call-state call-${phase}`}>{phase === "ringing" ? "Calling…" : phase === "live" ? `● ${mm}` : `Ended · ${mm}`}</div>
+        </div>
+        <div className="call-body">
+          <div className="call-script">
+            <div className="label">Hunter&apos;s opener</div>
+            <p>“Hi {a.contact.name.split(" ")[0]}, it&apos;s Maya from Navan. I noticed {(() => { const t = a.whyNow.replace(/\s?\[\d\]/g, "").split(". ")[0]; return t.charAt(0).toLowerCase() + t.slice(1); })()}. Is getting a handle on T&amp;E on your list this quarter?”</p>
+            <div className="label" style={{ marginTop: ".6rem" }}>If they push back</div>
+            <p>“Totally fair. Can I send a 1-page benchmark and check back after the new year?”</p>
+          </div>
+          <div>
+            <div className="label">Notes</div>
+            <textarea className="call-notes" rows={5} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did you learn? Hunter saves it to the account and its memory." />
+            {phase === "ended" && <>
+              <div className="label" style={{ marginTop: ".6rem" }}>Outcome</div>
+              <div className="chips">{outcomes.map((o) => <button key={o} className={`chip-btn chip-sm ${out === o ? "chip-on" : ""}`} onClick={() => setOut(o)}>{o}</button>)}</div>
+            </>}
+          </div>
+        </div>
+        <div className="call-foot">
+          {phase !== "ended" ? <>
+            <button className={`call-btn ${muted ? "on" : ""}`} onClick={() => setMuted(!muted)} disabled={phase !== "live"}>{muted ? "Unmute" : "Mute"}</button>
+            <button className="call-btn" disabled={phase !== "live"}>Keypad</button>
+            <button className="call-end" onClick={() => setPhase("ended")}>End call</button>
+          </> : <>
+            <span className="w-meta" style={{ flex: 1 }}>Logs to Salesforce with the recording link and your notes.</span>
+            <button className="btn btn-primary" disabled={!out} onClick={() => { onLogged(out!, notes.trim()); setPhase("ringing"); setSec(0); setNotes(""); setOut(null); }}>Log and next</button>
+          </>}
+        </div>
+      </div>
+    </>
+  );
 }

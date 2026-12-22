@@ -1,4 +1,6 @@
-# Structure: flows, components, data (v6)
+# Structure: flows, components, data (v7)
+
+> **v7:** `brand.tsx` adds `VendorMark` and `SlackGlyph`; `finder.tsx` adds `Impact` and `CallSheet`; `data/wins.ts` holds 6-month wins with per-signal evidence, connected and new sources with terms, the cost estimate and suggested signals. State key `hunter-tam-story-v8` (RevOps steps 0–9).
 
 > **v6:** `components/brand.tsx` (`HunterMark`, `Avatar`); `data/wins.ts` (closed-won analysis, calibration rounds, data sources, recent artifacts); `Acct` gains `attain`, `contact`, `asset`, `pilot`, `autoType`. `finder.tsx` adds the feed view, `AutoAsk`, `AssetViewer`, the cycling `Peek` sheet and inline teaching. State adds `calRound`, `calNotes`, `aeCap` and two guardrails (key `hunter-tam-story-v7`).
 

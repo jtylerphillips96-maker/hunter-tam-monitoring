@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { aeAccounts, handoffFor, sdrAccounts, type Acct } from "@/data/accounts";
-import { AccountBody, AutoAsk, BulkDialog, Finder, PageTop, Peek, SignalChips, acctAnswer, type FItem } from "@/components/finder";
+import { AccountBody, AutoAsk, BulkDialog, CallSheet, Finder, PageTop, Peek, SignalChips, acctAnswer, type FItem } from "@/components/finder";
 import { ReviewChat, Toast, WidgetHome, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
 
@@ -16,6 +16,7 @@ export default function SdrPage() {
   const [editing, setEditing] = useState(false);
   const [bulk, setBulk] = useState<string[] | null>(null);
   const [ask, setAsk] = useState<{ type: string; then: () => void } | null>(null);
+  const [call, setCall] = useState<string | null>(null);
   if (!s.published) return <div><h1 className="hero-title">No feed yet.</h1><div className="hero-actions"><Link className="btn btn-primary" href="/revops">Go to step 1</Link></div></div>;
 
   // Jordan's hand-offs become SDR accounts, with Jordan's note riding along
@@ -53,11 +54,11 @@ export default function SdrPage() {
   };
 
   const items: FItem[] = list.map((a) => ({
-    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain,
+    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, contact: a.contact,
     signal: a.signals.map((g) => `${g.kind} · ${g.strength}`).join(", "),
     chips: <SignalChips a={a} />,
     flags: a.aeNote ? <span className="tag tag-blue">✎ Note from Jordan</span> : undefined,
-    action: a.action, onAct: a.action ? () => act(a) : undefined,
+    action: a.action, onAct: a.action ? () => (a.action === "Call" ? setCall(a.id) : act(a)) : undefined,
   }));
   const nApprove = items.filter((i) => i.lane === "approve").length;
   const nYou = items.filter((i) => i.lane === "you").length;
@@ -96,11 +97,22 @@ export default function SdrPage() {
           footer={<>
             <div className="peek-tertiary">{a.rep === "Jordan" && lane(a) !== "done" && <button className="link" onClick={() => notify("Sent back to Jordan with a note")}>Hand back to Jordan</button>}</div>
             <button className="btn btn-ai" onClick={() => { setOpen(null); setChat(a.id); }}>✦ Review with AI</button>
-            {a.action && <button className="btn btn-primary" disabled={isDone(a)} onClick={() => act(a, { fromSheet: true })}>{isDone(a) ? "Done ✓" : a.action}</button>}
+            {a.contact?.phone && a.action !== "Call" && lane(a) !== "done" && <button className="btn btn-soft" onClick={() => setCall(a.id)}>📞 Call</button>}
+            {a.action && <button className="btn btn-primary" disabled={isDone(a)} onClick={() => (a.action === "Call" ? setCall(a.id) : act(a, { fromSheet: true }))}>{isDone(a) ? "Done ✓" : a.action === "Call" ? "📞 Call" : a.action}</button>}
           </>}>
           <AccountBody a={a} notify={notify} notes={[{ head: "Note from Jordan (AE)", text: a.aeNote ?? "" }, { head: "From your manager, Avery Kim", text: s.managerNotes[a.id.replace("h-", "")] ?? "" }]} />
         </Peek>
       )}
+
+      <CallSheet a={list.find((x) => x.id === call) ?? null} onClose={() => setCall(null)}
+        onLogged={(outcome, notes) => {
+          const x = list.find((y) => y.id === call)!;
+          if (notes) remember(x.name, "From call", notes);
+          if (x.action === "Call") push("sdrDone", x.id);
+          setCall(null);
+          notify(`Call logged: ${outcome}`, notes || undefined);
+          if (open) advance(x.id);
+        }} />
 
       <AutoAsk type={ask?.type ?? null}
         onYes={() => { request(ask!.type); notify("Sent to RevOps for approval", `you want to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}

@@ -156,3 +156,18 @@ Every product decision Tyler makes during the recorded session, with a one-line 
 | 150 | Proto v6 | **Customize is drag-to-reorder.** | Tyler's request. |
 | 151 | Proto v6 | **Sales leader page order: the number → activities → what Hunter drove, with cost.** | Leaders care about hitting the number first. |
 | 152 | Proto v6 | **Underlined tabs, not ovals**, for groups and the flow stepper. SDR drops the name line and gets a headline that says what's ready. | Tyler's feedback. |
+| 153 | Proto v7 | **The opening load shows what Hunter checks:** closed-won accounts in the last 6 months → signals on those accounts available today (cycling through ZoomInfo, Demandbase, Apollo) → which signals came first, ≤90 days before close. | Show the work so RevOps trusts the result. |
+| 154 | Proto v7 | **Re-anchor on 6 months of wins: 585 mid-market deals, 46K calls, 480K emails** `[assumption]`. Replaces decision 136's 24-month window. | Tyler's window. |
+| 155 | Proto v7 | **Rank every signal as a share of all wins, present ≤90 days before close.** Earnings drops to 4th (19%) and stays on, labeled "public accounts only: 74% of public wins." | Honest ranking across the whole book. |
+| 156 | Proto v7 | **Wins table for QA:** account (industry, won date), size, deal won, signals as ✓ chips with a hover card (what fired, days before close, source), and ✓/⚑ per row. | Dots were unclear; RevOps should be able to QA each win. |
+| 157 | Proto v7 | **Calibration reviews one win at a time with ‹ ›**; the artifact switcher is a drop-down. | Tyler's request. |
+| 158 | Proto v7 | **Data sources:** Apollo, ZoomInfo and Demandbase show as already connected; Exa (news and web) and **Quartr** (earnings transcripts) are new. Each Subscribe opens a bottom sheet with the agreement summary and an "I agree" step. | Quartr has the widest coverage in our research (18,000+ companies, live transcription; `vendor-monitoring.md`) `[assumption: not yet a Gateway partner]`. |
+| 159 | Proto v7 | **Confirm the cost before anything runs**: credits by vendor (6.1M/month, about $76 per AE for 400 AEs) vs the 8M ceiling and the per-AE cap `[assumption]`. | Tyler: we need to confirm the cost. |
+| 160 | Proto v7 | **After confirming: Add to dashboards · Find more signals · Use signals to improve book creation.** Find more suggests signals from new Gateway vendors (HG Insights, G2, UserGems), tested on wins first. | More ways to use the signals; new vendors grow the Gateway. |
+| 161 | Proto v7 | **AE/SDR stats: Quota · Tasks today · Scanned.** Slack moves out of the widgets; Connect Slack in the header gets a Slack-style icon. | Tasks belong on the home; Slack is a connection, not a widget. |
+| 162 | Proto v7 | **Impact as High / Medium / Low, with the estimate and its math on hover.** | AEs don't trust precise numbers. |
+| 163 | Proto v7 | **The verified contact shows on every feed card.** | Who to reach is part of the decision. |
+| 164 | Proto v7 | **SDRs call from Hunter:** a call sheet with a timer, Hunter's opener, notes and an outcome; it logs itself and moves to the next task. | Replaces "Log the call." |
+| 165 | Proto v7 | **Sales manager page: attainment + forecast in one card; pipeline coverage against 3× with red/yellow/green, overall and by rep.** | Leaders run to the number and coverage. Labeled Q4 to match the Dec 21 demo date. |
+| 166 | Proto v7 | **Cost approvals (an AE's cap raise, pilot-signal spend) and adoption (a drafted Slack post, nudges) are queue items.** | Approvals belong where the leader already works. |
+| 167 | Proto v7 | **Cut "What Hunter drove, and what it cost," including Pipeline per AE, from the leader page.** | Tyler's call; cost now lives in the queue. |

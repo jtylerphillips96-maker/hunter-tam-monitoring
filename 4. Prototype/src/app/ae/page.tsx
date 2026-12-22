@@ -46,7 +46,7 @@ export default function AePage() {
   };
 
   const items: FItem[] = aeAccounts.map((a) => ({
-    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain,
+    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, contact: a.contact,
     signal: a.signals.map((g) => `${g.kind} · ${g.strength}`).join(", "),
     chips: <SignalChips a={a} />,
     flags: <>
@@ -62,17 +62,12 @@ export default function AePage() {
   const pct = Math.round((aeBrief.quota.closed / aeBrief.quota.quota) * 100);
   const nApprove = items.filter((i) => i.lane === "approve").length;
   const nYou = items.filter((i) => i.lane === "you").length;
-  const upside = aeAccounts.filter((a) => !isDone(a) && a.lane !== "done").reduce((t, a) => t + (a.attain ?? 0), 0);
 
+  const high = aeAccounts.filter((a) => !isDone(a) && a.lane !== "done" && (a.attain ?? 0) >= 5).length;
   const registry = {
-    quota: { title: "Quota", size: "third" as const, render: () => (<><div className="stat-big">{pct}%</div><div className="stat-sub">{money(aeBrief.quota.closed)} of {money(aeBrief.quota.quota)} · {aeBrief.quota.weeksLeft} weeks left</div><div className="bar"><span style={{ width: `${pct}%` }} /><span className="bar-up" style={{ width: `${Math.min(100 - pct, upside)}%` }} /></div><div className="stat-sub" style={{ fontSize: ".8rem" }}>Up to +{upside.toFixed(0)}% if everything in today&apos;s feed lands</div></>) },
+    quota: { title: "Quota", size: "third" as const, render: () => (<><div className="stat-big">{pct}%</div><div className="stat-sub">{money(aeBrief.quota.closed)} of {money(aeBrief.quota.quota)} · {aeBrief.quota.weeksLeft} weeks left</div><div className="bar"><span style={{ width: `${pct}%` }} /></div><div className="stat-sub" style={{ fontSize: ".8rem" }}>{high} high-impact moves in today&apos;s feed</div></>) },
+    tasks: { title: "Tasks today", size: "third" as const, render: () => (<><div className="stat-big">{nApprove + nYou}</div><div className="stat-sub">{nApprove} to approve · {nYou} your moves</div><div className="stat-sub">{items.filter((i) => i.lane === "done").length} done · Hunter dismissed 2 for you</div></>) },
     scanned: { title: "Scanned overnight", size: "third" as const, render: () => (<><div className="stat-big">412</div><div className="stat-sub">accounts scanned on your book</div><div className="stat-sub">14 fired · 9 made your feed · $2.80 spent</div></>) },
-    slack: { title: "Slack", size: "third" as const, render: () => (
-      <div className="slack-prev">
-        <div className="slack-msg"><span className="slack-ic">#</span><div><b>Hunter</b> <span className="w-meta">7:30 AM</span><div>{nApprove} approvals and {nYou} moves today. Top: Halcyon, +16.3%.</div><div className="slack-btns"><span>Approve all</span><span>Open feed</span></div></div></div>
-        {!s.slack && <div className="w-meta" style={{ marginTop: ".4rem" }}>Preview. Connect Slack (top right) to turn it on.</div>}
-      </div>
-    ) },
     pipeline: { title: "Could add", size: "third" as const, render: () => (<><div className="stat-big">$710K</div><div className="stat-sub">open and new pipeline across today&apos;s feed</div></>) },
   };
 
@@ -87,10 +82,10 @@ export default function AePage() {
     <div>
       <Toast msg={msg} />
       <PageTop title={<>Good morning, Jordan.</>}
-        sub={<><span className="blue">{nApprove} need your approval</span> · {nYou} are your moves · ranked by what moves your number</>}
+        sub={<><span className="blue">{nApprove} need your approval</span> · {nYou} are your moves · ranked by impact on your number</>}
         editing={editing} onEdit={() => setEditing(!editing)} notify={notify} />
 
-      <WidgetHome persona="ae" registry={registry} defaults={["quota", "scanned", "slack"]} editing={editing} />
+      <WidgetHome persona="ae" registry={registry} defaults={["quota", "tasks", "scanned"]} editing={editing} />
 
       <Finder persona="ae" items={items} onOpen={(id, o) => { setOrder(o); setOpen(id); }} onBulk={setBulk} learned={learnedToday} />
 

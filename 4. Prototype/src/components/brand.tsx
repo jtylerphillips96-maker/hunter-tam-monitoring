@@ -33,3 +33,21 @@ export function Avatar({ who, size = 32 }: { who: string; size?: number }) {
   const p = people[who] ?? { initials: who.slice(0, 2).toUpperCase(), bg: "#8e8e93" };
   return <span className="avatar avatar-p" title={who} style={{ width: size, height: size, background: p.bg, fontSize: size * 0.36 }}>{p.initials}</span>;
 }
+
+/** Vendor tile in the vendor's brand color. We don't embed third-party logo files we haven't been given. */
+export function VendorMark({ name, color, ink = "#fff", size = 28 }: { name: string; color: string; ink?: string; size?: number }) {
+  const label = name === "HG Insights" ? "HG" : name === "G2" ? "G2" : name.charAt(0);
+  return <span className="vmark" title={name} style={{ width: size, height: size, background: color, color: ink, fontSize: size * (label.length > 1 ? 0.36 : 0.5), borderRadius: size * 0.28 }}>{label}</span>;
+}
+
+/** A simple Slack-style glyph for the Connect Slack button */
+export function SlackGlyph({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="2" width="4" height="10" rx="2" fill="#36c5f0" />
+      <rect x="12" y="8" width="10" height="4" rx="2" fill="#2eb67d" />
+      <rect x="12" y="12" width="4" height="10" rx="2" fill="#ecb22e" />
+      <rect x="2" y="12" width="10" height="4" rx="2" fill="#e01e5a" />
+    </svg>
+  );
+}

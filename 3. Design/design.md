@@ -1,4 +1,6 @@
-# Design: Hunter TAM Monitoring (concept prototype, v6)
+# Design: Hunter TAM Monitoring (concept prototype, v7)
+
+> **v7** (see `v7-explorations.md`): the RevOps opening load lists what Hunter checks and cycles through connected vendors; signals are ranked across all wins; the wins table has ✓ chips with hover cards; calibration goes one win at a time; artifacts sit in a drop-down; vendor agreements open in sheets; cost is confirmed before anything runs. AE/SDR: tasks are back in the stats, Slack has its icon, impact shows as High/Medium/Low, contacts appear on cards, and SDRs call from Hunter. Leader: attainment + forecast, 3× coverage RAG, and cost and adoption in the queue.
 
 > **v6** (see `v6-explorations.md`): Claude-style RevOps home with an original Hunter mark; signals derived from 2,340 wins, calibrated on 5-win timelines; data-source sign-up; chat left, artifacts right; per-AE caps. AE and SDR get a feed ranked by estimated attainment, avatars, pre-built assets with a viewer, a cycling sheet (side panel dropped), inline teaching, chat-to-memory, a white toast and drag-to-customize. The leader page leads with the number. Tabs are underlined, not ovals.
 

@@ -39,7 +39,7 @@ export interface Acct {
   /** estimated attainment: expected value as % of the rep's quota (ranks the feed) */
   attain?: number;
   /** the verified person this step is about */
-  contact?: { name: string; title: string; how: string };
+  contact?: { name: string; title: string; how: string; phone?: string };
   /** an asset Hunter already built (Strong signals, RevOps permission) */
   asset?: { title: string; pages: number; sections: { h: string; p: string }[] };
   /** a pilot signal beyond the core three */
@@ -255,7 +255,7 @@ export const handoffFor: Record<string, { line: string; short: string; draft: st
 
 export const sdrAccounts: Acct[] = [
   {
-    id: "selden", attain: 4.1, name: "Selden Marine", tier: 2, stage: "Prospect", rep: "Jordan",
+    id: "selden", contact: { name: "Robin Reyes", title: "Controller · started Dec 10", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-4471" }, attain: 4.1, name: "Selden Marine", tier: 2, stage: "Prospect", rep: "Jordan",
     description: "Marine equipment supplier. Private, 1,100 employees.",
     signals: [{ kind: "Job change", strength: "Strong" }],
     line: "First touch to the new Controller", short: "From Jordan, yesterday · a Navan admin joined",
@@ -269,7 +269,7 @@ export const sdrAccounts: Acct[] = [
     aeNote: "Controller is new. Ask about expense policy before you pitch travel. — Jordan",
   },
   {
-    id: "harbor", attain: 3.2, name: "Harbor Point Foods", tier: 3, stage: "Prospect",
+    id: "harbor", contact: { name: "Casey Lin", title: "Finance Manager · started Dec 1", how: "Verified: Apollo + email bounce", phone: "+1 (555) 010-2218" }, attain: 3.2, name: "Harbor Point Foods", tier: 3, stage: "Prospect",
     description: "Regional food distributor. Private, 700 employees.",
     signals: [{ kind: "Job change", strength: "Strong" }],
     line: "First touch to the new Finance Manager", short: "A power user at a Navan customer joined 20 days ago",
@@ -281,7 +281,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "14 days", text: "No one at Harbor Point touched" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
   },
   {
-    id: "ellison", attain: 2.6, name: "Ellison Labs", tier: 3, stage: "Prospect",
+    id: "ellison", contact: { name: "Jamie Ortega", title: "Controller · started Dec 12", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-7735" }, attain: 2.6, name: "Ellison Labs", tier: 3, stage: "Prospect",
     description: "Contract research lab. Private, 450 employees.",
     signals: [{ kind: "Job change", strength: "Strong" }],
     line: "First touch to the new Controller", short: "A Navan admin joined as Controller 9 days ago",
@@ -292,7 +292,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "Jul 2026", text: "Inbound demo request; no follow-up" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
   },
   {
-    id: "quillon", attain: 3.6, name: "Quillon Freightways", tier: 4, stage: "Prospect · rising",
+    id: "quillon", contact: { name: "Drew Malik", title: "AP hiring manager", how: "Verified: JD + LinkedIn", phone: "+1 (555) 010-3092" }, attain: 3.6, name: "Quillon Freightways", tier: 4, stage: "Prospect · rising",
     description: "Trucking company. Private, 1,300 employees across 4 entities.",
     signals: [{ kind: "Hiring surge", strength: "Strong" }],
     line: "Reach the AP hiring manager", short: "6 AP + controller roles open, 3× normal",
@@ -303,7 +303,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Pulled the JDs", "Found the hiring manager", "Drafted the first touch"], credits: "60 credits · $0.30",
   },
   {
-    id: "kestrel", attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
+    id: "kestrel", contact: { name: "Taylor Brooks", title: "VP Finance · started Nov 21", how: "Verified: Apollo", phone: "+1 (555) 010-6610" }, attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
     description: "Data analytics firm. Private, 380 employees.",
     signals: [{ kind: "Job change", strength: "Medium" }],
     line: "Connect with the new VP Finance on LinkedIn", short: "An evaluator from a won deal joined 30 days ago",
@@ -314,13 +314,13 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "Apr 2026", text: "Evaluator on the Fernway deal (won)" }], hunterDid: ["Confirmed the move", "Drafted the connect note"], credits: "20 credits · $0.10",
   },
   {
-    id: "bramble", attain: 2.9, name: "Bramblewood Clinics", tier: 4, stage: "Prospect · rising",
+    id: "bramble", contact: { name: "Morgan Hale", title: "AP Manager", how: "Verified: direct dial via ZoomInfo", phone: "+1 (555) 010-5584" }, attain: 2.9, name: "Bramblewood Clinics", tier: 4, stage: "Prospect · rising",
     description: "Dental clinic group. Private, 600 employees.",
     signals: [{ kind: "Hiring surge", strength: "Strong" }],
     line: "Call the AP manager", short: "5 finance roles open; JD names a T&E tool",
     whyNow: "Five finance roles are open, 2.5× normal, and the AP Manager JD says “select and roll out a T&E tool” [1]. A direct dial is on file, so a call beats an email here.",
     sources: ["Apollo job postings · Dec 8–18"],
-    lane: "you", who: "You", when: "11:00", action: "Log the call", doneMsg: "Call logged",
+    lane: "you", who: "You", when: "11:00", action: "Call", doneMsg: "Call logged",
     learns: "you call when a direct dial is on file",
     activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Found a direct dial", "Wrote a 3-line call opener"], credits: "60 credits · $0.30",
   },

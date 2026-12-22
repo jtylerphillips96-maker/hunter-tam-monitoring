@@ -43,7 +43,7 @@ const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handof
 type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback" | "calNotes";
 type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: ListKey, id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
 const StoryCtx = createContext<Ctx | null>(null);
-const KEY = "hunter-tam-story-v7";
+const KEY = "hunter-tam-story-v8";
 
 export function StoryProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<StoryState>(initial);
