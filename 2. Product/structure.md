@@ -1,4 +1,6 @@
-# Structure: flows, components, data (v5)
+# Structure: flows, components, data (v6)
+
+> **v6:** `components/brand.tsx` (`HunterMark`, `Avatar`); `data/wins.ts` (closed-won analysis, calibration rounds, data sources, recent artifacts); `Acct` gains `attain`, `contact`, `asset`, `pilot`, `autoType`. `finder.tsx` adds the feed view, `AutoAsk`, `AssetViewer`, the cycling `Peek` sheet and inline teaching. State adds `calRound`, `calNotes`, `aeCap` and two guardrails (key `hunter-tam-story-v7`).
 
 > **v5:** `components/finder.tsx` adds `PageTop` (Connect Slack + Customize), `Finder` (group tabs; list, table, board; bulk bar), `BulkDialog` (auto-approve rules), `Peek` (side panel or bottom sheet), `Prose` (why now with numbered sources), `AccountBody`, `HandOffLink` and `acctAnswer` (Review with AI answers). `data/accounts.ts` holds one `Acct` model: 9 AE accounts, 10 SDR accounts plus Jordan's hand-offs, and leader accounts. New state: `managerNotes`, `leaderDone`, `slack`, `peek`, `views`, `autoApprove`, `briefFeedback` (key `hunter-tam-story-v6`). `WidgetHome` is now a stat strip whose Customize mode is driven from the page header. The sections below describe v4 where they differ.
 

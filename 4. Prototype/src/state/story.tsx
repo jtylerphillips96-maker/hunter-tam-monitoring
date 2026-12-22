@@ -19,9 +19,12 @@ export interface StoryState {
   leaderDone: string[]; // leader items acted on
   slack: boolean; // Slack connected
   peek: "side" | "sheet"; // detail container: Notion-style side panel or bottom sheet
-  views: Record<string, "list" | "table" | "board">; // Finder view per persona
+  views: Record<string, string>; // Finder view per persona
   autoApprove: string[]; // auto-approve permissions a rep saved after a bulk act
   briefFeedback: string[]; // RevOps feedback on the daily brief artifact
+  calRound: number; // RevOps signal calibration round (5 sample wins per round)
+  calNotes: string[]; // RevOps feedback on sample wins
+  aeCap: number; // monthly Flex Credit cap per AE
 }
 
 export const defaultGuardrails: Record<string, boolean> = {
@@ -30,14 +33,16 @@ export const defaultGuardrails: Record<string, boolean> = {
   sdrSendsTier34: true,
   autoUpdateCrm: false,
   repsChangeSignals: false,
+  repsAutoFollowups: true,
+  assetsOnStrong: true,
 };
 
-const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [] };
+const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [], calRound: 1, calNotes: [], aeCap: 15000 };
 
-type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback";
+type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback" | "calNotes";
 type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: ListKey, id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
 const StoryCtx = createContext<Ctx | null>(null);
-const KEY = "hunter-tam-story-v6";
+const KEY = "hunter-tam-story-v7";
 
 export function StoryProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<StoryState>(initial);

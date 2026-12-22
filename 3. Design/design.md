@@ -1,4 +1,6 @@
-# Design: Hunter TAM Monitoring (concept prototype, v5)
+# Design: Hunter TAM Monitoring (concept prototype, v6)
+
+> **v6** (see `v6-explorations.md`): Claude-style RevOps home with an original Hunter mark; signals derived from 2,340 wins, calibrated on 5-win timelines; data-source sign-up; chat left, artifacts right; per-AE caps. AE and SDR get a feed ranked by estimated attainment, avatars, pre-built assets with a viewer, a cycling sheet (side panel dropped), inline teaching, chat-to-memory, a white toast and drag-to-customize. The leader page leads with the number. Tabs are underlined, not ovals.
 
 > **v5 supersedes parts of v4 below.** The explorations and picks are in `v5-explorations.md`. What changed:
 > - **RevOps:** lands on "What would you like to build today?" with four presets. A guided chat makes one decision per turn: sources read → signals → confirm (written to the org) → add to dashboards? → the daily brief opens as an artifact on the left → feedback → publish → guardrails. It's full screen, with no Manage tab.

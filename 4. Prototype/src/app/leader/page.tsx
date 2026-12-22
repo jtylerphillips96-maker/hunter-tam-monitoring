@@ -57,17 +57,19 @@ export default function LeaderPage() {
   };
 
   const items: FItem[] = items0.map((i) => ({
-    id: i.id, title: i.title, line: i.line, sub: i.short, lane: i.lane, who: i.who, when: i.when, value: i.value,
+    id: i.id, title: i.title, line: i.line, sub: i.short, lane: i.lane, actor: i.who === "Hunter" ? "Hunter" : "Avery", when: i.when, value: i.value,
     signal: i.acct ? i.acct.signals.map((g) => g.kind).join(", ") : "—",
     chips: i.acct ? <SignalChips a={i.acct} /> : undefined,
     flags: i.acct && (s.managerNotes[i.id] ?? i.acct.managerNote) ? <span className="tag tag-yellow">📝 Your note</span> : undefined,
     action: i.action, onAct: i.action ? () => act(i) : undefined,
   }));
 
+  // 1) the number first
+  const quota = 7.2, closed = 5.18, forecast = 6.77;
   const registry = {
-    lift: { title: "Pipeline per AE", size: "third" as const, render: () => (<><div className="stat-big">+{lift}%</div><div className="stat-sub">${Math.round(perOn / 1000)}K with Hunter vs ${Math.round(perOff / 1000)}K not yet on · target +20%</div></>) },
-    adoption: { title: "Adoption", size: "third" as const, render: () => (<><div className="stat-big">{cost.interactionRate}%</div><div className="stat-sub">positive task interaction · target 60%</div></>) },
-    cost: { title: "Cost", size: "third" as const, render: () => (<><div className="stat-big">${cost.monitoringPerAe.toFixed(2)}</div><div className="stat-sub">monitoring per AE · bar ${cost.bar} · {Math.round((cost.creditsUsed / cost.ceiling) * 100)}% of the credit ceiling</div></>) },
+    attain: { title: "Q4 attainment", size: "third" as const, render: () => (<><div className="stat-big">{Math.round((closed / quota) * 100)}%</div><div className="stat-sub">${closed}M of ${quota}M · 6 weeks left</div><div className="bar"><span style={{ width: `${(closed / quota) * 100}%` }} /><span className="bar-up" style={{ width: `${((forecast - closed) / quota) * 100}%` }} /></div></>) },
+    forecast: { title: "Forecast", size: "third" as const, render: () => (<><div className="stat-big">{Math.round((forecast / quota) * 100)}%</div><div className="stat-sub">${forecast}M committed + best case</div></>) },
+    gap: { title: "Gap to the number", size: "third" as const, render: () => (<><div className="stat-big">${Math.round((quota - forecast) * 1000)}K</div><div className="stat-sub">Hunter-sourced open pipeline: $1.1M (2.6× the gap)</div></>) },
     signals: { title: "Pipeline by signal", size: "half" as const, render: () => bySignal.map((b) => <div key={b.signal} className="acct"><div style={{ flex: 1 }}>{b.signal}</div><span className="w-meta">{b.actedOn}/{b.fired} acted</span><b>{m(b.pipeline)}</b></div>) },
     teams: { title: "By team", size: "half" as const, render: () => teamRollup.map((t) => <div key={t.team} className="acct"><div style={{ flex: 1 }}>{t.team}</div><b>{t.pipeline ? m(t.pipeline) : "—"}</b></div>) },
   };
@@ -79,13 +81,21 @@ export default function LeaderPage() {
   return (
     <div>
       <Toast msg={msg} />
-      <PageTop eyebrow="Avery Kim · Sales leader · West MM · 8 AEs, 3 SDRs" title={<><span className="blue">+{lift}%</span> pipeline per AE with Hunter.</>}
-        sub="Below the +20% target. Tune the act gate before wave 2."
+      <PageTop title={<>West MM is at <span className="blue">72%</span> of the number.</>}
+        sub="Forecast 94% with 6 weeks left. Hunter-sourced pipeline covers the gap 2.6×."
         editing={editing} onEdit={() => setEditing(!editing)} notify={notify} />
 
-      <WidgetHome persona="leader" registry={registry} defaults={["lift", "adoption", "cost"]} editing={editing} />
+      <WidgetHome persona="leader" registry={registry} defaults={["attain", "forecast", "gap"]} editing={editing} />
 
-      <Finder persona="leader" items={items} onOpen={setOpen} onBulk={setBulk} label="This week" />
+      <h2 className="section-title">Activities</h2>
+      <Finder persona="leader" items={items} onOpen={(id) => setOpen(id)} onBulk={setBulk} label="This week" unit="of team target" />
+
+      <h2 className="section-title">What Hunter drove, and what it cost</h2>
+      <div className="widgets" style={{ marginTop: ".75rem" }}>
+        <div className="w w-third"><div className="w-head"><span className="w-title">Pipeline per AE</span></div><div className="stat-big">+{lift}%</div><div className="stat-sub">${Math.round(perOn / 1000)}K with Hunter vs ${Math.round(perOff / 1000)}K not yet on · target +20%</div></div>
+        <div className="w w-third"><div className="w-head"><span className="w-title">Adoption</span></div><div className="stat-big">{cost.interactionRate}%</div><div className="stat-sub">positive task interaction · target 60%</div></div>
+        <div className="w w-third"><div className="w-head"><span className="w-title">Cost</span></div><div className="stat-big">${cost.monitoringPerAe.toFixed(2)}</div><div className="stat-sub">monitoring per AE · bar ${cost.bar} · {Math.round((cost.creditsUsed / cost.ceiling) * 100)}% of the credit ceiling · each AE capped at 15K credits</div></div>
+      </div>
 
       {it && (
         <Peek open title={it.acct ? it.acct.name : it.line} sub={it.acct ? <>Tier {it.acct.tier} · {it.acct.rep ?? "Jordan Lee"} · {it.acct.stage}</> : it.short} onClose={() => setOpen(null)}

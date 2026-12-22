@@ -45,11 +45,19 @@ export function Row({ lead, title, sub, right, done, onOpen }: { lead?: ReactNod
   );
 }
 
-/** Toast. The optional second line shows memory as a side effect of use, not a widget. */
+/** Toast: a quiet white card. The optional second line shows memory as a side effect of use. */
 export function Toast({ msg }: { msg: string | null }) {
   if (!msg) return null;
   const [main, mem] = msg.split("||");
-  return <div className="hunter-toast" role="status"><div>{main}</div>{mem && <div className="toast-mem">✦ Hunter will remember: {mem}</div>}</div>;
+  return (
+    <div className="toast" role="status">
+      <span className="toast-ic" aria-hidden="true">✓</span>
+      <div className="toast-txt">
+        <div className="toast-main">{main}</div>
+        {mem && <div className="toast-mem"><span className="spark">✦</span> Hunter will remember: {mem}</div>}
+      </div>
+    </div>
+  );
 }
 
 export function useToast() {
@@ -64,6 +72,7 @@ export type WidgetDef = { title: string; meta?: ReactNode; size?: "half" | "full
 export function WidgetHome({ persona, registry, defaults, editing }: { persona: string; registry: Record<string, WidgetDef>; defaults: string[]; editing: boolean }) {
   const { s, set } = useStory();
   const [picker, setPicker] = useState(false);
+  const [drag, setDrag] = useState<string | null>(null);
   const layout = (s.layouts[persona] ?? defaults).filter((id) => registry[id]);
   const save = (next: string[]) => set({ layouts: { ...s.layouts, [persona]: next } });
   const move = (i: number, d: number) => { const n = [...layout]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; save(n); };
@@ -76,7 +85,12 @@ export function WidgetHome({ persona, registry, defaults, editing }: { persona: 
           const w = registry[id];
           const cls = w.size === "full" ? "w w-full" : w.size === "third" ? "w w-third" : "w";
           return (
-            <div key={id} className={`${cls} ${editing ? "w-edit" : ""}`}>
+            <div key={id} className={`${cls} ${editing ? "w-edit" : ""} ${drag === id ? "w-dragging" : ""}`}
+              draggable={editing}
+              onDragStart={(e) => { setDrag(id); e.dataTransfer.effectAllowed = "move"; }}
+              onDragOver={(e) => { if (!drag || drag === id) return; e.preventDefault(); const n = layout.filter((x) => x !== drag); n.splice(n.indexOf(id) + (layout.indexOf(drag) < i ? 1 : 0), 0, drag); save(n); }}
+              onDragEnd={() => setDrag(null)}>
+              {editing && <span className="w-grip" aria-hidden="true">⠿</span>}
               {editing && (
                 <div className="w-tools">
                   <button className="w-tool" aria-label={`Move ${w.title} earlier`} onClick={() => move(i, -1)}>↑</button>
@@ -105,16 +119,17 @@ export function WidgetHome({ persona, registry, defaults, editing }: { persona: 
 
 /* ---------- Review with AI: chat following Claude / ChatGPT conventions ---------- */
 export type Answer = { paras: string[]; bullets?: string[]; cites?: string[]; actions?: { label: string; run: () => void }[]; followups?: string[] };
-type Turn = { role: "user" | "ai"; text?: string; answer?: Answer };
+type Turn = { role: "user" | "ai"; text?: string; answer?: Answer; saved?: boolean };
 
-export function ReviewChat({ open, onClose, context, sub, opener, respond }: { open: boolean; onClose: () => void; context: string; sub?: string; opener: string; respond: (q: string) => Answer }) {
+export function ReviewChat({ open, onClose, context, sub, opener, respond, onLearn }: { open: boolean; onClose: () => void; context: string; sub?: string; opener: string; respond: (q: string) => Answer; onLearn?: (q: string) => void }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [streamLen, setStreamLen] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const ask = (q: string) => {
-    setTurns((t) => [...t, { role: "user", text: q }, { role: "ai", answer: respond(q) }]);
+  const ask = (q: string, typed?: boolean) => {
+    if (typed) onLearn?.(q);
+    setTurns((t) => [...t, { role: "user", text: q, saved: typed && !!onLearn }, { role: "ai", answer: respond(q) }]);
     setStreamLen(0);
     setDraft("");
   };
@@ -149,7 +164,7 @@ export function ReviewChat({ open, onClose, context, sub, opener, respond }: { o
       <div className="chat-scroll" ref={scroller}>
         <div className="chat-col">
           {turns.map((t, i) => t.role === "user"
-            ? <div key={i} className="turn-user">{t.text}</div>
+            ? <div key={i} className="turn-user-wrap"><div className="turn-user">{t.text}</div>{t.saved && <div className="saved-mem">✦ Saved to Hunter&apos;s memory</div>}</div>
             : <AiTurn key={i} a={t.answer!} limit={i === turns.length - 1 ? streamLen : Infinity} streaming={i === turns.length - 1 && streaming} />)}
           {!streaming && last?.answer?.followups && (
             <div className="followups">{last.answer.followups.map((f) => <button key={f} className="followup" onClick={() => ask(f)}>{f}</button>)}</div>
@@ -157,11 +172,11 @@ export function ReviewChat({ open, onClose, context, sub, opener, respond }: { o
         </div>
       </div>
       <div className="composer-wrap">
-        <form className="composer" onSubmit={(e) => { e.preventDefault(); if (draft.trim() && !streaming) ask(draft.trim()); }}>
+        <form className="composer" onSubmit={(e) => { e.preventDefault(); if (draft.trim() && !streaming) ask(draft.trim(), true); }}>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Ask anything about ${context}`} aria-label="Message Hunter" />
           <button className="send" type="submit" disabled={!draft.trim() || streaming} aria-label="Send">↑</button>
         </form>
-        <div className="composer-note">Hunter cites its sources. Nothing goes to a customer without your approval.</div>
+        <div className="composer-note">Anything you tell Hunter here is saved to its memory for this account. Nothing goes to a customer without your approval.</div>
       </div>
     </div>
   );

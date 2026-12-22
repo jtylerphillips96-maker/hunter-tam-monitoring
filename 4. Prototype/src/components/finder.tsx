@@ -3,17 +3,20 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Acct, Lane } from "@/data/accounts";
 import { useStory } from "@/state/story";
+import { Avatar, HunterMark } from "./brand";
 import type { Answer } from "./ui";
 
-/* ---------- Page header: greeting left, Connect Slack + Customize top right ---------- */
-export function PageTop({ eyebrow, title, sub, editing, onEdit, notify }: { eyebrow: string; title: ReactNode; sub?: ReactNode; editing: boolean; onEdit: () => void; notify: (m: string) => void }) {
+/* ---------- Header: the RevOps home style carried over. Greeting left; Connect Slack + Customize top right ---------- */
+export function PageTop({ title, sub, editing, onEdit, notify }: { title: ReactNode; sub?: ReactNode; editing: boolean; onEdit: () => void; notify: (m: string) => void }) {
   const { s, set } = useStory();
   return (
     <div className="pagetop">
-      <div>
-        <div className="eyebrow">{eyebrow}</div>
-        <h1 className="hero-title hero-md">{title}</h1>
-        {sub && <div className="hero-sub">{sub}</div>}
+      <div className="greet">
+        <HunterMark size={40} />
+        <div>
+          <h1 className="greet-title">{title}</h1>
+          {sub && <div className="hero-sub">{sub}</div>}
+        </div>
       </div>
       <div className="pagetop-tools">
         {s.slack ? <span className="pill-ok"><span className="dot" style={{ background: "#34c759" }} /> Slack connected</span>
@@ -24,96 +27,94 @@ export function PageTop({ eyebrow, title, sub, editing, onEdit, notify }: { eyeb
   );
 }
 
-/* ---------- Finder: one view, agent work and human work kept separate in one flow ---------- */
-export type FItem = { id: string; title: string; line: string; sub: string; lane: Lane; who: "Hunter" | "You"; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; action?: string; onAct?: () => void };
-export type View = "list" | "table" | "board";
+/* ---------- Finder: a feed ranked by estimated attainment; agent and human work kept apart by tabs ---------- */
+export type FItem = { id: string; title: string; line: string; sub: string; lane: Lane; actor: string; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; attain?: number; action?: string; onAct?: () => void };
+export type View = "feed" | "table" | "board";
 
-const LANES: { lane: Lane; title: string; hint: string }[] = [
-  { lane: "approve", title: "Hunter prepared", hint: "Needs your approval" },
-  { lane: "you", title: "Your moves", hint: "Only you can do these" },
-  { lane: "next", title: "Coming next", hint: "Hunter is on it" },
-  { lane: "done", title: "Done", hint: "By Hunter and you, today" },
+const LANES: { lane: Lane; title: string; tab: string }[] = [
+  { lane: "approve", title: "Hunter prepared", tab: "Needs approval" },
+  { lane: "you", title: "Your moves", tab: "Your moves" },
+  { lane: "next", title: "Coming next", tab: "Coming next" },
+  { lane: "done", title: "Done", tab: "Done" },
 ];
+const laneLabel = (l: Lane) => LANES.find((x) => x.lane === l)!.tab;
 
-export function Finder({ persona, items, onOpen, onBulk, label = "Today" }: { persona: string; items: FItem[]; onOpen: (id: string) => void; onBulk: (ids: string[]) => void; label?: string }) {
+export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "All", unit = "of quota" }: { persona: string; items: FItem[]; onOpen: (id: string, order: string[]) => void; onBulk: (ids: string[]) => void; learned?: string[]; label?: string; unit?: string }) {
   const { s, set } = useStory();
-  const view: View = s.views[persona] ?? "list";
+  const raw = s.views[persona] as string | undefined;
+  const view: View = raw === "table" || raw === "board" ? raw : "feed";
   const [sel, setSel] = useState<string[]>([]);
-  const [showDone, setShowDone] = useState(false);
   const [tab, setTab] = useState<Lane | "all">("all");
   const can = (i: FItem) => !!i.onAct && (i.lane === "approve" || i.lane === "you");
-  const ids = items.filter(can).map((i) => i.id);
+  const rank = (a: FItem, b: FItem) => (a.lane === "done" ? 1 : 0) - (b.lane === "done" ? 1 : 0) || (b.attain ?? 0) - (a.attain ?? 0);
+  const shown = items.filter((i) => (tab === "all" ? true : i.lane === tab)).sort(rank);
+  const order = shown.map((i) => i.id);
+  const ids = shown.filter(can).map((i) => i.id);
   const selected = sel.filter((id) => ids.includes(id));
   const toggle = (id: string) => setSel((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
-  const setMany = (list: string[], on: boolean) => setSel((x) => (on ? [...new Set([...x, ...list])] : x.filter((y) => !list.includes(y))));
   const count = (l: Lane) => items.filter((i) => i.lane === l).length;
   const allOn = ids.length > 0 && ids.every((id) => selected.includes(id));
+  const open = (id: string) => onOpen(id, view === "board" ? [...items].sort(rank).map((i) => i.id) : order);
+  const key = (e: React.KeyboardEvent, id: string) => { if (e.key === "Enter") { e.preventDefault(); open(id); } };
 
   const Check = ({ i }: { i: FItem }) => can(i)
     ? <input type="checkbox" className="fcheck" checked={selected.includes(i.id)} onChange={() => toggle(i.id)} onClick={(e) => e.stopPropagation()} aria-label={`Select ${i.title}`} />
     : <span className="fcheck-sp" />;
-  const Cta = ({ i, small }: { i: FItem; small?: boolean }) => i.lane === "done" ? <span className="tag tag-green">Done ✓</span>
+  const Cta = ({ i }: { i: FItem }) => i.lane === "done" ? <span className="tag tag-green">Done ✓</span>
     : i.onAct ? <button className={`btn btn-sm ${i.lane === "approve" ? "btn-primary" : "btn-dark"}`} onClick={(e) => { e.stopPropagation(); i.onAct!(); }}>{i.action}</button>
-    : <span className="w-meta">{small ? "" : "Nothing to do"}</span>;
-  const Who = ({ i }: { i: FItem }) => <span className={`who ${i.who === "Hunter" ? "who-h" : "who-y"}`} title={i.who === "Hunter" ? "Hunter did the work" : "Your move"}>{i.who === "Hunter" ? "H" : "You"}</span>;
-  const open = (id: string) => onOpen(id);
-  const key = (e: React.KeyboardEvent, id: string) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(id); } };
+    : <span className="w-meta">{i.when}</span>;
+  const Attain = ({ i }: { i: FItem }) => i.attain ? <div className="attain"><b>+{i.attain.toFixed(1)}%</b><span>{unit}</span></div> : null;
 
   return (
     <section className="finder">
       <div className="finder-bar">
-        <div className="finder-left">
-          <input type="checkbox" className="fcheck" checked={allOn} onChange={(e) => setMany(ids, e.target.checked)} aria-label="Select all" />
-          {view === "board" ? <b>{label}</b> : (
-            <nav className="ftabs" role="tablist" aria-label="Groups">
-              <button role="tab" aria-selected={tab === "all"} className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{label} <span className="ftab-n">{items.length}</span></button>
-              {LANES.map((g) => count(g.lane) ? <button key={g.lane} role="tab" aria-selected={tab === g.lane} className={`${tab === g.lane ? "on" : ""} ftab-${g.lane}`} onClick={() => { setTab(g.lane); if (g.lane === "done") setShowDone(true); }}>{g.lane === "approve" ? "Needs approval" : g.title} <span className="ftab-n">{count(g.lane)}</span></button> : null)}
-            </nav>
-          )}
-        </div>
-        <div className="seg seg-sm" role="tablist" aria-label="View">
-          {(["list", "table", "board"] as View[]).map((v) => <button key={v} role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => set({ views: { ...s.views, [persona]: v } })}>{v === "list" ? "List" : v === "table" ? "Table" : "Board"}</button>)}
+        <nav className="tabs" role="tablist" aria-label="Groups">
+          <button role="tab" aria-selected={tab === "all"} className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{label}<span className="tab-n">{items.length}</span></button>
+          {LANES.map((g) => <button key={g.lane} role="tab" aria-selected={tab === g.lane} className={`${tab === g.lane ? "on" : ""} tab-${g.lane}`} onClick={() => setTab(g.lane)}>{g.tab}<span className="tab-n">{count(g.lane)}</span></button>)}
+        </nav>
+        <div className="finder-tools">
+          {ids.length > 0 && view !== "board" && <label className="selall"><input type="checkbox" className="fcheck" checked={allOn} onChange={(e) => setSel(e.target.checked ? ids : [])} /> Select all</label>}
+          <div className="seg seg-sm" role="tablist" aria-label="View">
+            {(["feed", "table", "board"] as View[]).map((v) => <button key={v} role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => set({ views: { ...s.views, [persona]: v } })}>{v === "feed" ? "Feed" : v === "table" ? "Table" : "Board"}</button>)}
+          </div>
         </div>
       </div>
 
-      {view === "list" && LANES.filter((g) => tab === "all" || tab === g.lane).map((g) => {
-        const rows = items.filter((i) => i.lane === g.lane);
-        if (!rows.length) return null;
-        const gIds = rows.filter(can).map((i) => i.id);
-        const collapsed = g.lane === "done" && !showDone;
-        return (
-          <div key={g.lane} className={`fgroup fgroup-${g.lane}`}>
-            <div className="fgroup-head">
-              {gIds.length ? <input type="checkbox" className="fcheck" checked={gIds.every((id) => selected.includes(id))} onChange={(e) => setMany(gIds, e.target.checked)} aria-label={`Select all in ${g.title}`} /> : <span className="fcheck-sp" />}
-              <span className="fgroup-title">{g.title}</span><span className="w-meta">{g.hint} · {rows.length}</span>
-              {g.lane === "done" && <button className="link" style={{ marginLeft: "auto", fontSize: ".8rem" }} onClick={() => setShowDone(!showDone)}>{showDone ? "Hide" : "Show"}</button>}
+      {view === "feed" && (
+        <div className="feed">
+          {tab === "done" && learned.length > 0 && (
+            <div className="learned">
+              <div className="learned-head"><HunterMark size={22} /> What Hunter learned today</div>
+              <ul>{learned.map((l) => <li key={l}>{l}</li>)}</ul>
             </div>
-            {!collapsed && rows.map((i) => (
-              <div key={i.id} className={`frow ${i.lane === "done" ? "frow-done" : ""}`} role="button" tabIndex={0} onClick={() => open(i.id)} onKeyDown={(e) => key(e, i.id)}>
-                <Check i={i} />
-                <Who i={i} />
-                <div className="frow-main">
-                  <div className="frow-title"><b>{i.title}</b><span className="frow-line">{i.line}</span></div>
-                  <div className="frow-sub">{i.sub}</div>
-                  {(i.chips || i.flags) && <div className="frow-chips">{i.chips}{i.flags}</div>}
-                </div>
-                {i.value && <div className="frow-value">{i.value}</div>}
-                <div className="frow-when">{i.when}</div>
-                <div className="frow-cta"><Cta i={i} /></div>
+          )}
+          {shown.length === 0 && <div className="empty">Nothing here. Nice work.</div>}
+          {shown.map((i, n) => (
+            <article key={i.id} className={`card ${i.lane === "done" ? "card-done" : ""}`} role="button" tabIndex={0} onClick={() => open(i.id)} onKeyDown={(e) => key(e, i.id)}>
+              <Check i={i} />
+              <span className="card-rank">{i.lane === "done" ? "" : n + 1}</span>
+              <Avatar who={i.actor} size={36} />
+              <div className="card-main">
+                <div className="card-top"><b className="card-name">{i.title}</b>{tab === "all" && <span className={`lane lane-${i.lane}`}>{laneLabel(i.lane)}</span>}{i.when && <span className="w-meta">· {i.when}</span>}</div>
+                <div className="card-line">{i.line}</div>
+                <div className="card-sub">{i.sub}</div>
+                {(i.chips || i.flags) && <div className="frow-chips">{i.chips}{i.flags}</div>}
               </div>
-            ))}
-          </div>
-        );
-      })}
+              <Attain i={i} />
+              <div className="card-cta"><Cta i={i} /></div>
+            </article>
+          ))}
+        </div>
+      )}
 
       {view === "table" && (
         <div className="ftable-wrap">
           <table className="ftable">
-            <thead><tr><th style={{ width: 28 }} /><th>Account</th><th>Next step</th><th>Why now</th><th>Signal</th><th>Value</th><th>Owner</th><th>Status</th><th /></tr></thead>
-            <tbody>{items.filter((i) => tab === "all" || i.lane === tab).map((i) => (
+            <thead><tr><th style={{ width: 28 }} /><th>Account</th><th>Next step</th><th>Why now</th><th>Signal</th><th>Est. attainment</th><th>Owner</th><th>Status</th><th /></tr></thead>
+            <tbody>{shown.map((i) => (
               <tr key={i.id} onClick={() => open(i.id)} className={i.lane === "done" ? "frow-done" : ""}>
-                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.value ?? "—"}</td>
-                <td><Who i={i} /></td><td><span className={`tag lane-${i.lane}`}>{LANES.find((l) => l.lane === i.lane)!.hint.replace("By Hunter and you, today", "Done")}</span></td><td><Cta i={i} small /></td>
+                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.attain ? `+${i.attain.toFixed(1)}%` : "—"}</td>
+                <td><Avatar who={i.actor} size={24} /></td><td><span className={`lane lane-${i.lane}`}>{laneLabel(i.lane)}</span></td><td><Cta i={i} /></td>
               </tr>
             ))}</tbody>
           </table>
@@ -124,13 +125,13 @@ export function Finder({ persona, items, onOpen, onBulk, label = "Today" }: { pe
         <div className="board">
           {LANES.map((g) => (
             <div key={g.lane} className={`bcol bcol-${g.lane}`}>
-              <div className="bcol-head"><span>{g.lane === "approve" ? "Needs approval" : g.title}</span><span className="w-meta">{count(g.lane)}</span></div>
-              {items.filter((i) => i.lane === g.lane).map((i) => (
+              <div className="bcol-head"><span>{g.tab}</span><span className="w-meta">{count(g.lane)}</span></div>
+              {items.filter((i) => i.lane === g.lane).sort(rank).map((i) => (
                 <div key={i.id} className="bcard" role="button" tabIndex={0} onClick={() => open(i.id)} onKeyDown={(e) => key(e, i.id)}>
-                  <div className="bcard-top"><Who i={i} /><Check i={i} /></div>
+                  <div className="bcard-top"><Avatar who={i.actor} size={24} />{i.attain ? <span className="w-meta">+{i.attain.toFixed(1)}%</span> : null}</div>
                   <div className="bcard-title">{i.title}</div>
                   <div className="frow-sub">{i.line}</div>
-                  <div className="bcard-foot"><span className="w-meta">{i.when}</span><Cta i={i} small /></div>
+                  <div className="bcard-foot"><span className="w-meta">{i.when}</span><Cta i={i} /></div>
                 </div>
               ))}
             </div>
@@ -154,12 +155,7 @@ export type AutoRule = { id: string; label: string; sub: string; locked?: string
 export function BulkDialog({ ids, names, rules, onClose, onConfirm }: { ids: string[] | null; names: string[]; rules: AutoRule[]; onClose: () => void; onConfirm: (rules: string[]) => void }) {
   const { s } = useStory();
   const [pick, setPick] = useState<string[]>([]);
-  useEffect(() => {
-    if (!ids) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [ids, onClose]);
+  useEsc(!!ids, onClose);
   if (!ids) return null;
   return (
     <>
@@ -186,32 +182,59 @@ export function BulkDialog({ ids, names, rules, onClose, onConfirm }: { ids: str
   );
 }
 
-/* ---------- Detail container: Notion-style side peek, or a full-width bottom sheet to the top quartile ---------- */
-export function Peek({ open, title, sub, onClose, children, footer }: { open: boolean; title: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
-  const { s, set } = useStory();
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-  if (!open) return null;
-  const side = s.peek === "side";
+/* ---------- After approving one item: offer to auto-approve that type of action ---------- */
+export function AutoAsk({ type, onYes, onNo }: { type: string | null; onYes: () => void; onNo: () => void }) {
+  useEsc(!!type, onNo);
+  if (!type) return null;
   return (
     <>
-      <div className={side ? "peek-scrim" : "sheet-backdrop"} onClick={onClose} />
-      <aside className={side ? "peek-side" : "peek-sheet"} role="dialog" aria-modal="true" aria-labelledby="peek-title">
+      <div className="sheet-backdrop" style={{ zIndex: 105 }} onClick={onNo} />
+      <div className="dialog" style={{ zIndex: 115 }} role="dialog" aria-modal="true" aria-labelledby="auto-title">
+        <HunterMark size={34} />
+        <h2 id="auto-title" className="sheet-title" style={{ marginTop: ".6rem" }}>Auto-approve these next time?</h2>
+        <p className="stat-sub">Hunter would send <b>{type}</b> without asking. You still see each one in Done, and can undo within 10 minutes. RevOps allows this type.</p>
+        <div className="dialog-foot"><button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Yes, auto-approve</button></div>
+      </div>
+    </>
+  );
+}
+
+function useEsc(open: boolean, fn: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && fn();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, fn]);
+}
+
+/* ---------- Sheet: full width to the top quartile; cycle through the feed with ‹ › or ← → ---------- */
+export function Peek({ open, title, sub, onClose, children, footer, pos, onPrev, onNext }: { open: boolean; title: string; sub?: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; pos?: string; onPrev?: () => void; onNext?: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA";
+      if (e.key === "Escape") onClose();
+      if (!typing && e.key === "ArrowLeft") onPrev?.();
+      if (!typing && e.key === "ArrowRight") onNext?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose, onPrev, onNext]);
+  if (!open) return null;
+  return (
+    <>
+      <div className="sheet-backdrop" onClick={onClose} />
+      <aside className="peek-sheet" role="dialog" aria-modal="true" aria-labelledby="peek-title">
+        <div className="sheet-grip" aria-hidden="true" />
         <header className="peek-head">
           <div style={{ minWidth: 0 }}><h2 id="peek-title" className="sheet-title">{title}</h2>{sub && <div className="w-meta" style={{ marginTop: 3 }}>{sub}</div>}</div>
           <div className="peek-tools">
-            <div className="seg seg-sm" aria-label="Open as">
-              <button className={side ? "on" : ""} onClick={() => set({ peek: "side" })} title="Side panel">Side</button>
-              <button className={!side ? "on" : ""} onClick={() => set({ peek: "sheet" })} title="Bottom sheet">Sheet</button>
-            </div>
+            {pos && <div className="cycler"><button className="cyc" aria-label="Previous" onClick={onPrev} disabled={!onPrev}>‹</button><span className="w-meta">{pos}</span><button className="cyc" aria-label="Next" onClick={onNext} disabled={!onNext}>›</button></div>}
             <button className="close-x" aria-label="Close" onClick={onClose}>✕</button>
           </div>
         </header>
-        <div className="peek-body">{children}</div>
+        <div className="peek-body" key={title}>{children}</div>
         {footer && <footer className="peek-foot">{footer}</footer>}
       </aside>
     </>
@@ -230,47 +253,56 @@ export function Prose({ text, sources, id }: { text: string; sources: string[]; 
 }
 
 const strengthTag = (s: string) => (s === "Strong" ? "tag tag-green" : s === "Medium" ? "tag tag-amber" : "tag");
-export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}<span className="tag">Tier {a.tier}</span></>;
+export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Pilot signal</span>}<span className="tag">Tier {a.tier}</span></>;
 
-/* ---------- Account detail, in the order reps read it ---------- */
-export function AccountBody({ a, notes, extra, teach, notify }: { a: Acct; notes?: { head: string; text: string }[]; extra?: ReactNode; teach?: boolean; notify: (m: string, mem?: string) => void }) {
+/* ---------- Account detail: description → links → contact → activity → why now → next step ---------- */
+export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Acct; notes?: { head: string; text: string }[]; extra?: ReactNode; teach?: boolean; notify: (m: string, mem?: string) => void; onAsset?: () => void }) {
   return (
-    <>
-      <div>
+    <div className="detail">
+      <section>
         <p className="desc">{a.description}</p>
         <div className="links">
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">🌐 Website ↗</a>
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">in LinkedIn ↗</a>
-          {a.value && <span className="w-meta">{a.value}</span>}
+          {a.value && <span className="w-meta">{a.value}{a.attain ? ` · +${a.attain.toFixed(1)}% est. attainment` : ""}</span>}
         </div>
-      </div>
-      <div>
+      </section>
+      {a.contact && (
+        <section className="contact">
+          <span className="avatar avatar-p" style={{ width: 40, height: 40, background: "linear-gradient(135deg,#d1d1d6,#aeaeb2)", fontSize: 14 }}>{a.contact.name.split(" ").map((w) => w[0]).join("")}</span>
+          <div style={{ flex: 1 }}><b>{a.contact.name}</b><div className="w-meta">{a.contact.title}</div></div>
+          <span className="verified">✓ {a.contact.how}</span>
+        </section>
+      )}
+      {notes?.filter((n) => n.text).map((n) => <div key={n.head} className="note"><div className="note-head">{n.head}</div>{n.text}</div>)}
+      {a.activity.length > 0 && (
+        <section>
+          <div className="label">Activity history with Navan</div>
+          <ul className="timeline">{a.activity.map((x) => <li key={x.date + x.text}><span className="tl-date">{x.date}</span><span>{x.text}</span></li>)}</ul>
+        </section>
+      )}
+      <section>
         <div className="label">Why now</div>
         <div className="frow-chips" style={{ marginBottom: ".5rem" }}><SignalChips a={a} /></div>
         <Prose text={a.whyNow} sources={a.sources} id={a.id} />
-      </div>
-      {notes?.filter((n) => n.text).map((n) => <div key={n.head} className="note"><div className="note-head">{n.head}</div>{n.text}</div>)}
+      </section>
       {a.lane !== "done" && (
-        <div>
+        <section className="nextstep">
           <div className="label">{a.action ? "Next step" : "What happens next"}</div>
           <div className="next-step">{a.line}{a.when ? <span className="w-meta"> · {a.when}</span> : null}</div>
-          {a.draft && <div className="passage" style={{ marginTop: ".5rem" }}><div className="note-head" style={{ color: "var(--ink-3)" }}>Draft · {a.draft.channel} to {a.draft.to}</div>{a.draft.text}</div>}
-        </div>
+          {a.draft && <div className="passage" style={{ marginTop: ".6rem" }}><div className="note-head" style={{ color: "var(--ink-3)" }}>Draft · {a.draft.channel} to {a.draft.to}</div>{a.draft.text}
+            {a.asset && <button className="asset-chip" onClick={onAsset}><span className="asset-ic">📄</span><span><b>{a.asset.title}</b><span className="w-meta"> · {a.asset.pages}-page proposal · built by Hunter</span></span><span className="link">View</span></button>}
+          </div>}
+          {teach !== false && <InlineTeach account={a.name} notify={notify} />}
+        </section>
       )}
       {extra}
-      {a.activity.length > 0 && (
-        <div>
-          <div className="label">Activity with Navan</div>
-          <ul className="timeline">{a.activity.map((x) => <li key={x.date + x.text}><span className="tl-date">{x.date}</span><span>{x.text}</span></li>)}</ul>
-        </div>
-      )}
       <details className="disclose">
         <summary>What Hunter did <span className="w-meta">· {a.hunterDid.length} tasks{a.credits ? ` · ${a.credits}` : ""}</span></summary>
         <ul className="done-list">{a.hunterDid.map((x) => <li key={x}>✓ {x}</li>)}</ul>
         {a.checked && <><div className="label" style={{ marginTop: ".6rem" }}>How Hunter checked</div><ol className="steps">{a.checked.map((x) => <li key={x}>{x}</li>)}</ol></>}
       </details>
-      {teach !== false && <Teach account={a.name} notify={notify} />}
-    </>
+    </div>
   );
 }
 
@@ -280,33 +312,60 @@ const quick = [
   { kind: "Wrong person", text: "the role mapping for this signal was wrong" },
 ];
 
-function Teach({ account, notify }: { account: string; notify: (m: string, mem?: string) => void }) {
+/** Teaching sits in the flow, right under the next step: one row, no drop-down. */
+function InlineTeach({ account, notify }: { account: string; notify: (m: string, mem?: string) => void }) {
   const { remember } = useStory();
   const [note, setNote] = useState("");
+  const [done, setDone] = useState<string | null>(null);
   return (
-    <details className="disclose">
-      <summary>Teach Hunter <span className="w-meta">· optional</span></summary>
-      <div className="chips" style={{ marginTop: ".5rem" }}>{quick.map((q) => <button key={q.kind} className="chip-btn" onClick={() => { remember(account, q.kind, q.text); notify("Thanks. Feedback saved.", q.text); }}>{q.kind}</button>)}</div>
-      <form className="field" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; remember(account, "You said", note.trim()); notify("Held. Hunter won't act on this until you say so.", note.trim()); setNote(""); }}>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Hold on, I know something…" aria-label="Tell Hunter something it can't see" />
-        <button className="btn btn-sm btn-soft" type="submit">Save</button>
+    <div className="teach">
+      <span className="w-meta">Was this right?</span>
+      {quick.map((q) => <button key={q.kind} className={`chip-btn chip-sm ${done === q.kind ? "chip-on" : ""}`} onClick={() => { remember(account, q.kind, q.text); setDone(q.kind); notify("Thanks. Feedback saved.", q.text); }}>{q.kind}</button>)}
+      <form className="teach-field" onSubmit={(e) => { e.preventDefault(); if (!note.trim()) return; remember(account, "You said", note.trim()); notify("Held. Hunter won't act on this until you say so.", note.trim()); setNote(""); }}>
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tell Hunter something it can't see…" aria-label="Tell Hunter something it can't see" />
       </form>
-    </details>
+    </div>
   );
 }
 
-/* ---------- Tertiary CTA: hand off to the SDR with a note ---------- */
+/* ---------- Asset viewer: see what Hunter built before it's sent ---------- */
+export function AssetViewer({ a, onClose, onSend }: { a: Acct | null; onClose: () => void; onSend?: () => void }) {
+  useEsc(!!a, onClose);
+  if (!a?.asset) return null;
+  return (
+    <>
+      <div className="sheet-backdrop" style={{ zIndex: 105 }} onClick={onClose} />
+      <div className="asset-view" role="dialog" aria-modal="true" aria-labelledby="asset-title">
+        <div className="asset-bar"><span className="w-meta">Built by Hunter · draft · {a.asset.pages} pages</span><button className="close-x" aria-label="Close" onClick={onClose}>✕</button></div>
+        <div className="asset-page">
+          <div className="eyebrow">Navan × {a.name.split(" ")[0]}</div>
+          <h2 id="asset-title" className="asset-title">{a.asset.title}</h2>
+          {a.asset.sections.map((x) => <div key={x.h} className="asset-sec"><h3>{x.h}</h3><p>{x.p}</p></div>)}
+          <div className="w-meta" style={{ marginTop: "1rem" }}>Sources: {a.sources.join(" · ")}</div>
+        </div>
+        <div className="dialog-foot"><button className="btn btn-soft" onClick={onClose}>Edit later</button>{onSend && <button className="btn btn-primary" onClick={onSend}>Send with the follow-up</button>}</div>
+      </div>
+    </>
+  );
+}
+
+/* ---------- Tertiary CTA: hand off to the SDR. The note pops up above the link, then submits ---------- */
 export function HandOffLink({ id, to = "Maya", notify }: { id: string; to?: string; notify: (m: string, mem?: string) => void }) {
   const { s, set } = useStory();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   if (s.handoffs.includes(id)) return <span className="w-meta">With {to} ✓</span>;
-  if (!open) return <button className="link" onClick={() => setOpen(true)}>Hand off to {to}</button>;
   return (
-    <form className="field handoff-form" onSubmit={(e) => { e.preventDefault(); set({ handoffs: [...s.handoffs, id], notes: { ...s.notes, [id]: note.trim() } }); setOpen(false); notify(`Handed to ${to}, with your note`, "which accounts you hand to your SDR"); }}>
-      <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder={`Note for ${to}`} aria-label={`Note for ${to}`} />
-      <button className="btn btn-sm btn-primary" type="submit">Hand off</button>
-    </form>
+    <span className="handoff">
+      <button className="link" onClick={() => setOpen(!open)} aria-expanded={open}>Hand off to {to}</button>
+      {open && (
+        <form className="popover" onSubmit={(e) => { e.preventDefault(); set({ handoffs: [...s.handoffs, id], notes: { ...s.notes, [id]: note.trim() } }); setOpen(false); notify(`Handed to ${to}, with your note`, "which accounts you hand to your SDR"); }}>
+          <div className="label">Note for {to}</div>
+          <textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Reach the new hires after my call" aria-label={`Note for ${to}`} />
+          <div className="pop-foot"><button type="button" className="btn btn-sm btn-soft" onClick={() => setOpen(false)}>Cancel</button><button className="btn btn-sm btn-primary" type="submit">Hand off</button></div>
+        </form>
+      )}
+    </span>
   );
 }
 
@@ -318,14 +377,16 @@ export function acctAnswer(a: Acct, q: string, learned: string[], act?: { label:
   if (a.tips && (ql.includes("change") || ql.includes("mind"))) return { paras: ["Any one of these moves it into your moves today:"], bullets: a.tips, cites, followups: ["Hand it to Maya to test the need"] };
   if (ql.includes("shorter") && a.draft) return { paras: ["Shorter:", `“${a.draft.text.split(". ")[0]}. Worth a quick look?”`], actions: act ? [act] : [], followups: ["Who else should I loop in?"] };
   if (ql.includes("draft") && a.draft) return { paras: [`Here's the draft to ${a.draft.to}:`, `“${a.draft.text}”`], actions: act ? [act] : [], followups: ["Make it shorter", "Who else should I loop in?"] };
-  if (ql.includes("who") || ql.includes("loop")) return { paras: [`Beyond your main contact at ${a.name}, I'd bring in:`], bullets: ["The initiative owner, after the warm path lands", "New hires in the relevant function; a good job for your SDR"], followups: ["Hand part of this to Maya", "Show me the draft"] };
-  if (ql.includes("maya") || ql.includes("hand")) return { paras: ["Tap <b>Hand off to Maya</b> at the bottom of the panel and add a note. It lands at the top of Maya's list with your note."] };
+  if (ql.includes("who") || ql.includes("loop")) return { paras: [`Beyond ${a.contact?.name ?? "your main contact"} at ${a.name}, I'd bring in:`], bullets: ["The initiative owner, after the warm path lands", "New hires in the relevant function; a good job for your SDR"], followups: ["Hand part of this to Maya", "Show me the draft"] };
+  if (ql.includes("maya") || ql.includes("hand")) return { paras: ["Tap <b>Hand off to Maya</b> at the bottom of the sheet and add a note. It lands at the top of Maya's feed with your note."] };
   if (ql.includes("activity") || ql.includes("history")) return { paras: [`Here's the recent history between Navan and ${a.name}:`], bullets: a.activity.map((x) => `<b>${x.date}:</b> ${x.text}`), cites: ["CRM activity", "Email + calendar"], followups: ["What should I do first?"] };
+  if (!/^(why|should|help|how|walk|what)/.test(ql) && !ql.includes("first") && !ql.includes("compare")) return { paras: [`Got it. I saved that to my memory for <b>${a.name}</b> and will use it next time I rank or draft for this account.`], followups: ["What should I do first?", "Show me the draft"] };
   return {
     paras: [
       ...(learned.length ? [`<span class="mem-line">✦ From what you've taught me: ${learned.join("; ")}.</span>`] : []),
       a.action ? `<b>Do first:</b> ${a.line.charAt(0).toLowerCase() + a.line.slice(1)}.` : `<b>Nothing to do today.</b> ${a.line}.`,
       plain(a.whyNow),
+      ...(a.contact ? [`<b>Contact:</b> ${a.contact.name}, ${a.contact.title} (${a.contact.how.toLowerCase()}).`] : []),
       ...(a.compare ? [a.compare] : []),
     ],
     cites,

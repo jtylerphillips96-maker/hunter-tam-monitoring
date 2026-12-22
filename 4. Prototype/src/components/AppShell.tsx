@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { StoryProvider, useStory } from "@/state/story";
+import { HunterMark } from "./brand";
 
 const flows = [
   { href: "/revops", n: 1, label: "RevOps builds the app", who: "Riley · RevOps" },
@@ -26,7 +27,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <header className="topbar">
-        <Link href="/" className="brand"><span className="brand-mark">H</span><span>Hunter</span><span className="brand-sub">TAM Monitoring</span></Link>
+        <Link href="/" className="brand"><HunterMark size={26} /><span>Hunter</span><span className="brand-sub">TAM Monitoring</span></Link>
         <nav className="stepper" aria-label="Flows">
           {flows.map((f) => {
             const active = path.startsWith(f.href);
