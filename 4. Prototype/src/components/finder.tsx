@@ -151,7 +151,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
 }
 
 /* ---------- Bulk act → offer auto-approve permissions, inside RevOps' guardrails ---------- */
-export type AutoRule = { id: string; label: string; sub: string; locked?: string };
+export type AutoRule = { id: string; label: string; sub: string; locked?: string; request?: boolean };
 export function BulkDialog({ ids, names, rules, onClose, onConfirm }: { ids: string[] | null; names: string[]; rules: AutoRule[]; onClose: () => void; onConfirm: (rules: string[]) => void }) {
   const { s } = useStory();
   const [pick, setPick] = useState<string[]>([]);
@@ -165,11 +165,12 @@ export function BulkDialog({ ids, names, rules, onClose, onConfirm }: { ids: str
         <div className="w-meta" style={{ marginTop: 4 }}>{names.join(" · ")}</div>
         <div className="label" style={{ marginTop: "1.1rem" }}>Next time, let Hunter do these without asking</div>
         {rules.map((r) => {
-          const on = pick.includes(r.id) || s.autoApprove.includes(r.id);
+          const req = s.autoRequests.find((x) => x.type === r.id);
+          const on = pick.includes(r.id) || s.autoApprove.includes(r.id) || req?.status === "pending";
           return (
             <label key={r.id} className={`auto-row ${r.locked ? "auto-locked" : ""}`}>
-              <input type="checkbox" disabled={!!r.locked || s.autoApprove.includes(r.id)} checked={on && !r.locked} onChange={(e) => setPick((p) => (e.target.checked ? [...p, r.id] : p.filter((x) => x !== r.id)))} />
-              <span><b>{r.label}</b><span className="w-meta" style={{ display: "block" }}>{r.locked ? `🔒 ${r.locked}` : s.autoApprove.includes(r.id) ? "Already on" : r.sub}</span></span>
+              <input type="checkbox" disabled={!!r.locked || s.autoApprove.includes(r.id) || req?.status === "pending"} checked={on && !r.locked} onChange={(e) => setPick((p) => (e.target.checked ? [...p, r.id] : p.filter((x) => x !== r.id)))} />
+              <span><b>{r.label}</b><span className="w-meta" style={{ display: "block" }}>{r.locked ? `🔒 ${r.locked}` : s.autoApprove.includes(r.id) ? "Already on" : req?.status === "pending" ? "Pending RevOps" : r.request ? `${r.sub} · RevOps approves first` : r.sub}</span></span>
             </label>
           );
         })}
@@ -192,8 +193,8 @@ export function AutoAsk({ type, onYes, onNo }: { type: string | null; onYes: () 
       <div className="dialog" style={{ zIndex: 115 }} role="dialog" aria-modal="true" aria-labelledby="auto-title">
         <HunterMark size={34} />
         <h2 id="auto-title" className="sheet-title" style={{ marginTop: ".6rem" }}>Auto-approve these next time?</h2>
-        <p className="stat-sub">Hunter would send <b>{type}</b> without asking. You still see each one in Done, and can undo within 10 minutes. RevOps allows this type.</p>
-        <div className="dialog-foot"><button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Yes, auto-approve</button></div>
+        <p className="stat-sub">Hunter would send <b>{type}</b> without asking. Because AI would message customers for you, <b>RevOps approves this first</b>. Until then, Hunter keeps asking.</p>
+        <div className="dialog-foot"><button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Request from RevOps</button></div>
       </div>
     </>
   );

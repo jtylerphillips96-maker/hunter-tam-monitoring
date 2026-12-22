@@ -55,10 +55,12 @@ export default function RevOpsPage() {
       if (!el) return;
       const turns = el.querySelectorAll(".turn-user");
       const last = turns[turns.length - 1] as HTMLElement | undefined;
-      if (last) el.scrollTo({ top: last.offsetTop - 20, behavior: "smooth" });
+      const pending = el.querySelector(".subs .btn-primary") && n >= 8;
+      if (pending) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      else if (last) el.scrollTo({ top: last.offsetTop - 20, behavior: "smooth" });
     }, 80);
     return () => clearTimeout(id);
-  }, [n, fb.length, s.calRound, s.calNotes.length, s.published, busy]);
+  }, [n, fb.length, s.calRound, s.calNotes.length, s.published, busy, s.autoRequests.length]);
 
   const go = (step: number) => {
     if (step <= n) return;
@@ -197,6 +199,25 @@ export default function RevOpsPage() {
   if (n >= 8) {
     turns.push({ me: "Save guardrails" });
     turns.push({ ai: <><p>Saved. New contacts always wait for the rep. Each AE gets <b>{s.aeCap.toLocaleString()} credits a month</b> (about ${Math.round(s.aeCap * 0.005)}), and Hunter pauses paid enrichment at 90%. The org ceiling stays at 8M.</p><div className="ai-actions"><Link className="btn btn-sm btn-primary" href="/ae">See Jordan&apos;s feed →</Link></div></> });
+  }
+
+  // RevOps approves reps' requests to let AI send customer-facing messages without asking
+  if (n >= 8 && s.autoRequests.length) {
+    const decide = (type: string, status: "approved" | "declined") => {
+      set({ autoRequests: s.autoRequests.map((x) => (x.type === type ? { ...x, status } : x)), autoApprove: status === "approved" ? [...new Set([...s.autoApprove, type])] : s.autoApprove.filter((t) => t !== type) });
+      notify(status === "approved" ? "Approved. Auto-approve is on for that type." : "Declined. Hunter keeps asking the rep.");
+    };
+    turns.push({ ai: <>
+      <p><b>Approval requests.</b> Reps asked to let Hunter send these customer-facing messages without asking each time. You decide; undo is always 10 minutes for the rep.</p>
+      <div className="subs">{s.autoRequests.map((r) => (
+        <div key={r.type} className="sub">
+          <span className="avatar avatar-p" style={{ width: 30, height: 30, background: r.who === "Maya" ? "linear-gradient(135deg,#30d158,#0fa3a3)" : "linear-gradient(135deg,#ff9f0a,#ff6b3d)", fontSize: 11 }}>{r.who === "Maya" ? "MO" : "JL"}</span>
+          <div style={{ flex: 1 }}><b>{r.who}</b> wants to auto-approve <b>{r.type}</b><div className="w-meta">{r.type.includes("open opps") ? "Existing contacts only · 31 sent last month, 0 edited before sending" : "Tier 3–4 only · 48 sent last month, 3 edited before sending"} <span className="assumption">[mock]</span></div></div>
+          {r.status === "pending" ? <><button className="btn btn-sm btn-soft" onClick={() => decide(r.type, "declined")}>Decline</button><button className="btn btn-sm btn-primary" onClick={() => decide(r.type, "approved")}>Approve</button></>
+            : <span className={`tag ${r.status === "approved" ? "tag-green" : ""}`}>{r.status === "approved" ? "Approved ✓" : "Declined"}</span>}
+        </div>
+      ))}</div>
+    </> });
   }
 
   /* ---------- Artifacts on the right ---------- */
@@ -367,7 +388,7 @@ function BriefArtifact({ tab, setTab, fb }: { tab: "ae" | "sdr"; setTab: (t: "ae
 
 const rules: { key: string; label: string; sub: string; locked?: boolean }[] = [
   { key: "approveCustomerFacing", label: "Reps approve messages to new contacts", sub: "First notes, intro asks, LinkedIn", locked: true },
-  { key: "repsAutoFollowups", label: "Reps may auto-approve follow-ups", sub: "Existing contacts on open opps only; undo within 10 minutes" },
+  { key: "repsAutoFollowups", label: "Reps can request auto-approve for follow-ups", sub: "Existing contacts on open opps only; you approve each request" },
   { key: "assetsOnStrong", label: "Hunter builds assets for Strong signals", sub: "Proposals and one-pagers, attached as drafts for review" },
   { key: "internalAuto", label: "Hunter does internal work on its own", sub: "Enrich, update the account plan, draft, queue SDR tasks" },
   { key: "sdrSendsTier34", label: "SDRs can send on Tier 3–4", sub: "Tier 1–2 stay with the AE unless handed off" },

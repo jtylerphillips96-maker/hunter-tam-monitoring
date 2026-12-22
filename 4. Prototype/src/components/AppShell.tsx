@@ -35,6 +35,7 @@ function Shell({ children }: { children: ReactNode }) {
             return (
               <Link key={f.href} href={f.href} className={`step ${active ? "step-active" : ""} ${locked ? "step-locked" : ""}`} aria-current={active ? "page" : undefined}>
                 <span className="step-n">{f.n}</span>
+                {f.n === 1 && s.autoRequests.some((x) => x.status === "pending") && <span className="step-badge" title="Approval requests waiting">{s.autoRequests.filter((x) => x.status === "pending").length}</span>}
                 <span className="step-text"><span className="step-label">{f.label}</span><span className="step-who">{f.who}</span></span>
               </Link>
             );

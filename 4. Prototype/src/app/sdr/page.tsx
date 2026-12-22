@@ -8,7 +8,7 @@ import { ReviewChat, Toast, WidgetHome, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
 
 export default function SdrPage() {
-  const { s, push, remember } = useStory();
+  const { s, set, push, remember } = useStory();
   const { msg, notify } = useToast();
   const [open, setOpen] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>([]);
@@ -40,13 +40,15 @@ export default function SdrPage() {
     setOpen(next ?? null);
   };
   const autoType = (a: Acct) => (a.tier >= 3 && a.signals[0]?.kind === "Job change" && a.lane === "approve" ? "first touches on Tier 3–4 job changes" : undefined);
+  const request = (type: string) => set({ autoRequests: [...s.autoRequests.filter((x) => x.type !== type), { who: "Maya", type, status: "pending" }] });
+  const asked = (type?: string) => !!type && (s.autoApprove.includes(type) || s.autoRequests.some((x) => x.type === type && x.status !== "declined"));
   const act = (a: Acct, opts?: { quiet?: boolean; fromSheet?: boolean }) => {
     push("sdrDone", a.id);
     if (a.learns) remember(a.name, "Learned", a.learns);
     if (!opts?.quiet) notify(a.doneMsg ?? "Done", a.learns);
     const then = () => { if (opts?.fromSheet) advance(a.id); };
     const t = autoType(a);
-    if (!opts?.quiet && t && !s.autoApprove.includes(t)) setAsk({ type: t, then });
+    if (!opts?.quiet && t && !asked(t)) setAsk({ type: t, then });
     else then();
   };
 
@@ -101,18 +103,18 @@ export default function SdrPage() {
       )}
 
       <AutoAsk type={ask?.type ?? null}
-        onYes={() => { push("autoApprove", ask!.type); notify("Auto-approve is on", `to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}
+        onYes={() => { request(ask!.type); notify("Sent to RevOps for approval", `you want to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}
         onNo={() => { const t = ask!.then; setAsk(null); t(); }} />
 
       <BulkDialog ids={bulk} names={bulkAccts.map((x) => x.name)} onClose={() => setBulk(null)}
         rules={[
           { id: "sdr-linkedin", label: "LinkedIn connect requests on Tier 3–4", sub: "No message beyond the connect note" },
           { id: "sdr-tasks", label: "Call tasks and contact research", sub: "Internal work, inside your monthly credit cap" },
-          { id: "first touches on Tier 3–4 job changes", label: "First touches on Tier 3–4 job changes", sub: "RevOps allows this type; undo within 10 minutes" },
+          { id: "first touches on Tier 3–4 job changes", label: "First touches on Tier 3–4 job changes", sub: "AI messages customers for you; undo within 10 minutes", request: true },
         ]}
         onConfirm={(rules) => {
           bulkAccts.forEach((x) => act(x, { quiet: true }));
-          rules.forEach((r) => push("autoApprove", r));
+          rules.forEach((r) => (r.includes(" ") ? request(r) : push("autoApprove", r)));
           setBulk(null);
           notify(`Done: ${bulkAccts.length} first touches`, rules.length ? "which first touches you're happy to auto-approve" : "your preferred openers by tier");
         }} />

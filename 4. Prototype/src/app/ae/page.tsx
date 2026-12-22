@@ -11,7 +11,7 @@ import { useStory } from "@/state/story";
 const money = (n: number) => `$${Math.round(n / 1000)}K`;
 
 export default function AePage() {
-  const { s, push, remember } = useStory();
+  const { s, set, push, remember } = useStory();
   const { msg, notify } = useToast();
   const [open, setOpen] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>([]);
@@ -33,13 +33,15 @@ export default function AePage() {
     const next = order.slice(i + 1).find((id) => { const x = aeAccounts.find((y) => y.id === id); return x && !isDone(x) && x.id !== fromId && x.action; });
     setOpen(next ?? null);
   };
+  const request = (type: string) => set({ autoRequests: [...s.autoRequests.filter((x) => x.type !== type), { who: "Jordan", type, status: "pending" }] });
+  const asked = (type?: string) => !!type && (s.autoApprove.includes(type) || s.autoRequests.some((x) => x.type === type && x.status !== "declined"));
   const act = (a: Acct, opts?: { quiet?: boolean; fromSheet?: boolean }) => {
     push("aeDone", a.id);
     if (a.id === "larkspur") push("promoted", "larkspur");
     if (a.learns) remember(a.name, "Learned", a.learns);
     if (!opts?.quiet) notify(a.doneMsg ?? "Done", a.learns);
     const then = () => { if (opts?.fromSheet) advance(a.id); };
-    if (!opts?.quiet && a.autoType && !s.autoApprove.includes(a.autoType)) setAsk({ type: a.autoType, then });
+    if (!opts?.quiet && a.autoType && !asked(a.autoType)) setAsk({ type: a.autoType, then });
     else then();
   };
 
@@ -49,6 +51,8 @@ export default function AePage() {
     chips: <SignalChips a={a} />,
     flags: <>
       {a.asset && <span className="tag tag-blue">📄 Proposal ready</span>}
+      {a.autoType && s.autoRequests.some((x) => x.type === a.autoType && x.status === "pending") && <span className="tag tag-amber">Auto-approve · pending RevOps</span>}
+      {a.autoType && s.autoApprove.includes(a.autoType) && <span className="tag tag-green">Auto-approve on</span>}
       {managerNote(a) && <span className="tag tag-yellow">📝 Manager note</span>}
       {s.handoffs.includes(a.id) && <span className="tag tag-blue">With Maya</span>}
     </>,
@@ -114,19 +118,19 @@ export default function AePage() {
 
       <AssetViewer a={asset} onClose={() => setAsset(null)} onSend={asset && !isDone(asset) ? () => { const x = asset; setAsset(null); act(x, { fromSheet: open === x.id }); } : undefined} />
       <AutoAsk type={ask?.type ?? null}
-        onYes={() => { push("autoApprove", ask!.type); notify("Auto-approve is on", `to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}
+        onYes={() => { request(ask!.type); notify("Sent to RevOps for approval", `you want to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}
         onNo={() => { const t = ask!.then; setAsk(null); t(); }} />
 
       <BulkDialog ids={bulk} names={bulkAccts.map((x) => x.name)} onClose={() => setBulk(null)}
         rules={[
           { id: "ae-prep", label: "Meeting prep and talking points", sub: "Added to your calendar notes before each meeting" },
           { id: "ae-internal", label: "Hand-offs to Maya and account-plan updates", sub: "Internal work, inside your monthly credit cap" },
-          { id: "follow-ups to existing contacts on open opps", label: "Follow-ups to existing contacts on open opps", sub: "RevOps allows this type; undo within 10 minutes" },
+          { id: "follow-ups to existing contacts on open opps", label: "Follow-ups to existing contacts on open opps", sub: "AI messages customers for you; undo within 10 minutes", request: true },
           { id: "ae-cold", label: "First notes to new contacts", sub: "", locked: "Customer-facing to new people. RevOps requires your approval." },
         ]}
         onConfirm={(rules) => {
           bulkAccts.forEach((x) => act(x, { quiet: true }));
-          rules.forEach((r) => push("autoApprove", r));
+          rules.forEach((r) => (r.includes(" ") ? request(r) : push("autoApprove", r)));
           setBulk(null);
           notify(`Done: ${bulkAccts.length} actions`, rules.length ? "which work you're happy to auto-approve" : bulkAccts.find((x) => x.learns)?.learns);
         }} />

@@ -25,6 +25,7 @@ export interface StoryState {
   calRound: number; // RevOps signal calibration round (5 sample wins per round)
   calNotes: string[]; // RevOps feedback on sample wins
   aeCap: number; // monthly Flex Credit cap per AE
+  autoRequests: { who: string; type: string; status: "pending" | "approved" | "declined" }[]; // reps' requests to auto-approve customer-facing types; RevOps decides
 }
 
 export const defaultGuardrails: Record<string, boolean> = {
@@ -37,7 +38,7 @@ export const defaultGuardrails: Record<string, boolean> = {
   assetsOnStrong: true,
 };
 
-const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [], calRound: 1, calNotes: [], aeCap: 15000 };
+const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [], calRound: 1, calNotes: [], aeCap: 15000, autoRequests: [] };
 
 type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback" | "calNotes";
 type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: ListKey, id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
