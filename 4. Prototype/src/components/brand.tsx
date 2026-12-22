@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+
+
 /** Original Hunter mark for this concept (no public Hunter-specific graphic exists; we don't borrow Salesforce marks).
  *  A radar sweep: Hunter watches the whole TAM and points at what changed. */
 export function HunterMark({ size = 28, title = "Hunter" }: { size?: number; title?: string }) {
@@ -49,5 +52,29 @@ export function SlackGlyph({ size = 16 }: { size?: number }) {
       <rect x="12" y="12" width="4" height="10" rx="2" fill="#ecb22e" />
       <rect x="2" y="12" width="10" height="4" rx="2" fill="#e01e5a" />
     </svg>
+  );
+}
+
+/** Credits always read as money: a yellow pill with a coin. */
+export function Coin({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" className="coin">
+      <defs><linearGradient id="coin-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffd84d" /><stop offset="1" stopColor="#f0a800" /></linearGradient></defs>
+      <circle cx="8" cy="8" r="7.5" fill="url(#coin-g)" />
+      <circle cx="8" cy="8" r="5.2" fill="none" stroke="#b97f00" strokeOpacity=".55" strokeWidth="1.1" />
+      <path d="M8 5.2v5.6M6.6 6.4h2.1a1 1 0 0 1 0 2H7.3a1 1 0 0 0 0 2h2.1" fill="none" stroke="#9a6a00" strokeWidth="1.1" strokeLinecap="round" />
+    </svg>
+  );
+}
+export function Credits({ children }: { children: ReactNode }) {
+  return <span className="credits"><Coin />{children}</span>;
+}
+
+/** A person, shown as an icon rather than initials */
+export function PersonIcon({ size = 44 }: { size?: number }) {
+  return (
+    <span className="person-ic" style={{ width: size, height: size }} aria-hidden="true">
+      <svg width={size * 0.55} height={size * 0.55} viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4.2" fill="currentColor" /><path d="M3.8 21c.9-4.3 4.2-6.8 8.2-6.8s7.3 2.5 8.2 6.8" fill="currentColor" /></svg>
+    </span>
   );
 }

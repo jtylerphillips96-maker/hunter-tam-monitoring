@@ -33,3 +33,6 @@
 - **Private content stays out**: this repo is shared with Salesforce. → Never copy personal or past-employer content into it. Writing samples are used for style only.
 
 - **Depth over the timebox**: mid-interview, Tyler said to ignore the time budget. → Don't propose cuts or compress follow-ups to save time; keep going one follow-up at a time. Still report progress when asked.
+- **Signals are org-level**: frame signal cost and setup for the whole org, never per AE. Only contact enrichment comes out of an AE's cap.
+- **Show every number's math where it appears** (e.g., the ~$600K naive cost): Tyler will ask where it came from.
+- **Fixture people must not contradict each other**: a person in a live card can't also appear in the closed-won table with a different story.

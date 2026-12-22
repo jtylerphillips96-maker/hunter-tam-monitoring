@@ -8,7 +8,6 @@ export interface StoryState {
   published: boolean; // RevOps published the app
   aeDone: string[]; // AE tasks completed
   handoffs: string[]; // AE → SDR hand-offs
-  promoted: string[]; // accounts the AE promoted from Keep watching
   sdrDone: string[]; // SDR tasks completed
   signalsApproved: boolean; // sales leader approved the signal set
   memories: { account: string; text: string; kind: string }[]; // feedback Hunter stored
@@ -25,6 +24,7 @@ export interface StoryState {
   calRound: number; // RevOps signal calibration round (5 sample wins per round)
   calNotes: string[]; // RevOps feedback on sample wins
   aeCap: number; // monthly Flex Credit cap per AE
+  autoAskOff: boolean; // the rep chose "Don't show again" on the auto-approve prompt
   autoRequests: { who: string; type: string; status: "pending" | "approved" | "declined" }[]; // reps' requests to auto-approve customer-facing types; RevOps decides
 }
 
@@ -38,12 +38,12 @@ export const defaultGuardrails: Record<string, boolean> = {
   assetsOnStrong: true,
 };
 
-const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [], calRound: 1, calNotes: [], aeCap: 15000, autoRequests: [] };
+const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [], calRound: 1, calNotes: [], aeCap: 15000, autoAskOff: false, autoRequests: [] };
 
-type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback" | "calNotes";
+type ListKey = "aeDone" | "handoffs" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback" | "calNotes";
 type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: ListKey, id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
 const StoryCtx = createContext<Ctx | null>(null);
-const KEY = "hunter-tam-story-v8";
+const KEY = "hunter-tam-story-v9";
 
 export function StoryProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<StoryState>(initial);

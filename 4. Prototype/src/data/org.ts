@@ -49,7 +49,7 @@ export const org = {
   estimate: {
     monitoringPerAe: 7.5,
     bar: 11,
-    enrichmentMonthlyCredits: 6100000,
+    enrichmentMonthlyCredits: 5900000,
     ceilingCredits: 8000000,
   },
 };

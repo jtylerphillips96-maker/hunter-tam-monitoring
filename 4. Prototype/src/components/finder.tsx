@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Acct, Lane } from "@/data/accounts";
 import { useStory } from "@/state/story";
-import { Avatar, HunterMark, SlackGlyph } from "./brand";
+import { Avatar, Credits, HunterMark, PersonIcon, SlackGlyph } from "./brand";
 import type { Answer } from "./ui";
 
 /* ---------- Header: the RevOps home style carried over. Greeting left; Connect Slack + Customize top right ---------- */
@@ -200,7 +200,7 @@ export function BulkDialog({ ids, names, rules, onClose, onConfirm }: { ids: str
 }
 
 /* ---------- After approving one item: offer to auto-approve that type of action ---------- */
-export function AutoAsk({ type, onYes, onNo }: { type: string | null; onYes: () => void; onNo: () => void }) {
+export function AutoAsk({ type, onYes, onNo, onNever }: { type: string | null; onYes: () => void; onNo: () => void; onNever?: () => void }) {
   useEsc(!!type, onNo);
   if (!type) return null;
   return (
@@ -210,7 +210,7 @@ export function AutoAsk({ type, onYes, onNo }: { type: string | null; onYes: () 
         <HunterMark size={34} />
         <h2 id="auto-title" className="sheet-title" style={{ marginTop: ".6rem" }}>Auto-approve these next time?</h2>
         <p className="stat-sub">Hunter would send <b>{type}</b> without asking. Because AI would message customers for you, <b>RevOps approves this first</b>. Until then, Hunter keeps asking.</p>
-        <div className="dialog-foot"><button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Request from RevOps</button></div>
+        <div className="dialog-foot">{onNever && <button className="link" style={{ marginRight: "auto" }} onClick={onNever}>Don&apos;t show again</button>}<button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Request from RevOps</button></div>
       </div>
     </>
   );
@@ -270,9 +270,9 @@ export function Prose({ text, sources, id }: { text: string; sources: string[]; 
 }
 
 const strengthTag = (s: string) => (s === "Strong" ? "tag tag-green" : s === "Medium" ? "tag tag-amber" : "tag");
-export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Pilot signal</span>}<span className="tag">Tier {a.tier}</span></>;
+export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Preview signal</span>}<span className="tag">Tier {a.tier}</span></>;
 
-/* ---------- Account detail: description → links → contact → activity → why now → next step ---------- */
+/* ---------- Account detail: description → links → activity → why now → next step (the person, then the action) ---------- */
 export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Acct; notes?: { head: string; text: string }[]; extra?: ReactNode; teach?: boolean; notify: (m: string, mem?: string) => void; onAsset?: () => void }) {
   return (
     <div className="detail">
@@ -285,13 +285,6 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
           {a.attain ? <Impact attain={a.attain} value={a.value} /> : null}
         </div>
       </section>
-      {a.contact && (
-        <section className="contact">
-          <span className="avatar avatar-p" style={{ width: 40, height: 40, background: "linear-gradient(135deg,#d1d1d6,#aeaeb2)", fontSize: 14 }}>{a.contact.name.split(" ").map((w) => w[0]).join("")}</span>
-          <div style={{ flex: 1 }}><b>{a.contact.name}</b><div className="w-meta">{a.contact.title}</div></div>
-          <span className="verified">✓ {a.contact.how}</span>
-        </section>
-      )}
       {notes?.filter((n) => n.text).map((n) => <div key={n.head} className="note"><div className="note-head">{n.head}</div>{n.text}</div>)}
       {a.activity.length > 0 && (
         <section>
@@ -307,6 +300,18 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
       {a.lane !== "done" && (
         <section className="nextstep">
           <div className="label">{a.action ? "Next step" : "What happens next"}</div>
+          {a.contact && (
+            <div className="next-contact">
+              <PersonIcon size={44} />
+              <div className="nc-who">
+                <div className="nc-top"><b>{a.contact.name}</b><a className="li" href="#" onClick={(e) => e.preventDefault()} title="Mock link"><b>in</b>LinkedIn profile ↗</a></div>
+                <div className="w-meta">{a.contact.title}</div>
+                {a.contact.resp && <div className="resp"><b>Role at {a.name.split(" ")[0]}:</b> {a.contact.resp}</div>}
+                <span className="verified" style={{ marginTop: ".4rem", display: "inline-block" }}>✓ {a.contact.how}</span>
+              </div>
+            </div>
+          )}
+          <div className="nba"><span className="label">{a.action ? "Next best action" : "Then"}</span></div>
           <div className="next-step">{a.line}{a.when ? <span className="w-meta"> · {a.when}</span> : null}</div>
           {a.draft && <div className="passage" style={{ marginTop: ".6rem" }}><div className="note-head" style={{ color: "var(--ink-3)" }}>Draft · {a.draft.channel} to {a.draft.to}</div>{a.draft.text}
             {a.asset && <button className="asset-chip" onClick={onAsset}><span className="asset-ic">📄</span><span><b>{a.asset.title}</b><span className="w-meta"> · {a.asset.pages}-page proposal · built by Hunter</span></span><span className="link">View</span></button>}
@@ -316,7 +321,7 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
       )}
       {extra}
       <details className="disclose">
-        <summary>What Hunter did <span className="w-meta">· {a.hunterDid.length} tasks{a.credits ? ` · ${a.credits}` : ""}</span></summary>
+        <summary>What Hunter did <span className="w-meta">· {a.hunterDid.length} tasks</span>{a.credits ? <> <Credits>{a.credits}</Credits></> : null}</summary>
         <ul className="done-list">{a.hunterDid.map((x) => <li key={x}>✓ {x}</li>)}</ul>
         {a.checked && <><div className="label" style={{ marginTop: ".6rem" }}>How Hunter checked</div><ol className="steps">{a.checked.map((x) => <li key={x}>{x}</li>)}</ol></>}
       </details>

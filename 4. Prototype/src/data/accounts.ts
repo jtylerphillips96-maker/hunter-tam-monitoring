@@ -39,10 +39,10 @@ export interface Acct {
   /** estimated attainment: expected value as % of the rep's quota (ranks the feed) */
   attain?: number;
   /** the verified person this step is about */
-  contact?: { name: string; title: string; how: string; phone?: string };
+  contact?: { name: string; title: string; how: string; phone?: string; resp?: string };
   /** an asset Hunter already built (Strong signals, RevOps permission) */
   asset?: { title: string; pages: number; sections: { h: string; p: string }[] };
-  /** a pilot signal beyond the core three */
+  /** a preview signal beyond the core three */
   pilot?: boolean;
   /** an approval type the rep can auto-approve next time */
   autoType?: string;
@@ -50,9 +50,9 @@ export interface Acct {
 
 export const aeAccounts: Acct[] = [
   {
-    id: "meridian", attain: 5.0, contact: { name: "Priya Raman", title: "VP Finance Ops · started Nov 29", how: "Verified: Apollo + a bounced Brightline email" }, name: "Meridian Freight Systems", tier: 1, stage: "Prospect · no open opp", value: "~$150K new pipeline",
+    id: "meridian", attain: 5.0, contact: { name: "Priya Raman", title: "VP Finance Ops · started Nov 29", resp: "Owns AP, T&E policy and finance systems across 14 countries; likely runs the CFO's consolidation program", how: "Verified: Apollo + a bounced Brightline email" }, name: "Meridian Freight Systems", tier: 1, stage: "Prospect · no open opp", value: "~$150K new pipeline",
     description: "Freight and logistics software. Public, 2,400 employees, offices in 14 countries.",
-    signals: [{ kind: "Earnings call", strength: "Strong" }, { kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Strong" }],
+    signals: [{ kind: "Earnings call", strength: "Strong" }, { kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Strong" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Send the intro ask to Alex Kim", short: "CFO is consolidating T&E; your Brightline champion just joined",
     whyNow: "Meridian's CFO announced a program to consolidate T&E across 14 countries, cutting 15% by FY27 and picking one partner in Q1 [1]. Priya Raman, your champion at Brightline Logistics, joined as VP Finance Ops on Nov 29 [2]. Six finance ops roles are open, 3× normal, and one asks for someone to lead the selection of a new travel and expense platform [3].",
     sources: ["Q3 FY26 earnings call · Nov 6 · CFO Q&A", "Apollo + email bounce · Nov 29 · 2 sources", "Apollo job postings · Dec 2–18"],
@@ -77,9 +77,9 @@ export const aeAccounts: Acct[] = [
     managerNote: "Q1 priority. Loop me in before you meet the CFO.",
   },
   {
-    id: "northgate", attain: 7.8, autoType: "follow-ups to existing contacts on open opps", contact: { name: "Ines Alvarez", title: "Director of Finance · your champion", how: "Verified: CRM contact, active thread Dec 12" }, asset: { title: "Northgate · Simplifying spend tools by mid-2027", pages: 2, sections: [{ h: "What your CFO committed to", p: "Consolidate spend tools by mid-2027 with a $3M savings target (Q3 FY26 call, Dec 11)." }, { h: "Where Navan fits", p: "One platform for travel booking, cards and expenses across your 22 branches, replacing 3 tools." }, { h: "Savings model", p: "Peers your size saw 12–18% lower T&E within a year. At Northgate’s spend that covers about half of the $3M target. [assumption]" }, { h: "Next step", p: "A 30-minute session with Ines and finance ops to size it against your current tools." }] }, name: "Northgate Supply", tier: 2, stage: "Open opp · Stage 2", value: "$140K open opp",
+    id: "northgate", attain: 7.8, autoType: "follow-ups to existing contacts on open opps", contact: { name: "Ines Alvarez", title: "Director of Finance · your champion", resp: "Runs FP&A and the travel budget; sponsor on the open opp and signs off on vendor consolidation", how: "Verified: CRM contact, active thread Dec 12" }, asset: { title: "Northgate · Simplifying spend tools by mid-2027", pages: 2, sections: [{ h: "What your CFO committed to", p: "Consolidate spend tools by mid-2027 with a $3M savings target (Q3 FY26 call, Dec 11)." }, { h: "Where Navan fits", p: "One platform for travel booking, cards and expenses across your 22 branches, replacing 3 tools." }, { h: "Savings model", p: "Peers your size saw 12–18% lower T&E within a year. At Northgate’s spend that covers about half of the $3M target. [assumption]" }, { h: "Next step", p: "A 30-minute session with Ines and finance ops to size it against your current tools." }] }, name: "Northgate Supply", tier: 2, stage: "Open opp · Stage 2", value: "$140K open opp",
     description: "Industrial parts distributor. Public, 3,100 employees across 22 branches.",
-    signals: [{ kind: "Earnings call", strength: "Strong" }],
+    signals: [{ kind: "Earnings call", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "New finance leader", strength: "Medium" }],
     line: "Approve the follow-up and proposal to Ines", short: "CFO committed to consolidating spend tools by mid-2027",
     whyNow: "On the Dec 11 earnings call, Northgate's CFO committed to consolidating spend tools by mid-2027, with a $3M savings target [1]. You have an open opp, and Ines, your champion, already opened your pricing deck three times [2]. Hunter built a short proposal mapped to the CFO's target.",
     sources: ["Q3 FY26 earnings call · Dec 11 · CFO remarks", "Email tracking · Nov 18"],
@@ -96,9 +96,9 @@ export const aeAccounts: Acct[] = [
     credits: "0 credits",
   },
   {
-    id: "pellham", attain: 3.3, contact: { name: "Rowan Tate", title: "Controller · started Dec 3", how: "Verified: Apollo + LinkedIn profile" }, name: "Pellham Energy Services", tier: 1, stage: "Prospect · no open opp", value: "~$120K new pipeline",
+    id: "pellham", attain: 3.3, contact: { name: "Rowan Tate", title: "Controller · started Dec 3", resp: "Owns the close, expense audit and AP; field technician travel runs through this team", how: "Verified: Apollo + LinkedIn profile" }, name: "Pellham Energy Services", tier: 1, stage: "Prospect · no open opp", value: "~$120K new pipeline",
     description: "Field services for energy utilities. Private, 4,200 employees, heavy field travel.",
-    signals: [{ kind: "Job change", strength: "Strong" }],
+    signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Approve the note to Rowan Tate", short: "A Navan power user just became Controller here",
     whyNow: "Rowan Tate ran the Navan rollout at Corbel Systems, a healthy customer, and started as Controller at Pellham 18 days ago [1]. Pellham sends about 900 technicians into the field each month, and nobody at Navan has talked to them in a year [2].",
     sources: ["Apollo + LinkedIn profile · Dec 3 · 2 sources", "CRM activity · last 12 months"],
@@ -113,9 +113,9 @@ export const aeAccounts: Acct[] = [
     credits: "80 credits · $0.40",
   },
   {
-    id: "halcyon", attain: 16.3, contact: { name: "Lena Cho", title: "Head of Workplace · started Dec 2", how: "Verified: Apollo + Lena’s JD on the careers page" }, name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K, closing this quarter",
+    id: "halcyon", attain: 16.3, contact: { name: "Lena Cho", title: "Head of Workplace · started Dec 2", resp: "New role: owns offices, offsites and travel policy for 5,600 staff; the JD names choosing a travel platform", how: "Verified: Apollo + Lena’s JD on the careers page" }, name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K, closing this quarter",
     description: "Outpatient clinic network. Private, 5,600 employees across 6 offices.",
-    signals: [{ kind: "Hiring surge", strength: "Medium" }],
+    signals: [{ kind: "Office expansion", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "New finance leader", strength: "Medium" }],
     line: "Ask Sam to bring Lena Cho into the deal", short: "New Head of Workplace runs in-person offsites",
     whyNow: "Eight people and workplace roles are open, 2.5× normal [1]. The new Head of Workplace, Lena Cho, started Dec 2, and the job description says Lena will “plan and run quarterly in-person offsites across 6 offices” [2]. You meet Sam, your champion, at 10:00.",
     sources: ["Apollo job postings · Nov 25–Dec 18", "Lena Cho's job description · Dec 2"],
@@ -131,9 +131,9 @@ export const aeAccounts: Acct[] = [
     managerNote: "Push for a mutual close plan by Jan 15.",
   },
   {
-    id: "corvid", attain: 3.0, contact: { name: "Marcus Bell", title: "Director of Finance · started Dec 9", how: "Verified: Apollo + LinkedIn profile" }, name: "Corvid Robotics", tier: 2, stage: "Prospect · intro call today", value: "~$90K new pipeline",
+    id: "corvid", attain: 3.0, contact: { name: "Marcus Bell", title: "Director of Finance · started Dec 9", resp: "Runs FP&A and spend controls; picked Navan at Lumen as champion", how: "Verified: Apollo + LinkedIn profile" }, name: "Corvid Robotics", tier: 2, stage: "Prospect · intro call today", value: "~$90K new pipeline",
     description: "Warehouse robotics maker. Private, 900 employees.",
-    signals: [{ kind: "Job change", strength: "Strong" }],
+    signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Mention Marcus Bell on the 14:00 call", short: "Your past champion joined as Director of Finance",
     whyNow: "Marcus Bell, your champion on a closed-won deal last year, joined Corvid as Director of Finance 12 days ago [1]. Maya already booked an intro call for 14:00, so the meeting is a faster path than a cold email.",
     sources: ["Apollo + LinkedIn profile · Dec 9 · 2 sources"],
@@ -150,11 +150,10 @@ export const aeAccounts: Acct[] = [
     id: "larkspur", attain: 0.8, name: "Larkspur Logistics", tier: 2, stage: "Prospect · keep watching",
     description: "Regional logistics carrier. Private, 1,800 employees.",
     signals: [{ kind: "Hiring surge", strength: "Medium" }],
-    line: "Promote Larkspur, or keep watching", short: "7 field sales roles open; no stated T&E need",
+    line: "14-day re-check on Jan 4: Hunter sends you what changed", short: "7 field sales roles open; no stated T&E need",
     whyNow: "Seven field sales roles are open, 2.3× normal [1]. The job descriptions say “50% travel” but none names a T&E need, there's no person to reach, and as a private company there's no earnings call to confirm it.",
     sources: ["Apollo job postings · Dec 1–17 · full JDs pulled (40 credits)"],
-    lane: "you", who: "You", when: "Today", action: "Promote", doneMsg: "Larkspur promoted",
-    learns: "you'll act on field-travel hiring without a stated need",
+    lane: "next", who: "Hunter", when: "Jan 4",
     activity: [{ date: "12 months", text: "No touches with anyone at Larkspur" }],
     hunterDid: ["Pulled the full JDs (verify only, 40 credits)", "Logged it on the account plan", "Set a re-check for Jan 4"],
     credits: "40 credits · $0.20",
@@ -174,12 +173,12 @@ export const aeAccounts: Acct[] = [
     credits: "0 credits",
   },
   {
-    id: "veritas", attain: 2.2, pilot: true, contact: { name: "Noor Haddad", title: "CFO · started Dec 1", how: "Verified: press release + LinkedIn" },
+    id: "veritas", attain: 2.2, pilot: true, contact: { name: "Noor Haddad", title: "CFO · started Dec 1", resp: "Owns finance, procurement and the spend tools; new CFOs review tools in their first 90 days", how: "Verified: press release + LinkedIn" },
     name: "Veritas Home Health", tier: 2, stage: "Prospect", value: "~$100K new pipeline",
     description: "Home health provider. Private, 3,400 caregivers who travel between patients daily.",
-    signals: [{ kind: "New finance leader", strength: "Strong" }],
+    signals: [{ kind: "New finance leader", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Send a first note to the new CFO", short: "Pilot signal: a new CFO in the first 30 days",
-    whyNow: "Noor Haddad started as CFO on Dec 1 [1]. New finance leaders often review spend tools in their first 90 days, and Veritas has 3,400 caregivers on the road [2]. This is a pilot signal, so Hunter shows it while RevOps evaluates it.",
+    whyNow: "Noor Haddad started as CFO on Dec 1 [1]. New finance leaders often review spend tools in their first 90 days, and Veritas has 3,400 caregivers on the road [2]. This is a preview signal, so Hunter labels it while RevOps checks how well it predicts wins.",
     sources: ["Company press release · Dec 1", "Careers page · caregiver roles"],
     lane: "approve", who: "Hunter", when: "Now", action: "Approve note", doneMsg: "Note sent to Noor", autoType: "first notes to new finance leaders",
     learns: "new CFOs are worth a first note for you",
@@ -198,17 +197,6 @@ export const aeAccounts: Acct[] = [
     lane: "next", who: "Hunter", when: "Jan 15",
     activity: [{ date: "Mar 2026", text: "Closed-lost: chose to wait until the expansion" }],
     hunterDid: ["Logged the expansion on the account plan", "Set a watch for workplace and travel hires"], credits: "20 credits · $0.10",
-  },
-  {
-    id: "larkspur-recheck", attain: 0.6,
-    name: "Larkspur Logistics", tier: 2, stage: "Prospect · keep watching",
-    description: "Regional logistics carrier. Private, 1,800 employees.",
-    signals: [{ kind: "Hiring surge", strength: "Medium" }],
-    line: "14-day re-check on the field sales surge", short: "Moves to your moves if a JD names the need",
-    whyNow: "Hunter re-checks Larkspur's postings on Jan 4 [1]. If the surge holds or a JD names a T&E need, it moves to your moves.",
-    sources: ["Apollo job postings · Dec 1–17"],
-    lane: "next", who: "Hunter", when: "Jan 4",
-    activity: [], hunterDid: ["Scheduled the re-check"], credits: "0 credits",
   },
   {
     id: "brightline-qbr", attain: 0.5,
@@ -255,9 +243,9 @@ export const handoffFor: Record<string, { line: string; short: string; draft: st
 
 export const sdrAccounts: Acct[] = [
   {
-    id: "selden", contact: { name: "Robin Reyes", title: "Controller · started Dec 10", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-4471" }, attain: 4.1, name: "Selden Marine", tier: 2, stage: "Prospect", rep: "Jordan",
+    id: "selden", contact: { name: "Robin Reyes", title: "Controller · started Dec 10", resp: "Owns the close and expense audit; signs off on finance tools", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-4471" }, attain: 4.1, name: "Selden Marine", tier: 2, stage: "Prospect", rep: "Jordan",
     description: "Marine equipment supplier. Private, 1,100 employees.",
-    signals: [{ kind: "Job change", strength: "Strong" }],
+    signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "First touch to the new Controller", short: "From Jordan, yesterday · a Navan admin joined",
     whyNow: "Robin Reyes, a Navan admin at a customer, joined Selden as Controller 11 days ago [1]. Jordan handed it to you yesterday.",
     sources: ["Apollo + LinkedIn profile · Dec 10 · 2 sources"],
@@ -269,9 +257,9 @@ export const sdrAccounts: Acct[] = [
     aeNote: "Controller is new. Ask about expense policy before you pitch travel. — Jordan",
   },
   {
-    id: "harbor", contact: { name: "Casey Lin", title: "Finance Manager · started Dec 1", how: "Verified: Apollo + email bounce", phone: "+1 (555) 010-2218" }, attain: 3.2, name: "Harbor Point Foods", tier: 3, stage: "Prospect",
+    id: "harbor", contact: { name: "Casey Lin", title: "Finance Manager · started Dec 1", resp: "Runs AP and expense reports for 3 plants", how: "Verified: Apollo + email bounce", phone: "+1 (555) 010-2218" }, attain: 3.2, name: "Harbor Point Foods", tier: 3, stage: "Prospect",
     description: "Regional food distributor. Private, 700 employees.",
-    signals: [{ kind: "Job change", strength: "Strong" }],
+    signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "New finance leader", strength: "Medium" }],
     line: "First touch to the new Finance Manager", short: "A power user at a Navan customer joined 20 days ago",
     whyNow: "A power user at a healthy Navan customer started at Harbor Point as Finance Manager 20 days ago [1].",
     sources: ["Apollo + email bounce · Dec 1 · 2 sources"],
@@ -281,9 +269,9 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "14 days", text: "No one at Harbor Point touched" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
   },
   {
-    id: "ellison", contact: { name: "Jamie Ortega", title: "Controller · started Dec 12", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-7735" }, attain: 2.6, name: "Ellison Labs", tier: 3, stage: "Prospect",
+    id: "ellison", contact: { name: "Jamie Ortega", title: "Controller · started Dec 12", resp: "Owns accounting, AP and the expense policy", how: "Verified: Apollo + LinkedIn", phone: "+1 (555) 010-7735" }, attain: 2.6, name: "Ellison Labs", tier: 3, stage: "Prospect",
     description: "Contract research lab. Private, 450 employees.",
-    signals: [{ kind: "Job change", strength: "Strong" }],
+    signals: [{ kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "First touch to the new Controller", short: "A Navan admin joined as Controller 9 days ago",
     whyNow: "An admin at a Navan customer joined Ellison as Controller 9 days ago [1].",
     sources: ["Apollo + LinkedIn profile · Dec 12"],
@@ -292,9 +280,9 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "Jul 2026", text: "Inbound demo request; no follow-up" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
   },
   {
-    id: "quillon", contact: { name: "Drew Malik", title: "AP hiring manager", how: "Verified: JD + LinkedIn", phone: "+1 (555) 010-3092" }, attain: 3.6, name: "Quillon Freightways", tier: 4, stage: "Prospect · rising",
+    id: "quillon", contact: { name: "Drew Malik", title: "AP hiring manager", resp: "Hiring 6 AP roles; the JDs name a new T&E tool", how: "Verified: JD + LinkedIn", phone: "+1 (555) 010-3092" }, attain: 3.6, name: "Quillon Freightways", tier: 4, stage: "Prospect · rising",
     description: "Trucking company. Private, 1,300 employees across 4 entities.",
-    signals: [{ kind: "Hiring surge", strength: "Strong" }],
+    signals: [{ kind: "Hiring surge", strength: "Strong" }, { kind: "New finance leader", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Reach the AP hiring manager", short: "6 AP + controller roles open, 3× normal",
     whyNow: "Six AP and controller roles are open, 3× normal [1]. One JD asks to “consolidate expense tools across 4 entities” [2]. Hunter also suggested a tier upgrade on this week's rising-accounts list.",
     sources: ["Apollo job postings · Dec 4–19", "JD: AP Manager · Dec 9"],
@@ -303,7 +291,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Pulled the JDs", "Found the hiring manager", "Drafted the first touch"], credits: "60 credits · $0.30",
   },
   {
-    id: "kestrel", contact: { name: "Taylor Brooks", title: "VP Finance · started Nov 21", how: "Verified: Apollo", phone: "+1 (555) 010-6610" }, attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
+    id: "kestrel", contact: { name: "Taylor Brooks", title: "VP Finance · started Nov 21", resp: "Owns finance ops and procurement", how: "Verified: Apollo", phone: "+1 (555) 010-6610" }, attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
     description: "Data analytics firm. Private, 380 employees.",
     signals: [{ kind: "Job change", strength: "Medium" }],
     line: "Connect with the new VP Finance on LinkedIn", short: "An evaluator from a won deal joined 30 days ago",
@@ -314,9 +302,9 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "Apr 2026", text: "Evaluator on the Fernway deal (won)" }], hunterDid: ["Confirmed the move", "Drafted the connect note"], credits: "20 credits · $0.10",
   },
   {
-    id: "bramble", contact: { name: "Morgan Hale", title: "AP Manager", how: "Verified: direct dial via ZoomInfo", phone: "+1 (555) 010-5584" }, attain: 2.9, name: "Bramblewood Clinics", tier: 4, stage: "Prospect · rising",
+    id: "bramble", contact: { name: "Morgan Hale", title: "AP Manager", resp: "Runs AP and expense approvals across 40 clinics", how: "Verified: direct dial via ZoomInfo", phone: "+1 (555) 010-5584" }, attain: 2.9, name: "Bramblewood Clinics", tier: 4, stage: "Prospect · rising",
     description: "Dental clinic group. Private, 600 employees.",
-    signals: [{ kind: "Hiring surge", strength: "Strong" }],
+    signals: [{ kind: "Hiring surge", strength: "Strong" }, { kind: "New finance leader", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
     line: "Call the AP manager", short: "5 finance roles open; JD names a T&E tool",
     whyNow: "Five finance roles are open, 2.5× normal, and the AP Manager JD says “select and roll out a T&E tool” [1]. A direct dial is on file, so a call beats an email here.",
     sources: ["Apollo job postings · Dec 8–18"],

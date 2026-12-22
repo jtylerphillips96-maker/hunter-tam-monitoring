@@ -17,7 +17,7 @@ export const analysis = [
   { key: "hiring", name: "Hiring surge (finance ops, field)", pct: 42, keep: "core", note: "" },
   { key: "job", name: "Champion job change", pct: 34, keep: "core", note: "" },
   { key: "leader", name: "New finance leader", pct: 21, keep: "pilot", note: "" },
-  { key: "earnings", name: "Earnings call theme", pct: 19, keep: "core", note: "Public accounts only: 74% of public wins" },
+  { key: "earnings", name: "Earnings call theme", pct: 19, keep: "core", note: "" },
   { key: "expansion", name: "Office expansion", pct: 9, keep: "pilot", note: "" },
   { key: "funding", name: "Funding round", pct: 6, keep: "drop", note: "" },
   { key: "intent", name: "Website intent spike", pct: 3, keep: "drop", note: "" },
@@ -27,10 +27,10 @@ export type SigHit = { key: SigKey; days: number; source: string; text: string }
 export type WonRow = { name: string; industry: string; size: string; deal: string; won: string; hits: SigHit[] };
 
 export const wonRows: WonRow[] = [
-  { name: "Brightline Logistics", industry: "Logistics", size: "2,100", deal: "$180K", won: "Nov 2026", hits: [{ key: "job", days: 66, source: "Apollo", text: "Priya Raman joined from a customer" }, { key: "hiring", days: 70, source: "Apollo job postings", text: "5 finance ops roles (2.5×)" }] },
+  { name: "Ridgeway Freight", industry: "Logistics", size: "2,100", deal: "$180K", won: "Nov 2026", hits: [{ key: "job", days: 66, source: "Apollo", text: "Former champion joined as VP Finance" }, { key: "hiring", days: 70, source: "Apollo job postings", text: "5 finance ops roles (2.5×)" }] },
   { name: "Ardent Foods", industry: "Food manufacturing", size: "3,400", deal: "$220K", won: "Nov 2026", hits: [{ key: "hiring", days: 84, source: "Apollo job postings", text: "6 AP roles (2.2×)" }, { key: "earnings", days: 66, source: "Earnings call", text: "CFO: “one travel and expense platform”" }] },
-  { name: "Corbel Systems", industry: "Software", size: "1,200", deal: "$95K", won: "Oct 2026", hits: [{ key: "job", days: 81, source: "Apollo", text: "Champion joined as Controller" }] },
-  { name: "Lumen Freight", industry: "Logistics", size: "900", deal: "$70K", won: "Oct 2026", hits: [{ key: "leader", days: 88, source: "ZoomInfo", text: "New VP Finance started" }, { key: "job", days: 61, source: "Apollo", text: "Marcus Bell joined from a customer" }] },
+  { name: "Cobalt Ledger", industry: "Software", size: "1,200", deal: "$95K", won: "Oct 2026", hits: [{ key: "job", days: 81, source: "Apollo", text: "Champion joined as Controller" }] },
+  { name: "Larch Transit", industry: "Logistics", size: "900", deal: "$70K", won: "Oct 2026", hits: [{ key: "leader", days: 88, source: "ZoomInfo", text: "New VP Finance started" }, { key: "job", days: 61, source: "Apollo", text: "Champion joined from a customer" }] },
   { name: "Fernway Analytics", industry: "Software", size: "650", deal: "$60K", won: "Sep 2026", hits: [{ key: "hiring", days: 52, source: "Apollo job postings", text: "Field sales roles (2.4×)" }] },
   { name: "Halden Medical", industry: "Healthcare", size: "4,800", deal: "$310K", won: "Sep 2026", hits: [{ key: "leader", days: 89, source: "ZoomInfo", text: "New CFO started" }, { key: "earnings", days: 74, source: "Earnings call", text: "CFO named a T&E cut with a date" }] },
   { name: "Kitebird Travel Co", industry: "Hospitality", size: "1,500", deal: "$120K", won: "Aug 2026", hits: [{ key: "expansion", days: 85, source: "Exa (news)", text: "2 new offices announced" }, { key: "hiring", days: 58, source: "Apollo job postings", text: "Field sales roles (2.3×)" }] },
@@ -47,14 +47,14 @@ export type Sample = { name: string; industry: string; size: string; amount: str
 /** Calibration rounds: 5 sample wins each, reviewed one at a time on a 120-day timeline before close */
 export const rounds: Sample[][] = [
   [
-    { name: "Brightline Logistics", industry: "Logistics", size: "2,100", amount: "$180K", opp: 52, markers: [{ key: "job", day: 66, source: "Apollo", text: "Priya Raman joined from a customer" }, { key: "hiring", day: 70, source: "Apollo job postings", text: "5 finance ops roles (2.5×)" }] },
+    { name: "Ridgeway Freight", industry: "Logistics", size: "2,100", amount: "$180K", opp: 52, markers: [{ key: "job", day: 66, source: "Apollo", text: "Former champion joined as VP Finance" }, { key: "hiring", day: 70, source: "Apollo job postings", text: "5 finance ops roles (2.5×)" }] },
     { name: "Ardent Foods", industry: "Food manufacturing", size: "3,400", amount: "$220K", opp: 40, markers: [{ key: "hiring", day: 104, source: "Apollo job postings", text: "40 store roles (2.1×)", flagged: true }, { key: "earnings", day: 66, source: "Earnings call", text: "CFO: “one travel and expense platform”" }] },
-    { name: "Corbel Systems", industry: "Software", size: "1,200", amount: "$95K", opp: 35, markers: [{ key: "job", day: 81, source: "Apollo", text: "Champion joined as Controller" }] },
+    { name: "Cobalt Ledger", industry: "Software", size: "1,200", amount: "$95K", opp: 35, markers: [{ key: "job", day: 81, source: "Apollo", text: "Champion joined as Controller" }] },
     { name: "Halden Medical", industry: "Healthcare", size: "4,800", amount: "$310K", opp: 48, markers: [{ key: "leader", day: 89, source: "ZoomInfo", text: "New CFO started" }, { key: "earnings", day: 74, source: "Earnings call", text: "CFO named a T&E cut with a date" }] },
     { name: "Kitebird Travel Co", industry: "Hospitality", size: "1,500", amount: "$120K", opp: 30, markers: [{ key: "expansion", day: 85, source: "Exa (news)", text: "2 new offices announced" }, { key: "hiring", day: 58, source: "Apollo job postings", text: "Field sales roles (2.3×)" }] },
   ],
   [
-    { name: "Lumen Freight", industry: "Logistics", size: "900", amount: "$70K", opp: 33, markers: [{ key: "leader", day: 88, source: "ZoomInfo", text: "New VP Finance started" }, { key: "job", day: 61, source: "Apollo", text: "Marcus Bell joined from a customer" }] },
+    { name: "Larch Transit", industry: "Logistics", size: "900", amount: "$70K", opp: 33, markers: [{ key: "leader", day: 88, source: "ZoomInfo", text: "New VP Finance started" }, { key: "job", day: 61, source: "Apollo", text: "Champion joined from a customer" }] },
     { name: "Marlow Energy", industry: "Energy", size: "2,700", amount: "$200K", opp: 44, markers: [{ key: "earnings", day: 79, source: "Earnings call", text: "CFO: “consolidate spend tools this year”" }] },
     { name: "Riverbend Clinics", industry: "Healthcare", size: "1,900", amount: "$140K", opp: 39, markers: [{ key: "leader", day: 86, source: "ZoomInfo", text: "New Controller started" }, { key: "hiring", day: 63, source: "Apollo job postings", text: "AP roles (3×); JD names a T&E tool" }] },
     { name: "Tamsin Robotics", industry: "Manufacturing", size: "1,300", amount: "$110K", opp: 36, markers: [{ key: "earnings", day: 82, source: "Earnings call", text: "CEO named in-person offsites" }, { key: "job", day: 55, source: "Apollo", text: "Power user joined from a customer" }] },
@@ -79,12 +79,12 @@ export const sources: Source[] = [
     terms: ["Pay per transcript in Flex Credits on the earnings calendar; no seat fees", "Hunter sends only tickers on your TAM; no CRM data", "Transcripts stored in your org; quotes shown with a link to the source", "Not yet a Gateway partner: onboarding needed [assumption]", "Cancel any time from RevOps settings"] },
 ];
 
-/** Monthly cost estimate before anything runs (400 AEs) [assumption] */
+/** Monthly cost estimate before anything runs. Signals bill to the org; contact enrichment comes out of each AE's cap [assumption] */
 export const costEstimate = [
-  { line: "Apollo events (job changes, hiring, new leaders)", credits: 2100000 },
-  { line: "Exa lookups (expansion + verification)", credits: 1200000 },
-  { line: "Quartr transcripts (4,800 public accounts, quarterly)", credits: 300000 },
-  { line: "Act enrichment (contacts on Strong signals)", credits: 2500000 },
+  { line: "Apollo events (job changes, hiring, new leaders)", credits: 2100000, group: "org" },
+  { line: "Exa lookups (expansion + verification)", credits: 1200000, group: "org" },
+  { line: "Quartr transcripts (4,800 public accounts, quarterly)", credits: 300000, group: "org" },
+  { line: "Contacts on Strong signals", credits: 2300000, group: "ae" },
 ];
 
 /** "Find more signals": suggestions tied to new Gateway vendors [assumption on lift] */

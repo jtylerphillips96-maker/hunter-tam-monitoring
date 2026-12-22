@@ -9,7 +9,7 @@ import { JobChangesRules } from "@/components/signals/JobChanges";
 import { EarningsRules } from "@/components/signals/Earnings";
 import { HiringRules } from "@/components/signals/Hiring";
 import { Impact, Peek } from "@/components/finder";
-import { Avatar, HunterMark, VendorMark } from "@/components/brand";
+import { Avatar, Credits, HunterMark, VendorMark } from "@/components/brand";
 import { Toast, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
 
@@ -136,9 +136,9 @@ export default function RevOpsPage() {
   turns.push({ me: "Set up signals for my TAM" });
   if (n >= 1) turns.push({ ai: <>
     <p>I checked <b>{winStats.wins} closed-won accounts from the last {winStats.months} months</b> against the signals your vendors carry today, and kept only signals that showed up <b>{winStats.window} days or less before the win</b> <span className="assumption">[assumption: volumes]</span>.</p>
-    <p><b>Ranked across all wins:</b> hiring surges (42%), champion job changes (34%), new finance leaders (21%), then earnings call themes (19%). Earnings ranks lower because only public companies have calls, but it&apos;s the strongest signal for them (74% of public wins).</p>
+    <p><b>Share of wins with each signal:</b> hiring surges (42%), champion job changes (34%), new finance leaders (21%), earnings call themes (19%).</p>
     <p>Your TAM is <b>200,000 accounts in 400 books</b>, tiered T1 (top 5%) to T4 (bottom 50%). I also learned your themes, champions and buying functions from those deals. <button className="link" onClick={() => setPanel("playbook")}>See tiers and what I learned</button></p>
-    <p>QA any account on the right: hover a signal to see exactly what fired.</p>
+    <p>Hover any signal on the right to see what fired and open the source.</p>
     {n === 1 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(2)}>Review 5 wins one by one</button></div>}
   </> });
   if (n >= 2) {
@@ -156,11 +156,12 @@ export default function RevOpsPage() {
   if (n >= 3) {
     turns.push({ me: "Looks right. Confirm the signals" });
     turns.push({ ai: <>
-      <p><b>Confirmed: 3 core signals and 2 pilots.</b> Here&apos;s where each one comes from. You already have three of these through the Gateway; two are new.</p>
+      <p><b>Confirmed: 3 core signals and 2 in preview.</b> You&apos;re covered on 3 signals with the vendors you already have. 2 need new vendors, and you can sign up here without a contract.</p>
+      <p className="w-meta"><span className="tag tag-violet">Preview</span> signals run for your whole org, labeled Preview in the feed, until they pass the same 80% accuracy bar as the core three.</p>
       <div className="subs">{sources.map((x) => (
         <div key={x.id} className="sub">
           <VendorMark name={x.vendor} color={x.color} ink={x.ink} />
-          <div style={{ flex: 1 }}><b>{x.vendor}</b> <span className="w-meta">· {x.feed}</span><div className="w-meta">For: {x.signals} · {x.price}</div></div>
+          <div style={{ flex: 1 }}><b>{x.vendor}</b> <span className="w-meta">· {x.feed}</span><div className="w-meta">For: {x.signals} · {x.price.includes("credits") ? <Credits>{x.price}</Credits> : x.price}</div></div>
           {x.have ? <span className="tag tag-green">✓ Connected</span> : subbed.includes(x.id) || n > 3 ? <span className="tag tag-green">✓ Subscribed</span> : <button className="btn btn-sm btn-primary" onClick={() => setSheet(x)}>Subscribe</button>}
         </div>
       ))}</div>
@@ -172,13 +173,16 @@ export default function RevOpsPage() {
   if (n >= 4) {
     turns.push({ me: "Continue to cost" });
     turns.push({ ai: <>
-      <p>Before anything runs, here&apos;s the estimated monthly cost for 400 AEs <span className="assumption">[assumption]</span>:</p>
+      <p>Before anything runs, here&apos;s the estimated monthly cost for your org: 200,000 accounts, billed once in Flex Credits <span className="assumption">[assumption]</span>.</p>
       <div className="costcard">
-        {costEstimate.map((c) => <div key={c.line} className="costrow"><span>{c.line}</span><b>{(c.credits / 1e6).toFixed(1)}M</b></div>)}
-        <div className="costrow costtotal"><span>Total · ${Math.round(totalCredits * 0.005).toLocaleString()} a month · about ${Math.round((totalCredits * 0.005) / 400)} per AE</span><b>{(totalCredits / 1e6).toFixed(1)}M credits</b></div>
-        <div className="w-meta" style={{ marginTop: ".4rem" }}>Under your 8M ceiling. Each AE gets a {s.aeCap / 1000}K monthly cap you can change in guardrails. A quiet account costs about $0.</div>
+        <div className="costgroup">Signals · billed to your org</div>
+        {costEstimate.filter((c) => c.group === "org").map((c) => <div key={c.line} className="costrow"><span>{c.line}</span><Credits>{(c.credits / 1e6).toFixed(1)}M</Credits></div>)}
+        <div className="costgroup">Enrichment · from each AE&apos;s monthly cap</div>
+        {costEstimate.filter((c) => c.group === "ae").map((c) => <div key={c.line} className="costrow"><span>{c.line}</span><Credits>{(c.credits / 1e6).toFixed(1)}M</Credits></div>)}
+        <div className="costrow costtotal"><span>Total · ${Math.round(totalCredits * 0.005).toLocaleString()} a month</span><Credits>{(totalCredits / 1e6).toFixed(1)}M credits</Credits></div>
+        <div className="w-meta" style={{ marginTop: ".4rem" }}>Under your 8M org ceiling. A quiet account costs about $0.</div>
       </div>
-      {n === 4 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(5)}>Confirm cost</button><button className="btn btn-sm btn-soft" onClick={() => setPanel("caps")}>See caps by tier</button></div>}
+      {n === 4 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(5)}>Confirm cost</button></div>}
     </> });
   }
   if (n >= 5) {
@@ -219,13 +223,13 @@ export default function RevOpsPage() {
     turns.push({ me: "Publish to West MM" });
     turns.push({ ai: <>
       <p><b>Published.</b> The first brief goes out tomorrow at 7:30. Last step: <b>what can Hunter and reps do without asking, and how much can each AE spend?</b></p>
-      <Guardrails locked={n >= 9} onCaps={() => setPanel("caps")} />
+      <Guardrails locked={n >= 9} />
       {n === 8 && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => set({ buildStep: 9 })}>Save guardrails</button></div>}
     </> });
   }
   if (n >= 9) {
     turns.push({ me: "Save guardrails" });
-    turns.push({ ai: <><p>Saved. New contacts always wait for the rep. Each AE gets <b>{s.aeCap.toLocaleString()} credits a month</b> (about ${Math.round(s.aeCap * 0.005)}), and Hunter pauses paid enrichment at 90%. The org ceiling stays at 8M.</p><div className="ai-actions"><Link className="btn btn-sm btn-primary" href="/ae">See Jordan&apos;s feed →</Link></div></> });
+    turns.push({ ai: <><p>Saved. New contacts always wait for the rep. Each AE gets <Credits>{s.aeCap.toLocaleString()} credits</Credits> a month for contacts (about ${Math.round(s.aeCap * 0.005)}), and Hunter pauses paid enrichment at 90%. Signals bill to the org, under the 8M ceiling.</p><div className="ai-actions"><Link className="btn btn-sm btn-primary" href="/ae">See Jordan&apos;s feed →</Link></div></> });
   }
   // RevOps approves reps' requests to let AI send customer-facing messages without asking
   if (n >= 9 && s.autoRequests.length) {
@@ -270,7 +274,6 @@ export default function RevOpsPage() {
             <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={n === 2 ? "Tell Hunter what's wrong with these wins…" : n === 6 || n === 7 ? "Tell Hunter what to change in the brief…" : "Reply to Hunter…"} aria-label="Message Hunter" />
             <button className="send" type="submit" aria-label="Send">↑</button>
           </form>
-          <div className="composer-note">Demo: sending a message moves to the next step.</div>
         </div>
       </section>
 
@@ -302,11 +305,6 @@ export default function RevOpsPage() {
           <tbody>{org.tiers.map((t) => <tr key={t.tier}><td>Tier {t.tier}</td><td>{t.share}</td><td>{t.accounts.toLocaleString()}</td><td>{t.focus === "SDR queue" ? "SDR feed" : "AE feed"}</td></tr>)}</tbody></table>
         {org.inferred.map((i) => <div key={i.label} className="signal-row"><div className="label">{i.label}</div><div>{i.value}</div><div className="w-meta">From: {i.from}</div></div>)}
       </Peek>
-      <Peek open={panel === "caps"} title="Spend: per AE and per account" sub="Value first, then cost" onClose={() => setPanel(null)}>
-        <div><div className="label">Value</div>83% of wins in the last 6 months had at least one of these signals within 90 days before close. <span className="assumption">[assumption]</span></div>
-        <table className="ftable"><thead><tr><th>Credits per account / month</th><th>Verify</th><th>Act</th></tr></thead><tbody>{org.caps.map((c) => <tr key={c.tier}><td>{c.tier}</td><td>{c.verify}</td><td>{c.act}</td></tr>)}</tbody></table>
-        <div className="w-meta">1 credit = $0.005 · charged only on a hit · a quiet account costs ~$0 <span className="assumption">[assumption]</span></div>
-      </Peek>
       <Peek open={panel === "data"} title="What we send to vendors" onClose={() => setPanel(null)}>
         <ul className="list-dots">
           <li><b>Fields:</b> account domain, D-U-N-S, LinkedIn company URL, ticker, function filters. No tiers, themes or deal data.</li>
@@ -329,7 +327,7 @@ function VendorTerms({ src, onAgree }: { src: Source; onAgree: () => void }) {
   const [ok, setOk] = useState(false);
   return (
     <div className="detail">
-      <section className="contact"><VendorMark name={src.vendor} color={src.color} ink={src.ink} size={40} /><div style={{ flex: 1 }}><b>{src.vendor}</b><div className="w-meta">{src.signals}</div></div><span className="tag">{src.price}</span></section>
+      <section className="contact"><VendorMark name={src.vendor} color={src.color} ink={src.ink} size={40} /><div style={{ flex: 1 }}><b>{src.vendor}</b><div className="w-meta">{src.signals}</div></div><Credits>{src.price}</Credits></section>
       <section><div className="label">Agreement summary</div><ul className="list-dots">{src.terms?.map((t) => <li key={t}>{t}</li>)}</ul></section>
       <section className="w-meta">Signed once for your org through the Salesforce Data Vendor Gateway. Your users don&apos;t need a {src.vendor} account. <a href="#" onClick={(e) => e.preventDefault()}>Read the full terms ↗</a></section>
       <label className="agree"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> I agree to the {src.vendor} terms for Navan, and I&apos;m authorized to approve this spend.</label>
@@ -338,28 +336,41 @@ function VendorTerms({ src, onAgree }: { src: Source; onAgree: () => void }) {
   );
 }
 
-/* ---------- Loading: a checklist of what Hunter checks, cycling through your vendors ---------- */
+/* ---------- Planner: a Claude Code-style plan. Each step checks off; the current one shimmers ---------- */
 function Thinking({ lines, vendors }: { lines: string[]; vendors?: boolean }) {
   const step = vendors ? 1100 : 650;
   const [k, setK] = useState(0);
   const [v, setV] = useState(0);
+  const [t, setT] = useState(0);
   useEffect(() => { const id = setInterval(() => setK((x) => Math.min(lines.length, x + 1)), step); return () => clearInterval(id); }, [lines.length, step]);
   useEffect(() => { if (!vendors) return; const id = setInterval(() => setV((x) => (x + 1) % haveVendors.length), 360); return () => clearInterval(id); }, [vendors]);
+  useEffect(() => { const id = setInterval(() => setT((x) => x + 1), 1000); return () => clearInterval(id); }, []);
+  const now = lines[Math.min(k, lines.length - 1)];
   return (
-    <div className="thinking" role="status" aria-live="polite">
-      <div className="thinking-head"><span className="spinner" /> Hunter is working</div>
-      <ul>{lines.map((l, i) => (
-        <li key={l} className={i < k ? "ok" : i === k ? "now" : ""}>
-          {i < k ? "✓" : i === k ? "•" : "○"} {l}
-          {vendors && i === 1 && i <= k && (
-            <span className="vcycle">{haveVendors.map((x, j) => <span key={x.name} className={`vchip ${i < k || j === v ? "on" : ""}`}><VendorMark name={x.name} color={x.color} ink={x.ink} size={18} /> {x.name}</span>)}</span>
-          )}
+    <div className="planner" role="status" aria-live="polite">
+      <div className="planner-head">
+        <span className="planner-spark" aria-hidden="true">✻</span>
+        <span className="planner-verb">{now}…</span>
+        <span className="planner-meta">{t}s · {Math.min(k, lines.length)}/{lines.length}</span>
+      </div>
+      <ol className="planner-list">{lines.map((l, i) => (
+        <li key={l} className={i < k ? "done" : i === k ? "now" : ""}>
+          <span className="planner-box" aria-hidden="true">{i < k ? "✓" : ""}</span>
+          <span className="planner-text">{l}
+            {vendors && i === 1 && i <= k && (
+              <span className="vcycle">{haveVendors.map((x, j) => <span key={x.name} className={`vchip ${i < k || j === v ? "on" : ""}`}><VendorMark name={x.name} color={x.color} ink={x.ink} size={18} /> {x.name}</span>)}</span>
+            )}
+          </span>
         </li>
-      ))}</ul>
-      <div className="shimmer"><i /><i /><i /></div>
+      ))}</ol>
+      <div className="planner-bar"><i style={{ width: `${(Math.min(k, lines.length) / lines.length) * 100}%` }} /></div>
     </div>
   );
 }
+
+/** Each signal's source opens from its hover card */
+const sourceLink = (source: string) =>
+  source.includes("job postings") ? "View the job posting" : source.includes("Earnings") ? "Read the transcript" : source.includes("Exa") ? "Read the article" : `Open in ${source.split(" ")[0]}`;
 
 function SigChip({ hit }: { hit: { key: SigKey; days: number; source: string; text: string } }) {
   return (
@@ -369,32 +380,31 @@ function SigChip({ hit }: { hit: { key: SigKey; days: number; source: string; te
         <span className="sigpop-top"><HunterMark size={18} /> <b>{sigNames[hit.key]}</b></span>
         <span className="sigpop-line">{hit.text}</span>
         <span className="w-meta">{hit.days} days before close · {hit.source}</span>
+        <a className="sigpop-link" href="#" onClick={(e) => e.preventDefault()} title="Mock link">{sourceLink(hit.source)} ↗</a>
       </span>
     </span>
   );
 }
 
 function WinsArtifact() {
-  const [qa, setQa] = useState<Record<string, "ok" | "flag">>({});
   return (
     <>
       <div className="eyebrow">Closed-won analysis · last {winStats.months} months · signals ≤{winStats.window} days before close</div>
       <div className="artifact-title">{winStats.wins} wins. What came first?</div>
       <div className="bars">{analysis.map((a, i) => (
         <div key={a.key} className={`barrow ${a.keep === "drop" ? "bar-drop" : ""}`}>
-          <span className="barname"><span className="w-meta" style={{ width: 14 }}>{i + 1}</span>{a.name}{a.keep === "pilot" && <span className="tag tag-violet">Pilot</span>}{a.keep === "drop" && <span className="tag">Too rare</span>}</span>
+          <span className="barname"><span className="w-meta" style={{ width: 14 }}>{i + 1}</span>{a.name}{a.keep === "pilot" && <span className="tag tag-violet" title="Runs for your org, labeled Preview, until it passes the 80% accuracy bar">Preview</span>}{a.keep === "drop" && <span className="tag">Too rare</span>}</span>
           <span className="bartrack"><span style={{ width: `${a.pct}%`, background: a.keep === "core" ? "linear-gradient(90deg,#0a84ff,#5e5ce6)" : a.keep === "pilot" ? "#b79cf0" : "#d1d1d6" }} /></span>
           <span className="barpct"><b>{a.pct}%</b> <span className="w-meta">{a.note || "of all wins"}</span></span>
         </div>
       ))}</div>
-      <div className="label" style={{ marginTop: "1.25rem" }}>QA the wins · showing 12 of {winStats.wins} · hover a signal to see what fired</div>
+      <div className="label" style={{ marginTop: "1.25rem" }}>The wins · showing 12 of {winStats.wins} · hover a signal to see what fired</div>
       <table className="ftable wins">
-        <thead><tr><th>Account</th><th>Size</th><th>Deal won</th><th>Signals before close</th><th>QA</th></tr></thead>
+        <thead><tr><th>Account</th><th>Size</th><th>Deal won</th><th>Signals before close</th></tr></thead>
         <tbody>{wonRows.map((r) => (
-          <tr key={r.name} className={qa[r.name] === "flag" ? "row-flag" : ""}>
+          <tr key={r.name}>
             <td><b>{r.name}</b><div className="w-meta">{r.industry} · won {r.won}</div></td><td>{r.size}</td><td>{r.deal}</td>
             <td><div className="sigchips">{r.hits.length ? r.hits.map((h) => <SigChip key={h.key} hit={h} />) : <span className="w-meta">No signal in 90 days</span>}</div></td>
-            <td className="qa"><button className={`vote ${qa[r.name] === "ok" ? "on" : ""}`} aria-label={`Looks right: ${r.name}`} onClick={() => setQa({ ...qa, [r.name]: "ok" })}>✓</button><button className={`vote ${qa[r.name] === "flag" ? "on" : ""}`} aria-label={`Flag ${r.name}`} onClick={() => setQa({ ...qa, [r.name]: "flag" })}>⚑</button></td>
           </tr>
         ))}</tbody>
       </table>
@@ -429,7 +439,7 @@ function Calibration({ round }: { round: number }) {
           return (
             <li key={m.text} className={`tl-item ${votes[id] === "down" ? "voted-down" : ""}`}>
               <span className="sigdot" style={{ background: dot[m.key] }} />
-              <span style={{ flex: 1 }}><b>{sigNames[m.key]}</b> · {m.day} days before close<span className="w-meta" style={{ display: "block" }}>{m.text} · {m.source}</span>{m.flagged && <span className="tag tag-amber">Check this</span>}</span>
+              <span style={{ flex: 1 }}><b>{sigNames[m.key]}</b> · {m.day} days before close<span className="w-meta" style={{ display: "block" }}>{m.text} · {m.source} · <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">{sourceLink(m.source)} ↗</a></span>{m.flagged && <span className="tag tag-amber">Check this</span>}</span>
               <button className={`vote ${votes[id] === "up" ? "on" : ""}`} aria-label="Right signal" onClick={() => setVotes({ ...votes, [id]: "up" })}>✓ Right</button>
               <button className={`vote ${votes[id] === "down" ? "on" : ""}`} aria-label="Wrong signal" onClick={() => setVotes({ ...votes, [id]: "down" })}>✗ Wrong</button>
             </li>
@@ -476,7 +486,7 @@ const rules: { key: string; label: string; sub: string; locked?: boolean }[] = [
   { key: "repsChangeSignals", label: "Reps can change signal rules", sub: "Off: reps tune their feed, not the rules" },
 ];
 
-function Guardrails({ locked, onCaps }: { locked: boolean; onCaps: () => void }) {
+function Guardrails({ locked }: { locked: boolean }) {
   const { s, set } = useStory();
   return (
     <div className="guard">
@@ -490,12 +500,12 @@ function Guardrails({ locked, onCaps }: { locked: boolean; onCaps: () => void })
         </div>
       ))}
       <div className="toggle-row">
-        <div><div>Monthly cap per AE</div><div className="w-meta">Each AE spends from their own budget · Hunter pauses paid enrichment at 90%</div></div>
+        <div><div>Monthly enrichment cap per AE</div><div className="w-meta">Contacts and lookups an AE asks for · Hunter pauses paid enrichment at 90%</div></div>
         <div className="seg seg-sm">{[10000, 15000, 20000].map((v) => <button key={v} className={s.aeCap === v ? "on" : ""} disabled={locked} onClick={() => set({ aeCap: v })}>{v / 1000}K</button>)}</div>
       </div>
-      <button className="toggle-row pcard-click" onClick={onCaps}>
-        <div><div>Org ceiling: 8M credits a month</div><div className="w-meta">400 AEs × {s.aeCap / 1000}K = {(400 * s.aeCap / 1e6).toFixed(1)}M max · estimate ~6.1M · Tier 4 slows first</div></div><span className="link">Caps</span>
-      </button>
+      <div className="toggle-row">
+        <div><div>Org ceiling</div><div className="w-meta">Estimate ~5.9M a month: 3.6M signals + 2.3M enrichment · Tier 4 slows first near the ceiling</div></div><Credits>8M credits</Credits>
+      </div>
     </div>
   );
 }

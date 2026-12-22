@@ -1,32 +1,39 @@
 # Hunter TAM Monitoring
 *Take-home · Dec 2026 · Concept, mock data · [Prototype](https://hunter-tam-monitoring.vercel.app) · [Skill file](https://github.com/jtylerphillips96-maker/hunter-tam-monitoring/blob/main/2.%20Product/SKILL.md) · [Repo](https://github.com/jtylerphillips96-maker/hunter-tam-monitoring)*
 
-**Hunter watches your whole TAM so every morning AEs know which accounts to work, why now, and what Hunter already did, paid for only when something changes.**
+**Hunter watches the whole TAM so every AE starts the day knowing which accounts to work, why now, and what Hunter already did. The org pays only when something changes.**
 
-**Key insight:** books already say *who*. Nobody tells the AE *when*. Hunter pulls vendor data when asked; it doesn't watch. Naive watching (an agent action per account per day) costs ~$600K/month. **We listen instead: a quiet account costs ~$0.**
+**Key insight:** books tell AEs *who*. Nothing tells them *when*. Watching the naive way, one agent action per account per day, costs **~$600K/month** (200K accounts × 30 days × $0.10 per Agentforce action). **So Hunter listens instead. Vendors push what changed, and a quiet account costs ~$0.**
 
 ---
 
-### 1 · Agent behavior ([`SKILL.md`](https://github.com/jtylerphillips96-maker/hunter-tam-monitoring/blob/main/2.%20Product/SKILL.md))
-- **Where to focus:** tiers decide *where*, signals decide *when*. RevOps tiers the TAM (T1 top 5% → T4 bottom 50%). Only **Tier 1–2** reach the AE's feed; Tier 3–4 go to the SDR. Ranked by impact on the rep's number (shown High/Medium/Low), capped by the calendar.
-- **When to spend:** **verify** enrichment decides whether an account surfaces; **act** enrichment gets the people. Cheapest call first, charged only on a hit, in Flex Credits under a per-AE cap and the org ceiling.
-- **When to act:** T1 = one Strong or two Mediums; T2 = one Strong or two signals. Speed to lead (same day on earnings and hiring), but new execs get time and a warm path. **Customer-facing needs the rep's approval; a rep can ask to auto-approve a narrow type (follow-ups to existing contacts), and RevOps decides. Internal work runs within budget.**
-- **Conflicts:** the vendor wins on events, CRM activity wins on history, CRM fields are the backup. *Example:* the vendor says champion Priya joined Meridian on Nov 29, but the CRM logs Priya at a Dec 10 QBR. Hunter reads inside the activity: Priya declined the invite; an email bounced Dec 3. **Confirmed, $0 spent**; CRM fix suggested to the owner.
-- **Evals:** north star = **incremental pipeline**; online = **positive task interaction rate** (≥60%); offline = a golden set of won/lost replays (≥80% precision).
+### 1 · How Hunter decides ([`SKILL.md`](https://github.com/jtylerphillips96-maker/hunter-tam-monitoring/blob/main/2.%20Product/SKILL.md))
+`Vendor pushes a change → rules screen it → Hunter verifies it → act or keep watching → morning brief`
+- **Tiers decide where:** RevOps sets T1 (top 5%) to T4 (bottom 50%). AEs get T1–2; SDRs get T3–4.
+- **Signals decide when:** ranked by how often each showed up ≤90 days before a win (last 6 months). Core: hiring surges (42%), job changes (34%), earnings calls (19%). Two more run in **Preview** until they clear 80%.
+- **When to act:** one Strong signal is enough, or two Mediums stacked. Most accounts that surface stack 3–5. A lone Medium waits for a 14-day re-check. Move the same day on earnings and hiring; give a new exec a few weeks and a warm path.
+- **What the AE sees:** a feed ranked High / Medium / Low by impact on quota, sized to open time.
+- **Who sends:** Hunter does the internal work; the rep approves anything customer-facing. RevOps can let a rep auto-approve one narrow type. New contacts always need approval.
+- **Spend:** signals are set and billed for the whole org, **~$29.5K/month for 200K accounts** `[assumption]`. Contacts come out of each AE's monthly cap.
+- **Conflicts:** vendor wins on events, CRM activity on history, CRM fields last. *Example:* the vendor says Priya joined Meridian Nov 29; the CRM logs her at a Dec 10 QBR she declined, and her email bounced Dec 3. **Confirmed for $0.**
+
+---
 
 ### 2 · Vendor partnership: hiring surges with Apollo
-- **The shift:** Apollo already ships Job Posting Enrich to Hunter, **pull-only** (a 200K sweep takes ~4 days). We make it push.
-- **Trace:** `Admin subscribes → Apollo sends 90 days of history → pushes matched events → Apex webhook → Platform Event → Signal record → Hunter scores (2× 90-day baseline + size floor + JD need) → brief`
-- **Who builds what:** **Salesforce** sets the standard (Signal schema, setup and watchlist contract, usage metering) and runs scoring and the brief. **Apollo** builds a managed package on AgentExchange plus a push service. **Signal records are a Gateway primitive:** Hunter, Slackbot or Marketing Cloud subscribe to the same events; one vendor integration, many consumers.
-- **Data and timing:** Hunter sends watchlist IDs + function filters plus daily changes. Apollo sends ≤1 filtered batch per account per day.
-- **Standardize:** CloudEvents via Standard Webhooks; multi-ID matching (domain, D-U-N-S, LinkedIn URL); **source, date and description on every event**; metering fields.
-- **Pricing:** **per matched event** (passes the org's filters). Nothing for noise, empty results or duplicates. One subscription per org; **Salesforce doesn't resell data.**
-- **Why Apollo joins:** distribution to every Hunter org with no sales cycle; recurring revenue instead of one-off pulls; Salesforce bills and pays out monthly, net of a disclosed platform fee (between AWS 3% and AppExchange 15–25%). **Risks:** if Apollo won't build push, TheirStack and PredictLeads sell per-event webhooks today; job changes come only from vendors' outputs, never scraping.
+**Apollo's Job Posting Enrich is pull-only today: a 200K sweep takes ~4 days. We make it push.**
+`Admin subscribes → Apollo sends 90 days of history → pushes matched events → Apex webhook → Platform Event → Signal record → Hunter scores it (2× baseline + size floor + JD need) → brief`
+- **Who builds what:** Salesforce owns the standard (Signal schema, watchlist contract, metering), scoring and the brief. Apollo builds a managed package and a push service. **Signal records are a Gateway primitive**, so Slackbot and Marketing Cloud reuse them.
+- **Data and timing:** Hunter sends watchlist IDs, function filters and daily changes. Apollo sends ≤1 filtered batch per account per day.
+- **Standards:** CloudEvents over Standard Webhooks; domain, D-U-N-S and LinkedIn matching; **source, date and description on every event**.
+- **Pricing:** **per matched event** (it passed the org's filters). Nothing for noise, empty results or duplicates. One subscription per org. **Salesforce doesn't resell data.**
+- **Why Apollo says yes:** every Hunter org, no sales cycle, recurring revenue, net of a disclosed fee (between AWS's 3% and AppExchange's 15–25%). *Risk:* if Apollo won't push, TheirStack and PredictLeads sell per-event webhooks today.
+
+---
 
 ### 3 · Adoption
-- **Why switch:** (1) **CRM initial context:** setup ranks signals by how often they came ≤90 days before your last 6 months of wins, and RevOps checks them on real wins first, so there's no cold start; (2) **rep- and team-level learning** that stays in your org; (3) **vendors without contracts:** one brief, one Flex Credit bill instead of several point tools.
-- **Low risk:** nothing to migrate; the staggered team rollout is the trial; spend is capped from day one.
-- **#1 assumption:** if AEs get a short, explained, quota-framed brief, **they act on it and it creates incremental pipeline.**
-- **The test:** 10+ mid-market AEs working a book in Salesforce, across markets. **Pass = ≥40% "very disappointed" if it were taken away.** Then a staggered rollout measures +20% incremental pipeline vs not-yet teams `[assumption]`.
+- **Why switch:** **no cold start** (setup learns from your wins), **it learns** from each rep inside your org, and **one Flex Credit bill** instead of several point tools.
+- **Low risk:** nothing to migrate, spend capped from day one, and the staggered rollout is the trial.
+- **#1 hypothesis:** if AEs get a short, explained, quota-framed brief, then they act on it and build incremental pipeline. **Test:** 10+ mid-market AEs. **Pass = ≥40% "very disappointed."**
+- **North star:** pipeline **+20% vs not-yet teams** `[assumption]` → **Input:** positive task interaction **≥60%** → **Safeguard:** signal precision **≥80%**. **The logic:** acting on the right signals builds pipeline.
 
-*Out of scope for v1:* private-company news (next), sending without approval (never), account management, enterprise until mid-market proves it.
+*Out of scope for v1:* private-company news (next), sending without approval (never), enterprise (later).

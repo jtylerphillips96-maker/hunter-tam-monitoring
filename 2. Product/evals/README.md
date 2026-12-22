@@ -10,7 +10,7 @@
 | **Offline** | Scores on the golden dataset | See §3 | Before every change to `SKILL.md`, a model or a vendor |
 
 **Positive task interaction rate:**
-- **Positive:** approved, sent, edited then sent, done, promoted.
+- **Positive:** approved, sent, edited then sent, done.
 - **Negative:** dismissed, "wrong person."
 - **Neutral (excluded from the rate):** viewed but ignored, "not now," "Hold on, I know something."
 - **Not viewed at all:** tracked separately as a delivery problem.

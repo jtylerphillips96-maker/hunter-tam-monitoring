@@ -37,11 +37,10 @@ export default function AePage() {
   const asked = (type?: string) => !!type && (s.autoApprove.includes(type) || s.autoRequests.some((x) => x.type === type && x.status !== "declined"));
   const act = (a: Acct, opts?: { quiet?: boolean; fromSheet?: boolean }) => {
     push("aeDone", a.id);
-    if (a.id === "larkspur") push("promoted", "larkspur");
     if (a.learns) remember(a.name, "Learned", a.learns);
     if (!opts?.quiet) notify(a.doneMsg ?? "Done", a.learns);
     const then = () => { if (opts?.fromSheet) advance(a.id); };
-    if (!opts?.quiet && a.autoType && !asked(a.autoType)) setAsk({ type: a.autoType, then });
+    if (!opts?.quiet && a.autoType && !asked(a.autoType) && !s.autoAskOff) setAsk({ type: a.autoType, then });
     else then();
   };
 
@@ -114,7 +113,8 @@ export default function AePage() {
       <AssetViewer a={asset} onClose={() => setAsset(null)} onSend={asset && !isDone(asset) ? () => { const x = asset; setAsset(null); act(x, { fromSheet: open === x.id }); } : undefined} />
       <AutoAsk type={ask?.type ?? null}
         onYes={() => { request(ask!.type); notify("Sent to RevOps for approval", `you want to auto-approve ${ask!.type}`); const t = ask!.then; setAsk(null); t(); }}
-        onNo={() => { const t = ask!.then; setAsk(null); t(); }} />
+        onNo={() => { const t = ask!.then; setAsk(null); t(); }}
+        onNever={() => { set({ autoAskOff: true }); notify("Hunter won't ask about auto-approve again. Turn it back on in settings."); const t = ask!.then; setAsk(null); t(); }} />
 
       <BulkDialog ids={bulk} names={bulkAccts.map((x) => x.name)} onClose={() => setBulk(null)}
         rules={[
