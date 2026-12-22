@@ -45,23 +45,24 @@ export function Row({ lead, title, sub, right, done, onOpen }: { lead?: ReactNod
   );
 }
 
+/** Toast. The optional second line shows memory as a side effect of use, not a widget. */
 export function Toast({ msg }: { msg: string | null }) {
   if (!msg) return null;
-  return <div className="hunter-toast" role="status">{msg}</div>;
+  const [main, mem] = msg.split("||");
+  return <div className="hunter-toast" role="status"><div>{main}</div>{mem && <div className="toast-mem">✦ Hunter will remember: {mem}</div>}</div>;
 }
 
 export function useToast() {
   const [msg, setMsg] = useState<string | null>(null);
-  const notify = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 2800); };
+  const notify = (m: string, mem?: string) => { setMsg(mem ? `${m}||${mem}` : m); setTimeout(() => setMsg(null), mem ? 4200 : 2800); };
   return { msg, notify };
 }
 
 /* ---------- Customizable widget home ---------- */
 export type WidgetDef = { title: string; meta?: ReactNode; size?: "half" | "full" | "third"; render: () => ReactNode };
 
-export function WidgetHome({ persona, registry, defaults }: { persona: string; registry: Record<string, WidgetDef>; defaults: string[] }) {
+export function WidgetHome({ persona, registry, defaults, editing }: { persona: string; registry: Record<string, WidgetDef>; defaults: string[]; editing: boolean }) {
   const { s, set } = useStory();
-  const [editing, setEditing] = useState(false);
   const [picker, setPicker] = useState(false);
   const layout = (s.layouts[persona] ?? defaults).filter((id) => registry[id]);
   const save = (next: string[]) => set({ layouts: { ...s.layouts, [persona]: next } });
@@ -70,10 +71,7 @@ export function WidgetHome({ persona, registry, defaults }: { persona: string; r
 
   return (
     <>
-      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "1.5rem" }}>
-        <button className={`btn btn-sm ${editing ? "btn-dark" : "btn-soft"}`} onClick={() => { setEditing(!editing); setPicker(false); }}>{editing ? "Done" : "Customize home"}</button>
-      </div>
-      <div className="widgets" style={{ marginTop: ".75rem" }}>
+      <div className="widgets" style={{ marginTop: "1.5rem" }}>
         {layout.map((id, i) => {
           const w = registry[id];
           const cls = w.size === "full" ? "w w-full" : w.size === "third" ? "w w-third" : "w";

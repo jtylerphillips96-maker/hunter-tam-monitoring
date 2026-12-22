@@ -1,169 +1,243 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { org } from "@/data/org";
-import { cost, bySignal } from "@/data/team";
+import { aeAccounts, sdrAccounts } from "@/data/accounts";
 import { JobChangesRules } from "@/components/signals/JobChanges";
 import { EarningsRules } from "@/components/signals/Earnings";
 import { HiringRules } from "@/components/signals/Hiring";
-import { Badge, StrengthBadge } from "@/components/slds";
-import { BottomSheet, Toast } from "@/components/ui";
-import Link from "next/link";
+import { Peek } from "@/components/finder";
+import { Toast, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
 
-type Step = { user: string; hunter: ReactNode };
+/* Steps: 0 landing · 1 sources read · 2 signals proposed · 3 created in org + ask dashboards
+   4 brief artifact v1 · 5 feedback given (v2) · 6 published → guardrails · 7 guardrails saved */
 
-const steps: Step[] = [
-  {
-    user: "Set up TAM monitoring for our AEs. We sell travel + expense management to mid-market finance and travel teams.",
-    hunter: (
-      <>
-        I read your last <b>12 won deals</b>: 1.4k calls and 10.8k emails over 2 days. Your TAM is <b>200,000 accounts in 400 books</b>, and I tiered it (T1 top 5% → T4 bottom 50%).
-        <ul>
-          <li>4 of 12 wins started with a former champion changing jobs</li>
-          <li>3 of 4 public wins named a T&amp;E initiative on an earnings call</li>
-          <li>5 of 12 had a finance ops or field hiring surge first</li>
-        </ul>
-      </>
-    ),
-  },
-  {
-    user: "Watch for champion job changes, earnings calls and hiring surges.",
-    hunter: <>Done. I drafted a match rule for each from your wins (tap a signal in the preview to see the rules and an example). One earnings theme, <b>automate the finance close</b>, is at 74% and below the 80% eval gate, so it stays off until it passes.</>,
-  },
-  {
-    user: "Send AEs a 7:30 brief in Salesforce and Slack. SDRs get Tier 3–4 and the AE's hand-offs.",
-    hunter: <>Set. AEs get <b>summary → tasks → top accounts</b> at 7:30 local; a Slack digest has one-click approvals. Tier 1–2 go to AEs, Tier 3–4 to SDRs, and AE hand-offs land in the SDR queue.</>,
-  },
-  {
-    user: "Reps approve anything customer-facing. SDRs can send on Tier 3–4. Don't let Hunter edit CRM fields. Cap spend at 8M credits.",
-    hunter: <>Done. I turned that into permissions you can flip in the preview: <b>reps approve customer-facing</b>, <b>SDRs send on Tier 3–4</b>, <b>no CRM edits</b> (Hunter suggests instead), internal work runs within budget. At 400 AEs I estimate <b>~6.1M credits a month (~$76 per AE)</b>, under your 8M ceiling, and <b>~$7.50 per AE</b> of monitoring cost. Near the ceiling I degrade by tier, T4 first.</>,
-  },
+const presets = [
+  { id: "tam", title: "Build TAM monitoring", sub: "Watch all 200K accounts for the signals that win", live: true },
+  { id: "brief", title: "Update daily brief for sellers", sub: "What AEs and SDRs see at 7:30" },
+  { id: "qp", title: "Conduct quarterly planning", sub: "Tiers, books and territories" },
+  { id: "report", title: "Build a report for leadership", sub: "Pipeline from signals, by team" },
 ];
 
-const prompts = steps.map((s) => s.user);
+const sources = [
+  { name: "Salesforce CRM", got: "12 won deals · 200K accounts in 400 books" },
+  { name: "Call recordings", got: "1.4k calls on those deals" },
+  { name: "Email + calendar", got: "10.8k emails and meetings" },
+  { name: "Apollo · Data Gateway", got: "Job changes, job postings, contacts" },
+  { name: "Earnings transcripts", got: "4,800 public accounts on the calendar" },
+  { name: "Exa", got: "Verify lookups: JDs, bios, press" },
+];
+
+const signalDefs = [
+  { id: "job", name: "Champion job changes", stat: "4 of 12 wins", sub: "1,240 people at 380 customers" },
+  { id: "earnings", name: "Earnings calls", stat: "3 of 4 public wins", sub: "3 live themes · 1 below the 80% gate" },
+  { id: "hiring", name: "Hiring surges", stat: "5 of 12 wins", sub: "≥2× the 90-day average · size floor" },
+];
+
+const feedbackChips = ["Add sales manager notes", "Show activity history on each account", "Give SDRs 10 accounts a day"];
+const feedbackReply: Record<string, string> = {
+  "Add sales manager notes": "Added. A manager's note shows on the account, above the next step. Managers write them from their own list.",
+  "Show activity history on each account": "Added. Each account shows recent touches between Navan and the account, from email, calendar and calls.",
+  "Give SDRs 10 accounts a day": "Done. SDRs get up to 10 a day: the AE's hand-offs first, then Tier 3–4 by signal strength.",
+};
 
 export default function RevOpsPage() {
-  const { s, set } = useStory();
-  const [tab, setTab] = useState<"build" | "manage">("build");
-  const [sheet, setSheet] = useState<string | null>(null);
+  const { s, set, push } = useStory();
+  const { msg, notify } = useToast();
+  const [panel, setPanel] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
-  const [toast, setToast] = useState<string | null>(null);
-  const logRef = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState<Record<string, boolean>>({ job: true, earnings: true, hiring: true });
+  const [tab, setTab] = useState<"ae" | "sdr">("ae");
+  const log = useRef<HTMLDivElement>(null);
   const n = s.buildStep;
+  const fb = s.briefFeedback;
+  useEffect(() => {
+    const id = setTimeout(() => log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }), 60);
+    return () => clearTimeout(id);
+  }, [n, fb.length, s.published]);
 
-  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" }); }, [n]);
+  const go = (step: number) => set({ buildStep: Math.max(n, step) });
+  const start = (id: string) => {
+    if (id !== "tam") { notify("In this demo, TAM monitoring is the flow that's wired up."); return; }
+    go(1);
+  };
+  const giveFeedback = (f: string) => { push("briefFeedback", f); go(5); };
+  const publish = () => { set({ published: true, buildStep: 6 }); notify("Published to West MM: 8 AEs, 3 SDRs. First brief tomorrow at 7:30."); };
+  const count = Object.values(on).filter(Boolean).length;
 
-  const advance = () => { if (n < steps.length) set({ buildStep: n + 1 }); setDraft(""); };
-  const publish = () => { set({ published: true, buildStep: steps.length }); setToast("Published to West MM · 8 AEs, 3 SDRs. First brief tomorrow at 7:30."); setTimeout(() => setToast(null), 3500); };
+  const send = (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = draft.trim();
+    setDraft("");
+    if (n === 0) return start("tam");
+    if (n === 4 || n === 5) { if (t) giveFeedback(t); return; }
+    if (n === 1) go(2); else if (n === 2) go(3); else if (n === 3) go(4); else if (n === 6) go(7);
+  };
+
+  /* ---------- Landing ---------- */
+  if (n === 0) {
+    return (
+      <div className="rv-home">
+        <Toast msg={msg} />
+        <div className="eyebrow">Riley Chen · RevOps · Navan</div>
+        <h1 className="hero-title rv-q">What would you like to build today?</h1>
+        <form className="composer composer-xl" onSubmit={send}>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Describe it, or pick one below" aria-label="Describe what to build" />
+          <button className="send" type="submit" aria-label="Send">↑</button>
+        </form>
+        <div className="presets">
+          {presets.map((p) => (
+            <button key={p.id} className={`preset ${p.live ? "" : "preset-dim"}`} onClick={() => start(p.id)}>
+              <span className="preset-title">{p.title}</span><span className="preset-sub">{p.sub}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  /* ---------- Chat turns ---------- */
+  const turns: { me?: string; ai?: ReactNode }[] = [];
+  turns.push({ me: "Set up signals for my TAM" });
+  turns.push({ ai: <>
+    <p>First I learned what wins for you. Here&apos;s what I read:</p>
+    <div className="srcgrid">{sources.map((x) => <div key={x.name} className="src"><span className="dot" style={{ background: "#34c759" }} /><div><b>{x.name}</b><div className="w-meta">{x.got}</div></div></div>)}</div>
+    <p><b>What came before your wins:</b></p>
+    <ul><li>4 of 12 started with a former champion changing jobs</li><li>3 of 4 public wins named a T&amp;E initiative on an earnings call</li><li>5 of 12 had a finance ops or field hiring surge first</li></ul>
+    <p className="w-meta">Median 38 days from first signal to opp. <button className="link" onClick={() => setPanel("playbook")}>See the playbook and tiers</button></p>
+    {n === 1 && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(2)}>Show me the signals</button></div>}
+  </> });
+  if (n >= 2) {
+    turns.push({ me: "Show me the signals" });
+    turns.push({ ai: <>
+      <p>These three, ranked by how often they came before a win. Turn any off, or open the rules.</p>
+      <div className="sigs">{signalDefs.map((g) => (
+        <div key={g.id} className={`sig ${on[g.id] ? "" : "sig-off"}`}>
+          <div style={{ flex: 1 }}><b>{g.name}</b> <span className="tag tag-green">{g.stat}</span><div className="w-meta">{g.sub}</div><button className="link" style={{ fontSize: ".82rem" }} onClick={() => setPanel(g.id)}>See rules + example</button></div>
+          <label className="slds-checkbox_toggle slds-grid"><input type="checkbox" checked={on[g.id]} disabled={n > 2} onChange={(e) => setOn({ ...on, [g.id]: e.target.checked })} aria-label={g.name} /><span className="slds-checkbox_faux_container"><span className="slds-checkbox_faux" /></span></label>
+        </div>
+      ))}</div>
+      <p className="w-meta">One earnings theme, <i>automate the finance close</i>, is at 74%, below the 80% eval gate, so it stays off until it passes.</p>
+      {n === 2 && <div className="ai-actions"><button className="btn btn-sm btn-primary" disabled={!count} onClick={() => go(3)}>Confirm {count} signal{count === 1 ? "" : "s"}</button></div>}
+    </> });
+  }
+  if (n >= 3) {
+    turns.push({ me: `Confirm ${count} signals` });
+    turns.push({ ai: <>
+      <p>Done. Here&apos;s what I created in your org:</p>
+      <ul className="receipt-list">
+        <li>✓ {count} signal definitions, saved as Signal records</li>
+        <li>✓ Apollo hiring push: one subscription for your org, no Apollo contract needed</li>
+        <li>✓ Earnings watch on 4,800 public accounts</li>
+        <li>✓ Champion list: 1,240 people at 380 customers</li>
+      </ul>
+      <p className="w-meta"><button className="link" onClick={() => setPanel("data")}>What we send to Apollo</button></p>
+      <p><b>Would you like to add this to your sellers&apos; dashboards?</b></p>
+      {n === 3 && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(4)}>Yes, add to dashboards</button><button className="btn btn-sm btn-soft" onClick={() => notify("Saved. Signals run, but sellers won't see them until you add the brief.")}>Not yet</button></div>}
+    </> });
+  }
+  if (n >= 4) {
+    turns.push({ me: "Yes, add to dashboards" });
+    turns.push({ ai: <>
+      <p>I drafted the <b>daily brief</b> and opened it on the left. AEs get Tier 1–2; SDRs get Tier 3–4 plus the AE&apos;s hand-offs. It lands at 7:30 local in Salesforce and Slack.</p>
+      <p>What would you change?</p>
+      {n <= 5 && !s.published && <div className="followups" style={{ marginLeft: 0 }}>{feedbackChips.filter((f) => !fb.includes(f)).map((f) => <button key={f} className="followup" onClick={() => giveFeedback(f)}>{f}</button>)}</div>}
+    </> });
+  }
+  fb.forEach((f) => {
+    turns.push({ me: f });
+    turns.push({ ai: <p>{feedbackReply[f] ?? <>Got it: “{f}.” I applied it to the brief.</>} <span className="w-meta">Now v{fb.indexOf(f) + 2}.</span></p> });
+  });
+  if (n >= 5 && !s.published) turns.push({ ai: <><p>Ready when you are. Publishing sends it to <b>West MM</b> (8 AEs, 3 SDRs). Their manager approves the signal set.</p><div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={publish}>Publish to West MM</button></div></> });
+  if (n >= 6) {
+    turns.push({ me: "Publish to West MM" });
+    turns.push({ ai: <>
+      <p><b>Published.</b> The first brief goes out tomorrow at 7:30. Last step: <b>what can Hunter do without asking?</b> I turned your usual policy into switches.</p>
+      <Guardrails locked={n >= 7} onCaps={() => setPanel("caps")} />
+      {n === 6 && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(7)}>Save guardrails</button></div>}
+    </> });
+  }
+  if (n >= 7) {
+    turns.push({ me: "Save guardrails" });
+    turns.push({ ai: <><p>Saved. Customer-facing messages always wait for the rep. Internal work runs inside an 8M-credit ceiling (an estimated 6.1M a month, about $76 per AE), and Tier 4 slows down first if you get close.</p><div className="ai-actions"><Link className="btn btn-sm btn-primary" href="/ae">See Jordan&apos;s brief →</Link></div></> });
+  }
+
+  const showArtifact = n >= 4;
+  const version = 1 + fb.length;
+  const withNotes = fb.includes("Add sales manager notes");
+  const withActivity = fb.includes("Show activity history on each account");
 
   return (
-    <div>
-      <Toast msg={toast} />
-      <div className="eyebrow">Riley Chen · RevOps</div>
-      <h1 className="hero-title">Build your monitoring app<br /><span className="blue">by describing it.</span></h1>
-      <div className="hero-actions">
-        <div className="seg" role="tablist">
-          <button className={tab === "build" ? "on" : ""} onClick={() => setTab("build")}>Build</button>
-          <button className={tab === "manage" ? "on" : ""} onClick={() => setTab("manage")} disabled={!s.published}>Manage</button>
-        </div>
-        {s.published && <Link className="btn btn-sm btn-soft" href="/ae">See Jordan&apos;s brief →</Link>}
-      </div>
-
-      {tab === "build" ? (
-        <div className="build">
-          <div className="build-chat">
-            <div className="chat-scroll" ref={logRef}>
-              <div className="chat-col">
-                <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">Hi Riley. Describe what your sellers should watch. I&apos;ll build it from your sales history, and you can change anything before you publish.</div></div>
-                {steps.slice(0, n).map((st, i) => (
-                  <div key={i} style={{ display: "contents" }}>
-                    <div className="turn-user">{st.user}</div>
-                    <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">{st.hunter}</div></div>
-                  </div>
-                ))}
-                {n >= steps.length && (
-                  <div className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">
-                    Your app is ready. {s.published ? <b>Published to West MM.</b> : <>Publish to <b>West MM</b> (8 AEs, 3 SDRs)? Their manager approves the signal set.</>}
-                    {!s.published && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={publish}>Publish to West MM</button></div>}
-                  </div></div>
-                )}
-              </div>
-            </div>
-            {n < steps.length && (
-              <div className="suggest-row"><button className="followup" onClick={advance}>{prompts[n]}</button></div>
-            )}
-            <div className="composer-wrap">
-              <form className="composer" onSubmit={(e) => { e.preventDefault(); if (n < steps.length) advance(); else if (!s.published) publish(); }}>
-                <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={n < steps.length ? "Describe what to watch…" : "Ask Hunter to change anything"} aria-label="Message Hunter" />
-                <button className="send" type="submit" aria-label="Send">↑</button>
-              </form>
-              <div className="composer-note">Demo: any message runs the next build step.</div>
-            </div>
-          </div>
-
-          <div className="preview">
-            <div className="preview-inner">
-              <div className="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
-                <div><div className="eyebrow">App preview</div><div style={{ fontSize: "1.3rem", fontWeight: 700 }}>Navan · TAM Monitoring</div></div>
-                {s.published ? <span className="tag tag-green">Published</span> : <span className="tag">Draft</span>}
-              </div>
-
-              <Card show={n >= 1} title="What you sell" ghost="Waiting for what you sell">Travel booking + expense management for mid-market finance and travel teams.</Card>
-              <Card show={n >= 1} title="Your winning playbook" ghost="Hunter reads your won deals" onOpen={() => setSheet("playbook")}>
-                Read 12 won deals · 1.4k calls · 10.8k emails · <b>200K accounts · 400 books · 4 tiers</b>
-              </Card>
-              <Card show={n >= 2} title="Signals" ghost="Signals appear here">
-                <div className="slds-grid slds-wrap slds-gutters_x-small slds-m-top_x-small">
-                  {[["job", "Champion job changes", "1,240 people at 380 customers"], ["earnings", "Earnings calls", "3 live themes · public accounts"], ["hiring", "Hiring surges", "3 functions · ≥2× 90-day avg"]].map(([id, t, d]) => (
-                    <div key={id} className="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-m-bottom_x-small">
-                      <button className="pcard pcard-click" style={{ marginTop: 0 }} onClick={() => setSheet(id)}>
-                        <div className="pcard-title">{t}</div><div className="slds-text-body_small slds-text-color_weak">{d}</div><div className="slds-text-body_small slds-text-link slds-m-top_xx-small">See rules + example</div>
-                      </button>
+    <div className={`rv ${showArtifact ? "rv-split" : ""}`}>
+      <Toast msg={msg} />
+      {showArtifact && (
+        <section className="artifact" aria-label="Daily brief artifact">
+          <header className="artifact-head">
+            <div><b>Daily brief</b> <span className="w-meta">· v{version}</span> {s.published ? <span className="tag tag-green">Published</span> : <span className="tag">Draft</span>}</div>
+            <div className="seg seg-sm"><button className={tab === "ae" ? "on" : ""} onClick={() => setTab("ae")}>AE</button><button className={tab === "sdr" ? "on" : ""} onClick={() => setTab("sdr")}>SDR</button></div>
+          </header>
+          <div className="artifact-body">
+            <div className="eyebrow">{tab === "ae" ? "Jordan Lee · AE · 7:30" : "Maya Okafor · SDR · 7:30"}</div>
+            <div className="artifact-title">{tab === "ae" ? "Good morning, Jordan." : "Morning, Maya."}</div>
+            {(["approve", "you", "next"] as const).map((l) => {
+              const rows = (tab === "ae" ? aeAccounts : sdrAccounts).filter((a) => a.lane === l).slice(0, tab === "sdr" && fb.includes("Give SDRs 10 accounts a day") ? 6 : 3);
+              if (!rows.length) return null;
+              return (
+                <div key={l} className="mini-group">
+                  <div className="label">{l === "approve" ? "Hunter prepared · needs approval" : l === "you" ? "Your moves" : "Coming next"}</div>
+                  {rows.map((a) => (
+                    <div key={a.id} className="mini-row">
+                      <span className={`who ${a.who === "Hunter" ? "who-h" : "who-y"}`}>{a.who === "Hunter" ? "H" : "You"}</span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div><b>{a.name}</b> <span className="w-meta">· {a.line}</span></div>
+                        <div className="w-meta">{a.short}</div>
+                        {withNotes && a.managerNote && <div className="mini-add">📝 {a.managerNote}</div>}
+                        {withActivity && a.activity[0] && <div className="mini-add">↺ {a.activity[0].date}: {a.activity[0].text}</div>}
+                      </div>
+                      {a.action && <span className="btn btn-sm btn-primary" aria-hidden="true">{a.action}</span>}
                     </div>
                   ))}
                 </div>
-              </Card>
-              <Card show={n >= 3} title="Daily brief" ghost="Brief schedule appears here" onOpen={() => setSheet("brief")}>
-                7:30 local · Salesforce + Slack · AE: Tier 1–2 · SDR: Tier 3–4 + hand-offs
-              </Card>
-              {n >= 4 ? <Guardrails onCost={() => setSheet("cost")} /> : <div className="pcard ghost"><div className="pcard-title">Permissions and guardrails appear here</div></div>}
-              <Card show={n >= 4} title="Data sent to Apollo" ghost="" onOpen={() => setSheet("data")}>
-                Account IDs + function filters only · 90-day retention · DPA accepted
-              </Card>
-            </div>
+              );
+            })}
           </div>
-        </div>
-      ) : (
-        <Manage onOpen={setSheet} />
+        </section>
       )}
 
-      <BottomSheet open={sheet === "playbook"} title="Your winning playbook" subtitle={org.retro.lookback} onClose={() => setSheet(null)}>
-        {org.retro.findings.map((f) => <div key={f.signal} className="signal-row"><b>{f.signal}</b><div className="slds-text-body_small">{f.note}</div></div>)}
-        <div><b>{org.retro.cycle}.</b></div>
-        {org.inferred.map((i) => <div key={i.label} className="signal-row"><div className="label">{i.label}</div><div>{i.value}</div><div className="slds-text-body_small slds-text-color_weak">From: {i.from}</div></div>)}
-        <table className="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Tier</th><th>Share</th><th>Accounts</th><th>Signals go to</th></tr></thead>
-          <tbody>{org.tiers.map((t) => <tr key={t.tier}><td>Tier {t.tier}</td><td>{t.share}</td><td>{t.accounts.toLocaleString()}</td><td>{t.focus === "SDR queue" ? "SDR queue" : "AE focus"}</td></tr>)}</tbody></table>
-      </BottomSheet>
-      <BottomSheet open={sheet === "job"} title="Champion job changes" subtitle="What counts as a meaningful match" onClose={() => setSheet(null)}><JobChangesRules /></BottomSheet>
-      <BottomSheet open={sheet === "earnings"} title="Earnings calls" subtitle="What to listen for, and a passage that qualifies" onClose={() => setSheet(null)}><EarningsRules /></BottomSheet>
-      <BottomSheet open={sheet === "hiring"} title="Hiring surges" subtitle="Which roles count, and what makes it meaningful" onClose={() => setSheet(null)}><HiringRules /></BottomSheet>
-      <BottomSheet open={sheet === "brief"} title="Daily brief" onClose={() => setSheet(null)}>
-        <ul className="list-dots">
-          <li><b>When:</b> 7:30 local; each rep can change it</li>
-          <li><b>Where:</b> Hunter home in Salesforce (full brief) + Slack/Teams digest with inline approvals; done in one place clears everywhere</li>
-          <li><b>AE:</b> summary → task queue → top accounts (Tier 1–2 that pass the act gate)</li>
-          <li><b>SDR:</b> Tier 3–4 signals + AE hand-offs; AE-led accounts are held</li>
-          <li><b>Rep controls:</b> medium, time, dismiss · not now · wrong person · promote · &quot;Hold on, I know something&quot;</li>
-        </ul>
-      </BottomSheet>
-      <BottomSheet open={sheet === "cost"} title="Guardrails and cost" subtitle="Value first, then cost" onClose={() => setSheet(null)}>
+      <section className="rv-chat">
+        <div className="chat-scroll" ref={log}>
+          <div className="chat-col">
+            {turns.map((t, i) => t.me
+              ? <div key={i} className="turn-user">{t.me}</div>
+              : <div key={i} className="turn-ai"><span className="ai-avatar">H</span><div className="ai-body">{t.ai}</div></div>)}
+          </div>
+        </div>
+        <div className="composer-wrap">
+          <form className="composer" onSubmit={send}>
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={n === 4 || n === 5 ? "Tell Hunter what to change in the brief…" : "Reply to Hunter…"} aria-label="Message Hunter" />
+            <button className="send" type="submit" aria-label="Send">↑</button>
+          </form>
+          <div className="composer-note">Demo: sending a message moves to the next step.</div>
+        </div>
+      </section>
+
+      <Peek open={panel === "playbook"} title="Your winning playbook" sub={org.retro.lookback} onClose={() => setPanel(null)}>
+        {org.retro.findings.map((f) => <div key={f.signal} className="signal-row"><b>{f.signal}</b><div className="w-meta">{f.note}</div></div>)}
+        {org.inferred.map((i) => <div key={i.label} className="signal-row"><div className="label">{i.label}</div><div>{i.value}</div><div className="w-meta">From: {i.from}</div></div>)}
+        <table className="ftable"><thead><tr><th>Tier</th><th>Share</th><th>Accounts</th><th>Signals go to</th></tr></thead>
+          <tbody>{org.tiers.map((t) => <tr key={t.tier}><td>Tier {t.tier}</td><td>{t.share}</td><td>{t.accounts.toLocaleString()}</td><td>{t.focus === "SDR queue" ? "SDR list" : "AE list"}</td></tr>)}</tbody></table>
+      </Peek>
+      <Peek open={panel === "job"} title="Champion job changes" sub="What counts as a meaningful match" onClose={() => setPanel(null)}><JobChangesRules /></Peek>
+      <Peek open={panel === "earnings"} title="Earnings calls" sub="What to listen for, and a passage that qualifies" onClose={() => setPanel(null)}><EarningsRules /></Peek>
+      <Peek open={panel === "hiring"} title="Hiring surges" sub="Which roles count, and what makes it meaningful" onClose={() => setPanel(null)}><HiringRules /></Peek>
+      <Peek open={panel === "caps"} title="Spend ceiling and caps" sub="Value first, then cost" onClose={() => setPanel(null)}>
         <div><div className="label">Value</div>10 of your last 12 wins had one of these signals first, a median of 38 days before the opp.</div>
-        <div><div className="label">Guardrails (reps can&apos;t override)</div><ul className="list-dots">{org.guardrails.revops.map((g) => <li key={g}>{g}</li>)}</ul></div>
-        <table className="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Credits per account / month</th><th>Verify</th><th>Act</th></tr></thead><tbody>{org.caps.map((c) => <tr key={c.tier}><td>{c.tier}</td><td>{c.verify}</td><td>{c.act}</td></tr>)}</tbody></table>
-        <div className="slds-text-body_small">1 credit = $0.005 · charged only on a hit · a quiet account costs ~$0 <span className="assumption">[assumption]</span></div>
-      </BottomSheet>
-      <BottomSheet open={sheet === "data"} title="Data sent to Apollo" onClose={() => setSheet(null)}>
+        <table className="ftable"><thead><tr><th>Credits per account / month</th><th>Verify</th><th>Act</th></tr></thead><tbody>{org.caps.map((c) => <tr key={c.tier}><td>{c.tier}</td><td>{c.verify}</td><td>{c.act}</td></tr>)}</tbody></table>
+        <div className="w-meta">1 credit = $0.005 · charged only on a hit · a quiet account costs ~$0 <span className="assumption">[assumption]</span></div>
+      </Peek>
+      <Peek open={panel === "data"} title="What we send to Apollo" onClose={() => setPanel(null)}>
         <ul className="list-dots">
           <li><b>Fields:</b> account domain, D-U-N-S, LinkedIn company URL, function filters. No tiers, themes or deal data.</li>
           <li><b>Subscription:</b> one per org; no Apollo account needed (admin credential at install).</li>
@@ -171,67 +245,35 @@ export default function RevOpsPage() {
           <li><b>Deletion:</b> removing an account stops events the next day and purges it at the vendor.</li>
           <li><b>Job changes:</b> vendor outputs only, never scraping; EU contacts get GDPR Art. 14 notice.</li>
         </ul>
-      </BottomSheet>
-      <BottomSheet open={sheet === "spend"} title="Spend this month (pilot, 25 AEs)" onClose={() => setSheet(null)}>
-        <table className="slds-table slds-table_bordered slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Line</th><th>Formula</th><th>Credits</th></tr></thead>
-          <tbody>{cost.stack.map((r) => <tr key={r.line}><td>{r.line}</td><td>{r.formula}</td><td>{r.credits.toLocaleString()}</td></tr>)}
-            <tr><td><b>Total</b></td><td>of {cost.ceiling.toLocaleString()} ceiling</td><td><b>{cost.creditsUsed.toLocaleString()}</b> (${(cost.creditsUsed * 0.005).toLocaleString()})</td></tr></tbody></table>
-      </BottomSheet>
+      </Peek>
     </div>
   );
-}
-
-function Card({ show, title, ghost, children, onOpen }: { show: boolean; title: string; ghost: string; children: ReactNode; onOpen?: () => void }) {
-  if (!show) return ghost ? <div className="pcard ghost"><div className="pcard-title">{ghost}</div></div> : null;
-  if (onOpen) return <button className="pcard pcard-click" onClick={onOpen}><div className="pcard-title">{title}</div><div className="slds-text-body_small">{children}</div></button>;
-  return <div className="pcard"><div className="pcard-title">{title}</div><div className="slds-text-body_small">{children}</div></div>;
 }
 
 const rules: { key: string; label: string; sub: string; locked?: boolean }[] = [
   { key: "approveCustomerFacing", label: "Reps approve anything customer-facing", sub: "Emails, LinkedIn, intro asks", locked: true },
   { key: "internalAuto", label: "Hunter does internal work on its own", sub: "Enrich, update the account plan, draft, queue SDR tasks" },
-  { key: "sdrSendsTier34", label: "SDRs send on Tier 3–4 without the AE", sub: "Tier 1–2 stay AE-led" },
+  { key: "sdrSendsTier34", label: "SDRs can send on Tier 3–4", sub: "Tier 1–2 stay with the AE unless handed off" },
   { key: "autoUpdateCrm", label: "Hunter edits CRM fields directly", sub: "Off: Hunter suggests fixes to the record owner" },
-  { key: "repsChangeSignals", label: "Reps can change signal rules", sub: "Off: reps tune their brief, not the rules" },
+  { key: "repsChangeSignals", label: "Reps can change signal rules", sub: "Off: reps tune their list, not the rules" },
 ];
 
-function Guardrails({ onCost }: { onCost: () => void }) {
+function Guardrails({ locked, onCaps }: { locked: boolean; onCaps: () => void }) {
   const { s, set } = useStory();
   return (
-    <div className="pcard">
-      <div className="pcard-title">Permissions and guardrails</div>
+    <div className="guard">
       {rules.map((r) => (
         <div key={r.key} className="toggle-row">
-          <div><div className="slds-text-body_regular">{r.label}</div><div className="slds-text-body_small slds-text-color_weak">{r.sub}{r.locked ? " · always on" : ""}</div></div>
+          <div><div>{r.label}</div><div className="w-meta">{r.sub}{r.locked ? " · always on" : ""}</div></div>
           <label className="slds-checkbox_toggle slds-grid">
-            <input type="checkbox" checked={s.guardrails[r.key]} disabled={r.locked} onChange={(e) => set({ guardrails: { ...s.guardrails, [r.key]: e.target.checked } })} aria-label={r.label} />
+            <input type="checkbox" checked={s.guardrails[r.key]} disabled={r.locked || locked} onChange={(e) => set({ guardrails: { ...s.guardrails, [r.key]: e.target.checked } })} aria-label={r.label} />
             <span className="slds-checkbox_faux_container"><span className="slds-checkbox_faux" /></span>
           </label>
         </div>
       ))}
-      <button className="toggle-row pcard-click" style={{ border: "none", borderTop: "1px solid #eef0f3", padding: "0.5rem 0" }} onClick={onCost}>
-        <div><div>Spend ceiling: 8M credits/month</div><div className="slds-text-body_small slds-text-color_weak">Est. ~6.1M (~$76/AE) · degrade T4 first · see caps</div></div><span className="slds-text-link">Caps</span>
+      <button className="toggle-row pcard-click" onClick={onCaps}>
+        <div><div>Spend ceiling: 8M credits a month</div><div className="w-meta">Estimate ~6.1M (~$76 per AE) · Tier 4 slows first · see caps</div></div><span className="link">Caps</span>
       </button>
-    </div>
-  );
-}
-
-function Manage({ onOpen }: { onOpen: (id: string) => void }) {
-  const used = Math.round((cost.creditsUsed / cost.ceiling) * 100);
-  return (
-    <div className="two-col" style={{ marginTop: "1.75rem" }}>
-      <section className="w" style={{ gridColumn: "auto" }}>
-        <div className="w-head"><span className="w-title">Signal health</span><span className="w-meta">December to date · West MM</span></div>
-        <table className="slds-table slds-table_cell-buffer"><thead><tr className="slds-line-height_reset"><th>Signal</th><th>Fired</th><th>Acted on</th><th>Act rate</th></tr></thead>
-          <tbody>{bySignal.map((b) => <tr key={b.signal}><td>{b.signal}</td><td>{b.fired}</td><td>{b.actedOn}</td><td>{Math.round((b.actedOn / b.fired) * 100)}%</td></tr>)}</tbody></table>
-        <div className="slds-m-top_small"><StrengthBadge strength="Medium" label="Hiring surge" /> <span className="slds-text-body_small">Lowest act rate (54%). Hunter suggests raising the size floor for Tier 2.</span></div>
-      </section>
-      <section className="w" style={{ gridColumn: "auto" }}>
-        <div className="w-head"><span className="w-title">Spend and vendors</span></div>
-        <button className="row" onClick={() => onOpen("spend")}><span className="row-main"><span className="row-title">{used}% of the pilot credit ceiling</span><span className="row-sub">{cost.creditsUsed.toLocaleString()} of {cost.ceiling.toLocaleString()} credits · {cost.costPerAccountSurfaced} per account surfaced</span></span></button>
-        {cost.vendors.map((v) => <div key={v.name} className="row" style={{ cursor: "default" }}><span className="row-main"><span className="row-title">{v.name} <Badge theme={v.status === "Push live" ? "success" : undefined}>{v.status}</Badge></span><span className="row-sub">{v.role} · {v.events}</span></span></div>)}
-        <button className="row" onClick={() => onOpen("data")}><span className="row-main"><span className="row-title">Data sent to Apollo</span><span className="row-sub">Fields, region, retention, deletion</span></span></button>
-      </section>
     </div>
   );
 }

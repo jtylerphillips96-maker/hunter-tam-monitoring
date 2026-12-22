@@ -15,6 +15,13 @@ export interface StoryState {
   guardrails: Record<string, boolean>; // RevOps permission toggles
   layouts: Record<string, string[]>; // customizable home: widget ids per persona
   notes: Record<string, string>; // AE notes attached to hand-offs, by account id
+  managerNotes: Record<string, string>; // sales manager notes by account id (written on /leader)
+  leaderDone: string[]; // leader items acted on
+  slack: boolean; // Slack connected
+  peek: "side" | "sheet"; // detail container: Notion-style side panel or bottom sheet
+  views: Record<string, "list" | "table" | "board">; // Finder view per persona
+  autoApprove: string[]; // auto-approve permissions a rep saved after a bulk act
+  briefFeedback: string[]; // RevOps feedback on the daily brief artifact
 }
 
 export const defaultGuardrails: Record<string, boolean> = {
@@ -25,11 +32,12 @@ export const defaultGuardrails: Record<string, boolean> = {
   repsChangeSignals: false,
 };
 
-const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {} };
+const initial: StoryState = { buildStep: 0, published: false, aeDone: [], handoffs: [], promoted: [], sdrDone: [], signalsApproved: false, memories: [], guardrails: defaultGuardrails, layouts: {}, notes: {}, managerNotes: {}, leaderDone: [], slack: false, peek: "side", views: {}, autoApprove: [], briefFeedback: [] };
 
-type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: "aeDone" | "handoffs" | "promoted" | "sdrDone", id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
+type ListKey = "aeDone" | "handoffs" | "promoted" | "sdrDone" | "leaderDone" | "autoApprove" | "briefFeedback";
+type Ctx = { s: StoryState; set: (patch: Partial<StoryState>) => void; push: (key: ListKey, id: string) => void; remember: (account: string, kind: string, text: string) => void; reset: () => void };
 const StoryCtx = createContext<Ctx | null>(null);
-const KEY = "hunter-tam-story-v5";
+const KEY = "hunter-tam-story-v6";
 
 export function StoryProvider({ children }: { children: ReactNode }) {
   const [s, setS] = useState<StoryState>(initial);

@@ -40,7 +40,7 @@ function Shell({ children }: { children: ReactNode }) {
           })}
         </nav>
       </header>
-      <main className="page">{children}</main>
+      <main className={path.startsWith("/revops") ? "page-full" : "page page-wide"}>{children}</main>
       <footer className="concept-foot">
         Concept prototype · mock data · Navan is not a Hunter customer; prospects, people and numbers are fictional. ·{" "}
         <button className="link" onClick={reset}>Reset demo</button>

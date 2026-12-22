@@ -1,0 +1,335 @@
+import type { Strength, Tier } from "./types";
+
+/** v5: one account model shared by the AE, SDR and leader Finder views, the detail panel and Review with AI.
+ *  All companies and people are fictional. Links are mock. */
+export type Lane = "approve" | "you" | "next" | "done";
+
+export interface Acct {
+  id: string;
+  name: string;
+  tier: Tier;
+  stage: string;
+  value?: string;
+  description: string;
+  signals: { kind: string; strength: Strength }[];
+  /** the next step, in a few words (row title) */
+  line: string;
+  /** one-line why now (row subtitle) */
+  short: string;
+  /** prose with [n] markers that link to sources */
+  whyNow: string;
+  sources: string[];
+  lane: Lane;
+  who: "Hunter" | "You";
+  when?: string;
+  action?: string;
+  doneMsg?: string;
+  /** what Hunter learns when the rep acts */
+  learns?: string;
+  draft?: { to: string; channel: string; text: string };
+  activity: { date: string; text: string }[];
+  hunterDid: string[];
+  credits?: string;
+  checked?: string[];
+  managerNote?: string;
+  aeNote?: string;
+  tips?: string[];
+  compare?: string;
+  rep?: string;
+}
+
+export const aeAccounts: Acct[] = [
+  {
+    id: "meridian", name: "Meridian Freight Systems", tier: 1, stage: "Prospect · no open opp", value: "~$150K new pipeline",
+    description: "Freight and logistics software. Public, 2,400 employees, offices in 14 countries.",
+    signals: [{ kind: "Earnings call", strength: "Strong" }, { kind: "Job change", strength: "Strong" }, { kind: "Hiring surge", strength: "Strong" }],
+    line: "Send the intro ask to Alex Kim", short: "CFO is consolidating T&E; your Brightline champion just joined",
+    whyNow: "Meridian's CFO announced a program to consolidate T&E across 14 countries, cutting 15% by FY27 and picking one partner in Q1 [1]. Priya Raman, your champion at Brightline Logistics, joined as VP Finance Ops on Nov 29 [2]. Six finance ops roles are open, 3× normal, and one asks for someone to lead the selection of a new travel and expense platform [3].",
+    sources: ["Q3 FY26 earnings call · Nov 6 · CFO Q&A", "Apollo + email bounce · Nov 29 · 2 sources", "Apollo job postings · Dec 2–18"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Send intro ask", doneMsg: "Sent to Alex Kim in Slack",
+    learns: "you prefer a warm intro over a cold note on Tier 1",
+    draft: { to: "Alex Kim (your CSM at Brightline)", channel: "Slack", text: "Hey Alex, Priya Raman just started as VP Finance Ops at Meridian Freight. You worked with Priya at Brightline. Would you be open to a quick intro to Jordan? Meridian's CFO just announced a T&E consolidation, so the timing is good." },
+    activity: [
+      { date: "Dec 10", text: "Brightline QBR: Priya declined; a replacement attended" },
+      { date: "Dec 3", text: "Your email to Priya at Brightline bounced" },
+      { date: "Nov 21", text: "Priya's last reply from Brightline" },
+      { date: "Mar 2026", text: "Brightline closed-won, with Priya as champion" },
+      { date: "12 months", text: "No touches with anyone at Meridian" },
+    ],
+    hunterDid: ["Verified Priya's move with 2 sources", "Found work emails for Priya and the CFO", "Found the warm path: Alex Kim, who worked with Priya", "Drafted the intro ask, and a note to Priya that sends after the intro", "Holding the CFO until the intro lands", "Told Maya to hold off"],
+    credits: "240 credits · $1.20",
+    checked: [
+      "The vendor says Priya moved; CRM still lists Priya at Brightline. The vendor wins on events, CRM on history, so Hunter read the activity.",
+      "Priya was on the Dec 10 QBR invite but declined; a replacement attended. Last reply Nov 21.",
+      "Free tie-breaker: a Dec 3 email to Priya at Brightline bounced. Confirmed, 0 verify credits.",
+      "Suggested a fix to the Brightline CSM: mark Priya “left company.”",
+    ],
+    managerNote: "Q1 priority. Loop me in before you meet the CFO. — Avery Kim",
+  },
+  {
+    id: "northgate", name: "Northgate Supply", tier: 2, stage: "Open opp · Stage 2", value: "$140K open opp",
+    description: "Industrial parts distributor. Public, 3,100 employees across 22 branches.",
+    signals: [{ kind: "Earnings call", strength: "Medium" }],
+    line: "Approve the follow-up to Ines Alvarez", short: "CFO named simplifying spend tools a 2027 priority",
+    whyNow: "On the Dec 11 earnings call, Northgate's CFO named simplifying spend tools a 2027 priority [1]. There's no number or date yet, which makes it Medium, but you have an open opp, so it's enough to act. Ines, your champion, already opened your pricing deck three times [2].",
+    sources: ["Q3 FY26 earnings call · Dec 11 · CFO remarks", "Email tracking · Nov 18"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve follow-up", doneMsg: "Follow-up sent to Ines",
+    learns: "a Medium signal on an open opp is worth a follow-up for you",
+    draft: { to: "Ines Alvarez", channel: "Email", text: "Ines, your CFO flagged simplifying spend tools as a 2027 priority on last week's call. Happy to map our proposal to that so it's easy to bring upstairs. Worth 20 minutes this week?" },
+    activity: [
+      { date: "Dec 12", text: "Discovery call with Ines Alvarez (Stage 2)" },
+      { date: "Nov 30", text: "Opp created · $140K" },
+      { date: "Nov 18", text: "Ines opened the pricing deck 3 times" },
+      { date: "Oct 2", text: "First meeting, booked by Maya" },
+    ],
+    hunterDid: ["Matched the CFO's priority to your open opp", "Drafted the follow-up citing the call"],
+    credits: "0 credits",
+  },
+  {
+    id: "pellham", name: "Pellham Energy Services", tier: 1, stage: "Prospect · no open opp", value: "~$120K new pipeline",
+    description: "Field services for energy utilities. Private, 4,200 employees, heavy field travel.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "Approve the note to Rowan Tate", short: "A Navan power user just became Controller here",
+    whyNow: "Rowan Tate ran the Navan rollout at Corbel Systems, a healthy customer, and started as Controller at Pellham 18 days ago [1]. Pellham sends about 900 technicians into the field each month, and nobody at Navan has talked to them in a year [2].",
+    sources: ["Apollo + LinkedIn profile · Dec 3 · 2 sources", "CRM activity · last 12 months"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Send note to Rowan", doneMsg: "Note sent to Rowan",
+    learns: "power users count as champions for you, not just buyers",
+    draft: { to: "Rowan Tate", channel: "Email", text: "Rowan, congrats on the Controller role at Pellham. You made the Corbel rollout look easy. If field travel is on your list in the first 90 days, I'd love to compare notes." },
+    activity: [
+      { date: "Apr 2026", text: "Rowan led the Navan rollout at Corbel (14 meetings)" },
+      { date: "12 months", text: "No touches with anyone at Pellham" },
+    ],
+    hunterDid: ["Confirmed the move with 2 sources", "Found Rowan's work email", "Drafted the note"],
+    credits: "80 credits · $0.40",
+  },
+  {
+    id: "halcyon", name: "Halcyon Health", tier: 1, stage: "Open opp · Stage 3", value: "$210K, closing this quarter",
+    description: "Outpatient clinic network. Private, 5,600 employees across 6 offices.",
+    signals: [{ kind: "Hiring surge", strength: "Medium" }],
+    line: "Ask Sam to bring Lena Cho into the deal", short: "New Head of Workplace runs in-person offsites",
+    whyNow: "Eight people and workplace roles are open, 2.5× normal [1]. The new Head of Workplace, Lena Cho, started Dec 2, and the job description says Lena will “plan and run quarterly in-person offsites across 6 offices” [2]. You meet Sam, your champion, at 10:00.",
+    sources: ["Apollo job postings · Nov 25–Dec 18", "Lena Cho's job description · Dec 2"],
+    lane: "you", who: "You", when: "10:00", action: "Add to my 10:00 prep", doneMsg: "Added to your 10:00 prep",
+    learns: "you multi-thread through your champion, not around them",
+    activity: [
+      { date: "Dec 4", text: "Demo with Sam Ortiz and 3 evaluators" },
+      { date: "Nov 20", text: "Opp moved to Stage 3 · $210K" },
+      { date: "Nov 2", text: "First meeting with Sam" },
+    ],
+    hunterDid: ["Found Lena Cho", "Drafted talking points for 10:00", "Queued Lena for Maya after the call"],
+    credits: "80 credits · $0.40",
+    managerNote: "Push for a mutual close plan by Jan 15. — Avery Kim",
+  },
+  {
+    id: "corvid", name: "Corvid Robotics", tier: 2, stage: "Prospect · intro call today", value: "~$90K new pipeline",
+    description: "Warehouse robotics maker. Private, 900 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "Mention Marcus Bell on the 14:00 call", short: "Your past champion joined as Director of Finance",
+    whyNow: "Marcus Bell, your champion on a closed-won deal last year, joined Corvid as Director of Finance 12 days ago [1]. Maya already booked an intro call for 14:00, so the meeting is a faster path than a cold email.",
+    sources: ["Apollo + LinkedIn profile · Dec 9 · 2 sources"],
+    lane: "you", who: "You", when: "14:00", action: "Add to my 14:00 prep", doneMsg: "Added to your 14:00 prep",
+    learns: "a booked meeting beats a separate email for you",
+    activity: [
+      { date: "Dec 15", text: "Intro call booked by Maya for today" },
+      { date: "2025", text: "Lumen Freight closed-won, with Marcus as champion" },
+    ],
+    hunterDid: ["Found Marcus's work email", "Folded the move into today's call instead of a separate email"],
+    credits: "80 credits · $0.40",
+  },
+  {
+    id: "larkspur", name: "Larkspur Logistics", tier: 2, stage: "Prospect · keep watching",
+    description: "Regional logistics carrier. Private, 1,800 employees.",
+    signals: [{ kind: "Hiring surge", strength: "Medium" }],
+    line: "Promote Larkspur, or keep watching", short: "7 field sales roles open; no stated T&E need",
+    whyNow: "Seven field sales roles are open, 2.3× normal [1]. The job descriptions say “50% travel” but none names a T&E need, there's no person to reach, and as a private company there's no earnings call to confirm it.",
+    sources: ["Apollo job postings · Dec 1–17 · full JDs pulled (40 credits)"],
+    lane: "you", who: "You", when: "Today", action: "Promote", doneMsg: "Larkspur promoted",
+    learns: "you'll act on field-travel hiring without a stated need",
+    activity: [{ date: "12 months", text: "No touches with anyone at Larkspur" }],
+    hunterDid: ["Pulled the full JDs (verify only, 40 credits)", "Logged it on the account plan", "Set a re-check for Jan 4"],
+    credits: "40 credits · $0.20",
+    tips: ["A JD that names the need, like “own travel policy”", "A Navan champion joins Larkspur", "The surge holds or grows at the Jan 4 re-check"],
+    compare: "Meridian gets action and Larkspur waits. At Meridian, need, person and timing are all confirmed. Larkspur has an implied need only, with no person and no initiative. Same TAM, same night, same rules.",
+  },
+  {
+    id: "tessaly", name: "Tessaly Foods", tier: 2, stage: "Prospect",
+    description: "Packaged foods maker. Public, 2,900 employees.",
+    signals: [{ kind: "Earnings call", strength: "Medium" }],
+    line: "Hunter listens to the Jan 8 earnings call", short: "Last call hinted at cost control; next call in 18 days",
+    whyNow: "Tessaly's CEO mentioned “tightening discretionary spend” last quarter, but named no program [1]. Hunter will listen to the Jan 8 call for a stated T&E initiative and bring it to you only if it qualifies.",
+    sources: ["Q2 FY26 earnings call · Oct 9 · CEO remarks"],
+    lane: "next", who: "Hunter", when: "Jan 8",
+    activity: [{ date: "Sep 2026", text: "Webinar attendee from Tessaly finance" }],
+    hunterDid: ["Added Tessaly to the earnings calendar watch"],
+    credits: "0 credits",
+  },
+  {
+    id: "pinecrest", name: "Pinecrest Outfitters", tier: 2, stage: "Prospect",
+    description: "Outdoor retailer. Private, 2,200 employees.",
+    signals: [{ kind: "Hiring surge", strength: "Weak" }],
+    line: "Dismissed: seasonal hiring", short: "Same roles, same months last year",
+    whyNow: "Store hiring jumped, but the same roles opened in the same months last year [1]. Hunter dismissed it so you don't spend time on it.",
+    sources: ["Apollo job postings · 2025 vs 2026"],
+    lane: "done", who: "Hunter",
+    activity: [], hunterDid: ["Compared with last year's postings", "Dismissed, no spend"], credits: "0 credits",
+  },
+  {
+    id: "calder", name: "Calder Systems", tier: 2, stage: "Prospect",
+    description: "Payments software. Public, 1,400 employees.",
+    signals: [{ kind: "Earnings call", strength: "Weak" }],
+    line: "Dismissed: only an analyst asked", short: "No initiative stated by the company",
+    whyNow: "An analyst asked about travel costs, but nobody at Calder stated an initiative [1]. Analyst questions don't count.",
+    sources: ["Q3 FY26 earnings call · Dec 4 · analyst Q&A"],
+    lane: "done", who: "Hunter",
+    activity: [], hunterDid: ["Read the transcript", "Dismissed, no spend"], credits: "0 credits",
+  },
+];
+
+/** The SDR version of an account Jordan hands off */
+export const handoffFor: Record<string, { line: string; short: string; draft: string }> = {
+  meridian: { line: "Reach the new finance ops hires", short: "From Jordan · after the intro lands", draft: "Saw Meridian is growing finance ops. Teams in that spot often consolidate expense tools first. Open to a quick look?" },
+  northgate: { line: "Reach the spend-tools owner under the CFO", short: "From Jordan · CFO named a 2027 priority", draft: "Your CFO flagged simplifying spend tools for 2027. Happy to share how peers scoped it." },
+  pellham: { line: "Reach the field ops travel lead", short: "From Jordan · 900 technicians travel monthly", draft: "Pellham sends a lot of people into the field. Happy to share how similar teams keep travel predictable." },
+  halcyon: { line: "Follow up with Lena Cho after Jordan's call", short: "From Jordan · Lena runs in-person offsites", draft: "Jordan mentioned you're planning quarterly offsites across six offices. Happy to share how teams book and expense group travel in one place." },
+  corvid: { line: "Multi-thread finance after the intro call", short: "From Jordan · Marcus Bell just joined", draft: "Following today's call with Jordan, sharing a 2-minute overview of how finance teams close T&E faster." },
+  larkspur: { line: "Test the need with the field sales hiring manager", short: "From Jordan · 7 field roles, 50% travel", draft: "Noticed Larkspur is growing the field team with a lot of travel. Happy to share how similar teams keep travel costs predictable." },
+};
+
+export const sdrAccounts: Acct[] = [
+  {
+    id: "selden", name: "Selden Marine", tier: 2, stage: "Prospect", rep: "Jordan",
+    description: "Marine equipment supplier. Private, 1,100 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "First touch to the new Controller", short: "From Jordan, yesterday · a Navan admin joined",
+    whyNow: "Robin Reyes, a Navan admin at a customer, joined Selden as Controller 11 days ago [1]. Jordan handed it to you yesterday.",
+    sources: ["Apollo + LinkedIn profile · Dec 10 · 2 sources"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve and send", doneMsg: "First touch sent. Logged for Jordan.",
+    learns: "you lead with policy, not product, for new controllers",
+    draft: { to: "Robin Reyes", channel: "Email", text: "Robin, welcome to Selden. New controllers usually start by tightening expense policy. Happy to share the 2-minute checklist your old team used." },
+    activity: [{ date: "Dec 20", text: "Jordan handed Selden to you" }, { date: "12 months", text: "No touches with anyone at Selden" }],
+    hunterDid: ["Confirmed the move", "Found Robin's work email", "Drafted the first touch"], credits: "80 credits · $0.40",
+    aeNote: "Controller is new. Ask about expense policy before you pitch travel. — Jordan",
+  },
+  {
+    id: "harbor", name: "Harbor Point Foods", tier: 3, stage: "Prospect",
+    description: "Regional food distributor. Private, 700 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "First touch to the new Finance Manager", short: "A power user at a Navan customer joined 20 days ago",
+    whyNow: "A power user at a healthy Navan customer started at Harbor Point as Finance Manager 20 days ago [1].",
+    sources: ["Apollo + email bounce · Dec 1 · 2 sources"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve and send", doneMsg: "First touch sent",
+    learns: "you like short first touches that name the old team",
+    draft: { to: "Finance Manager", channel: "Email", text: "Congrats on the new role at Harbor Point. Your old team used Navan to get T&E under control. Worth 15 minutes in your first 90 days?" },
+    activity: [{ date: "14 days", text: "No one at Harbor Point touched" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
+  },
+  {
+    id: "ellison", name: "Ellison Labs", tier: 3, stage: "Prospect",
+    description: "Contract research lab. Private, 450 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "First touch to the new Controller", short: "A Navan admin joined as Controller 9 days ago",
+    whyNow: "An admin at a Navan customer joined Ellison as Controller 9 days ago [1].",
+    sources: ["Apollo + LinkedIn profile · Dec 12"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve and send", doneMsg: "First touch sent",
+    draft: { to: "Controller", channel: "Email", text: "Welcome to Ellison. Controllers we work with usually start by cleaning up expense policy. Happy to share a 2-minute checklist." },
+    activity: [{ date: "Jul 2026", text: "Inbound demo request; no follow-up" }], hunterDid: ["Confirmed the move", "Drafted the first touch"], credits: "40 credits · $0.20",
+  },
+  {
+    id: "quillon", name: "Quillon Freightways", tier: 4, stage: "Prospect · rising",
+    description: "Trucking company. Private, 1,300 employees across 4 entities.",
+    signals: [{ kind: "Hiring surge", strength: "Strong" }],
+    line: "Reach the AP hiring manager", short: "6 AP + controller roles open, 3× normal",
+    whyNow: "Six AP and controller roles are open, 3× normal [1]. One JD asks to “consolidate expense tools across 4 entities” [2]. Hunter also suggested a tier upgrade on this week's rising-accounts list.",
+    sources: ["Apollo job postings · Dec 4–19", "JD: AP Manager · Dec 9"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve and send", doneMsg: "First touch sent",
+    draft: { to: "AP hiring manager", channel: "LinkedIn", text: "Saw Quillon is building out AP across four entities. Teams in that spot often consolidate expense tools first. Open to a quick look?" },
+    activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Pulled the JDs", "Found the hiring manager", "Drafted the first touch"], credits: "60 credits · $0.30",
+  },
+  {
+    id: "kestrel", name: "Kestrel Analytics", tier: 3, stage: "Prospect",
+    description: "Data analytics firm. Private, 380 employees.",
+    signals: [{ kind: "Job change", strength: "Medium" }],
+    line: "Connect with the new VP Finance on LinkedIn", short: "An evaluator from a won deal joined 30 days ago",
+    whyNow: "An evaluator on a deal you won last spring joined Kestrel as VP Finance 30 days ago [1]. Evaluators are a lighter tie than champions, so Hunter suggests a LinkedIn connect, not an email.",
+    sources: ["Apollo · Nov 21"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Approve connect", doneMsg: "Connect request sent",
+    draft: { to: "VP Finance", channel: "LinkedIn", text: "We worked together on the travel rollout last spring. Congrats on Kestrel. Would love to stay connected." },
+    activity: [{ date: "Apr 2026", text: "Evaluator on the Fernway deal (won)" }], hunterDid: ["Confirmed the move", "Drafted the connect note"], credits: "20 credits · $0.10",
+  },
+  {
+    id: "bramble", name: "Bramblewood Clinics", tier: 4, stage: "Prospect · rising",
+    description: "Dental clinic group. Private, 600 employees.",
+    signals: [{ kind: "Hiring surge", strength: "Strong" }],
+    line: "Call the AP manager", short: "5 finance roles open; JD names a T&E tool",
+    whyNow: "Five finance roles are open, 2.5× normal, and the AP Manager JD says “select and roll out a T&E tool” [1]. A direct dial is on file, so a call beats an email here.",
+    sources: ["Apollo job postings · Dec 8–18"],
+    lane: "you", who: "You", when: "11:00", action: "Log the call", doneMsg: "Call logged",
+    learns: "you call when a direct dial is on file",
+    activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Found a direct dial", "Wrote a 3-line call opener"], credits: "60 credits · $0.30",
+  },
+  {
+    id: "dunmore", name: "Dunmore Outfitters", tier: 3, stage: "Prospect",
+    description: "Outdoor gear brand. Private, 520 employees.",
+    signals: [{ kind: "Hiring surge", strength: "Medium" }],
+    line: "Pick who to reach: two new finance hires", short: "Two finance leaders started this month",
+    whyNow: "Two finance leaders started this month: a Controller and an FP&A lead [1]. Hunter can't tell who owns T&E, so you pick.",
+    sources: ["Apollo · Dec 2 and Dec 9"],
+    lane: "you", who: "You", when: "Today", action: "Pick the Controller", doneMsg: "Controller picked. Hunter drafts the touch.",
+    learns: "controllers own T&E at companies this size",
+    activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Found both people", "Held the draft until you pick"], credits: "40 credits · $0.20",
+  },
+  {
+    id: "meridian-hold", name: "Meridian Freight Systems", tier: 1, stage: "Jordan's account",
+    description: "Freight and logistics software. Public, 2,400 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "Waiting on Jordan's warm intro", short: "Jordan owns the intro to Priya via Alex Kim",
+    whyNow: "Jordan is asking Alex Kim for a warm intro to Priya Raman [1]. Touching Meridian now could burn that path, so Hunter holds it until the intro lands.",
+    sources: ["Jordan's approval queue · today"],
+    lane: "next", who: "Hunter", when: "After intro",
+    activity: [{ date: "Today", text: "Jordan's intro ask is in review" }], hunterDid: ["Held all touches"], credits: "0 credits",
+  },
+  {
+    id: "halcyon-hold", name: "Halcyon Health", tier: 1, stage: "Jordan's account",
+    description: "Outpatient clinic network. Private, 5,600 employees.",
+    signals: [{ kind: "Hiring surge", strength: "Medium" }],
+    line: "Lena Cho comes to you after 10:00", short: "Jordan meets Sam Ortiz first",
+    whyNow: "Jordan meets Sam at 10:00 [1]. If Jordan hands Lena off after the call, Hunter has a first touch ready for you.",
+    sources: ["Jordan's calendar · today"],
+    lane: "next", who: "Hunter", when: "After 10:00",
+    activity: [{ date: "Dec 4", text: "Demo with Sam Ortiz" }], hunterDid: ["Drafted Lena's first touch, on hold"], credits: "0 credits",
+  },
+  {
+    id: "fenwick", name: "Fenwick Tools", tier: 3, stage: "Prospect",
+    description: "Hand tools maker. Private, 300 employees.",
+    signals: [{ kind: "Job change", strength: "Weak" }],
+    line: "Dismissed: already a customer", short: "Matched an existing Navan account",
+    whyNow: "The job change landed at a company that's already a Navan customer [1], so it isn't new business.",
+    sources: ["CRM account match"],
+    lane: "done", who: "Hunter", activity: [], hunterDid: ["Matched to a customer account", "Dismissed"], credits: "0 credits",
+  },
+];
+
+export const leaderAccounts: Acct[] = [
+  {
+    id: "brightpath", name: "Brightpath Logistics", tier: 1, stage: "Prospect", value: "~$240K new pipeline", rep: "Ana Ruiz",
+    description: "Freight brokerage. Public, 3,800 employees.",
+    signals: [{ kind: "Earnings call", strength: "Strong" }],
+    line: "Ask Ana for the account plan", short: "CFO named a travel consolidation with a Q2 date",
+    whyNow: "Brightpath's CFO named a travel consolidation with a Q2 decision date [1]. Ana has it in focus but no plan yet.",
+    sources: ["Q3 FY26 earnings call · Dec 3"],
+    lane: "you", who: "You", when: "Today", action: "Ask Ana for the plan", doneMsg: "Asked Ana in Slack",
+    activity: [{ date: "Dec 5", text: "Ana opened the account" }], hunterDid: ["Flagged it to Ana", "Drafted Ana's first touch"], credits: "200 credits · $1.00",
+  },
+  {
+    id: "keystone", name: "Keystone Retail Group", tier: 2, stage: "Prospect", value: "~$120K new pipeline", rep: "Dev Patel",
+    description: "Specialty retail group. Private, 2,600 employees.",
+    signals: [{ kind: "Job change", strength: "Strong" }],
+    line: "Send Dev a nudge", short: "Strong signal, untouched for 2 days",
+    whyNow: "A former champion joined Keystone 12 days ago [1]. It's been in Dev's focus list for 2 days with no action.",
+    sources: ["Apollo + LinkedIn profile · Dec 9"],
+    lane: "approve", who: "Hunter", when: "Now", action: "Send nudge", doneMsg: "Nudge sent to Dev in Slack",
+    draft: { to: "Dev Patel", channel: "Slack", text: "Dev, Keystone has a Strong job change in your focus list. Want to grab 10 minutes to plan the first touch?" },
+    activity: [{ date: "Dec 19", text: "Surfaced in Dev's brief" }], hunterDid: ["Drafted the nudge"], credits: "0 credits",
+  },
+];
+
+export const findAcct = (id: string) => [...aeAccounts, ...sdrAccounts, ...leaderAccounts].find((a) => a.id === id);

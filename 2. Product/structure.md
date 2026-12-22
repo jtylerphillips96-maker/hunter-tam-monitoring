@@ -1,4 +1,6 @@
-# Structure: flows, components, data (v4)
+# Structure: flows, components, data (v5)
+
+> **v5:** `components/finder.tsx` adds `PageTop` (Connect Slack + Customize), `Finder` (group tabs; list, table, board; bulk bar), `BulkDialog` (auto-approve rules), `Peek` (side panel or bottom sheet), `Prose` (why now with numbered sources), `AccountBody`, `HandOffLink` and `acctAnswer` (Review with AI answers). `data/accounts.ts` holds one `Acct` model: 9 AE accounts, 10 SDR accounts plus Jordan's hand-offs, and leader accounts. New state: `managerNotes`, `leaderDone`, `slack`, `peek`, `views`, `autoApprove`, `briefFeedback` (key `hunter-tam-story-v6`). `WidgetHome` is now a stat strip whose Customize mode is driven from the page header. The sections below describe v4 where they differ.
 
 ## Routes
 | # | Route | Flow | Answers |

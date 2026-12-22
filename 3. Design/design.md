@@ -1,4 +1,10 @@
-# Design: Hunter TAM Monitoring (concept prototype, v4)
+# Design: Hunter TAM Monitoring (concept prototype, v5)
+
+> **v5 supersedes parts of v4 below.** The explorations and picks are in `v5-explorations.md`. What changed:
+> - **RevOps:** lands on "What would you like to build today?" with four presets. A guided chat makes one decision per turn: sources read → signals → confirm (written to the org) → add to dashboards? → the daily brief opens as an artifact on the left → feedback → publish → guardrails. It's full screen, with no Manage tab.
+> - **AE, SDR, leader:** one **Finder** replaces the task queue and top accounts. Groups (and tabs): Hunter prepared · Your moves · Coming next · Done. Views: List · Table · Board. One CTA per row. Bulk act offers auto-approve rules (customer-facing stays locked).
+> - **Account detail:** a Notion-style side panel by default, with a full-width bottom sheet one click away. Order: description, links, why-now prose with sources, manager or AE note, next step + draft, activity history, What Hunter did (toggle), Teach Hunter (toggle). Footer: action, Review with AI, Hand off to Maya.
+> - **Memory** shows as a "✦ Hunter will remember…" line after actions; the widget is gone. **Connect Slack + Customize** sit top right. Leaders write **manager notes** that AEs see.
 
 > **Concept prototype · mock data · not a shipped Salesforce product.** Navan is the concept seller and is not a Hunter customer. All prospects, people and numbers are fictional. The disclaimer sits in the page footer.
 

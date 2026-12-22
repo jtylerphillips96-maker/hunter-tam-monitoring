@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 const flows = [
-  { href: "/revops", n: 1, who: "RevOps", title: "Describe it. Hunter builds it.", text: "Signals, brief and permissions, set up in plain language." },
-  { href: "/ae", n: 2, who: "AE", title: "Five moves, every morning.", text: "Why now, what Hunter did, and one tap to act." },
-  { href: "/sdr", n: 3, who: "SDR", title: "Hand-offs with context.", text: "Jordan's notes ride along with every task." },
+  { href: "/revops", n: 1, who: "RevOps", title: "What would you like to build?", text: "A guided chat sets up signals, the brief and guardrails." },
+  { href: "/ae", n: 2, who: "AE", title: "Approve, then act.", text: "Hunter's work and yours, kept apart in one list." },
+  { href: "/sdr", n: 3, who: "SDR", title: "Hand-offs with context.", text: "Jordan's notes ride along with every account." },
   { href: "/leader", n: 4, who: "Sales leader", title: "Pipeline you can prove.", text: "Lift versus teams not yet on Hunter." },
 ];
 

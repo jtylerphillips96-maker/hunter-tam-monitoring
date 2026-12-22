@@ -2,107 +2,105 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BottomSheet, Row, ReviewChat, Toast, WidgetHome, useToast, type Answer } from "@/components/ui";
+import { aeAccounts, handoffFor, sdrAccounts, type Acct } from "@/data/accounts";
+import { AccountBody, BulkDialog, Finder, PageTop, Peek, SignalChips, acctAnswer, type FItem } from "@/components/finder";
+import { ReviewChat, Toast, WidgetHome, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
 
-type Task = { id: string; account: string; title: string; sub: string; tier: number; why: string; draft: string; fromJordan?: boolean };
-
-const own: Task[] = [
-  { id: "harbor", account: "Harbor Point Foods", title: "First touch to the new Finance Manager", sub: "Job change · Strong · Tier 3", tier: 3, why: "A power user at a healthy Navan customer started at Harbor Point 20 days ago; 2 sources confirm.", draft: "Congrats on the new role at Harbor Point. Your old team used Navan to get T&E under control. Worth 15 minutes in your first 90 days?" },
-  { id: "ellison", account: "Ellison Labs", title: "First touch to the new Controller", sub: "Job change · Strong · Tier 3", tier: 3, why: "An admin at a Navan customer joined Ellison as Controller 9 days ago.", draft: "Welcome to Ellison. Controllers we work with usually start by cleaning up expense policy. Happy to share a 2-minute checklist." },
-  { id: "quillon", account: "Quillon Freightways", title: "Reach the AP hiring manager", sub: "Hiring surge · Strong · Tier 4 · rising", tier: 4, why: "6 AP + controller roles open (3× normal). One JD: “consolidate expense tools across 4 entities.”", draft: "Saw Quillon is building out AP across four entities. Teams in that spot often consolidate expense tools first. Open to a quick look?" },
-];
-
-const handoffTask: Record<string, Omit<Task, "id">> = {
-  halcyon: { account: "Halcyon Health", title: "Follow up with Lena Cho after Jordan's call", sub: "From Jordan · Tier 1", tier: 1, why: "Lena started as Head of Workplace on Dec 2 and runs quarterly offsites across 6 offices.", draft: "Jordan mentioned you're planning quarterly offsites across six offices. Happy to share how teams book and expense group travel in one place.", fromJordan: true },
-  corvid: { account: "Corvid Robotics", title: "Multi-thread finance after the intro call", sub: "From Jordan · Tier 2", tier: 2, why: "Marcus Bell, a former champion, just joined as Director of Finance.", draft: "Following today's call with Jordan, sharing a 2-minute overview of how finance teams close T&E faster.", fromJordan: true },
-  northgate: { account: "Northgate Supply", title: "Reach the spend-tools owner under the CFO", sub: "From Jordan · Tier 2", tier: 2, why: "The CFO named “simplifying spend tools” a 2027 priority.", draft: "Your CFO flagged simplifying spend tools for 2027. Happy to share how peers scoped it.", fromJordan: true },
-  larkspur: { account: "Larkspur Logistics", title: "Test the need with the field sales hiring manager", sub: "From Jordan · Tier 2", tier: 2, why: "7 field sales roles open (2.3× normal); JDs say 50% travel.", draft: "Noticed Larkspur is growing the field team with a lot of travel. Happy to share how similar teams keep travel costs predictable.", fromJordan: true },
-};
-
-const holds = [
-  { id: "meridian", account: "Meridian Freight Systems", tier: 1, status: "AE-led", action: "Hold: Jordan's warm intro", detail: "Jordan owns the intro to Priya Raman via Alex Kim. No touches until it lands." },
-  { id: "halcyon", account: "Halcyon Health", tier: 1, status: "AE meeting today", action: "Hold until after 10:00", detail: "Jordan meets Sam Ortiz at 10:00. Lena Cho comes to you if Jordan hands her off." },
-];
-
 export default function SdrPage() {
-  const { s, push } = useStory();
+  const { s, push, remember } = useStory();
   const { msg, notify } = useToast();
-  const [sheet, setSheet] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   const [chat, setChat] = useState<string | null>(null);
-  if (!s.published) return <div><div className="eyebrow">Maya Okafor · SDR</div><h1 className="hero-title">No queue yet.</h1><div className="hero-actions"><Link className="btn btn-primary" href="/revops">Go to step 1</Link></div></div>;
+  const [editing, setEditing] = useState(false);
+  const [bulk, setBulk] = useState<string[] | null>(null);
+  if (!s.published) return <div><div className="eyebrow">Maya Okafor · SDR</div><h1 className="hero-title">No list yet.</h1><div className="hero-actions"><Link className="btn btn-primary" href="/revops">Go to step 1</Link></div></div>;
 
-  const fromJordan: Task[] = s.handoffs.filter((h) => handoffTask[h]).map((h) => ({ id: h, ...handoffTask[h] }));
-  const tasks = [...fromJordan, ...own].slice(0, 5);
-  const left = tasks.filter((t) => !s.sdrDone.includes(t.id)).length;
-  const t = tasks.find((x) => x.id === sheet);
-  const h = holds.find((x) => x.id === sheet && !t);
-  const send = (id: string) => { push("sdrDone", id); notify("First touch sent. Logged for Jordan."); };
+  // Jordan's hand-offs become SDR accounts, with Jordan's note riding along
+  const fromJordan: Acct[] = s.handoffs.filter((id) => handoffFor[id]).map((id) => {
+    const base = aeAccounts.find((x) => x.id === id)!;
+    const h = handoffFor[id];
+    return {
+      ...base, id: `h-${id}`, rep: "Jordan", line: h.line, short: h.short, lane: "approve", who: "Hunter", when: "Now",
+      action: "Approve and send", doneMsg: "First touch sent. Logged for Jordan.", learns: "how you open on accounts Jordan hands you",
+      draft: { to: "the new contact", channel: "Email", text: h.draft }, aeNote: s.notes[id] || "Handed off without a note.",
+      activity: [{ date: "Today", text: "Jordan handed this to you" }, ...base.activity],
+    };
+  });
+  const list: Acct[] = [...fromJordan, ...sdrAccounts.filter((x) => !(x.id === "halcyon-hold" && s.handoffs.includes("halcyon")))];
 
-  const accounts = [
-    ...holds.filter((x) => !s.handoffs.includes(x.id)).map((x) => ({ id: x.id, name: x.account, line: `Tier ${x.tier} · ${x.status}`, action: x.action, can: false })),
-    ...tasks.map((x) => ({ id: x.id, name: x.account, line: x.sub, action: s.sdrDone.includes(x.id) ? "Sent ✓" : "Approve first touch", can: !s.sdrDone.includes(x.id) })),
-  ].slice(0, 5);
-
-  const registry = {
-    summary: { title: "Today", size: "third" as const, render: () => (<><div className="stat-big">{left}</div><div className="stat-sub">first touches to approve</div><div className="stat-sub">{fromJordan.length} from Jordan · {holds.length} on hold</div></>) },
-    notes: { title: "Notes from Jordan", size: "third" as const, render: () => (fromJordan.length ? fromJordan.map((f) => <div key={f.id} className="note" style={{ marginBottom: ".5rem" }}><div className="note-head">{f.account}</div>{s.notes[f.id] || "Handed off without a note"}</div>) : <div className="stat-sub">When Jordan hands you an account, the note appears here.</div>) },
-    memory: { title: "Hunter remembers", size: "third" as const, render: () => (s.memories.length ? s.memories.slice(-3).map((m, i) => <div key={i} className="memory-item"><span className="tag tag-violet">{m.kind}</span> {m.account}</div>) : <div className="stat-sub">Jordan&apos;s feedback on shared accounts shows up here.</div>) },
-    tasks: { title: "Task queue", meta: `${left} of ${tasks.length} left`, render: () => tasks.map((x) => <Row key={x.id} lead={x.fromJordan ? <span className="tag tag-blue">Jordan</span> : <span className="tag">T{x.tier}</span>} title={x.title} sub={x.account} done={s.sdrDone.includes(x.id)} onOpen={() => setSheet(x.id)} />) },
-    accounts: { title: "Top accounts", meta: "one action each", render: () => accounts.map((a) => (
-      <div key={a.id} className="acct">
-        <div style={{ flex: 1, minWidth: 0 }}><button className="acct-name" onClick={() => setSheet(a.id)}>{a.name}</button><div className="acct-action">{a.line}</div></div>
-        {a.can ? <button className="btn btn-sm btn-primary" onClick={() => send(a.id)}>{a.action}</button> : <span className="tag tag-amber">{a.action}</span>}
-        <button className="btn btn-sm btn-ai" onClick={() => setChat(a.id)}>Review with AI</button>
-      </div>
-    )) },
+  const isDone = (a: Acct) => s.sdrDone.includes(a.id);
+  const lane = (a: Acct) => (isDone(a) ? "done" : a.lane);
+  const act = (a: Acct, quiet?: boolean) => {
+    push("sdrDone", a.id);
+    if (a.learns) remember(a.name, "Learned", a.learns);
+    if (!quiet) notify(a.doneMsg ?? "Done", a.learns);
   };
 
-  const chatTask = tasks.find((x) => x.id === chat);
-  const chatHold = holds.find((x) => x.id === chat);
+  const items: FItem[] = list.map((a) => ({
+    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), who: a.who, when: a.when, value: a.value,
+    signal: a.signals.map((g) => `${g.kind} · ${g.strength}`).join(", "),
+    chips: <SignalChips a={a} />,
+    flags: a.aeNote ? <span className="tag tag-blue">✎ Note from Jordan</span> : undefined,
+    action: a.action, onAct: a.action ? () => act(a) : undefined,
+  }));
+  const nApprove = items.filter((i) => i.lane === "approve").length;
+  const nYou = items.filter((i) => i.lane === "you").length;
+  const notes = list.filter((x) => x.aeNote);
+
+  const registry = {
+    today: { title: "Today", size: "third" as const, render: () => (<><div className="stat-big">{nApprove + nYou}</div><div className="stat-sub">{nApprove} first touches to approve · {nYou} your moves</div><div className="stat-sub">{items.filter((i) => i.lane === "next").length} on hold for Jordan</div></>) },
+    notes: { title: "Notes from Jordan", size: "third" as const, render: () => notes.slice(0, 2).map((n) => <div key={n.id} className="mini-note"><b>{n.name}</b> · {n.aeNote}</div>) },
+    pace: { title: "This week", size: "third" as const, render: () => (<><div className="stat-big">{23 + s.sdrDone.length}</div><div className="stat-sub">first touches · 6 meetings booked</div><div className="bar"><span style={{ width: "62%" }} /></div></>) },
+    tiers: { title: "Where they come from", size: "third" as const, render: () => <div className="stat-sub">Jordan&apos;s hand-offs first, then Tier 3–4 signals by strength. Tier 1–2 stay with Jordan unless handed off.</div> },
+  };
+
+  const a = list.find((x) => x.id === open);
+  const c = list.find((x) => x.id === chat);
+  const learned = (x: Acct) => s.memories.filter((m) => m.account === x.name).map((m) => m.text);
+  const bulkAccts = (bulk ?? []).map((id) => list.find((x) => x.id === id)!).filter(Boolean);
 
   return (
     <div>
       <Toast msg={msg} />
-      <div className="eyebrow">Maya Okafor · SDR · works Jordan&apos;s book</div>
-      <h1 className="hero-title">Morning, Maya.<br /><span className="blue">{left} first touches</span> ready for you.</h1>
-      <div className="hero-sub">{fromJordan.length ? `${fromJordan.length} came from Jordan, with notes.` : "Tier 3–4 signals are yours; Jordan's hand-offs land at the top."}</div>
+      <PageTop eyebrow="Maya Okafor · SDR · works Jordan's book" title={<>Morning, Maya.</>}
+        sub={<><span className="blue">{nApprove} first touches</span> ready · {nYou} your moves · {fromJordan.length + 1} from Jordan, with notes</>}
+        editing={editing} onEdit={() => setEditing(!editing)} notify={notify} />
 
-      <WidgetHome persona="sdr" registry={registry} defaults={["summary", "notes", "memory", "tasks", "accounts"]} />
+      <WidgetHome persona="sdr" registry={registry} defaults={["today", "notes", "pace"]} editing={editing} />
 
-      {t && (
-        <BottomSheet open title={t.account} subtitle={t.sub} onClose={() => setSheet(null)}
+      <Finder persona="sdr" items={items} onOpen={setOpen} onBulk={setBulk} />
+
+      {a && (
+        <Peek open title={a.name} sub={<>Tier {a.tier} · {a.stage}</>} onClose={() => setOpen(null)}
           footer={<>
-            <button className="btn btn-ai" onClick={() => { setSheet(null); setChat(t.id); }}>Review with AI</button>
-            <button className="btn btn-primary" disabled={s.sdrDone.includes(t.id)} onClick={() => send(t.id)}>{s.sdrDone.includes(t.id) ? "Sent ✓" : "Approve and send"}</button>
+            <div className="peek-tertiary">{a.rep === "Jordan" && lane(a) !== "done" && <button className="link" onClick={() => notify("Sent back to Jordan with a note")}>Hand back to Jordan</button>}</div>
+            <button className="btn btn-ai" onClick={() => { setOpen(null); setChat(a.id); }}>✦ Review with AI</button>
+            {a.action && <button className="btn btn-primary" disabled={isDone(a)} onClick={() => act(a)}>{isDone(a) ? "Done ✓" : a.action}</button>}
           </>}>
-          {t.fromJordan && <div className="note"><div className="note-head">Note from Jordan</div>{s.notes[t.id] || "Handed off without a note"}</div>}
-          <div><div className="label">Why now</div>{t.why}</div>
-          <div><div className="label">Draft</div><div className="passage">{t.draft}</div></div>
-          <div className="w-meta">No one at this account has been touched in the last 14 days.</div>
-        </BottomSheet>
-      )}
-      {h && (
-        <BottomSheet open title={h.account} subtitle={`Tier ${h.tier} · ${h.status}`} onClose={() => setSheet(null)}>
-          <div>{h.detail}</div>
-          {h.id === "meridian" && s.aeDone.includes("ap-1") && <div className="note"><div className="note-head">Update</div>Jordan sent the intro ask to Alex Kim this morning.</div>}
-        </BottomSheet>
+          <AccountBody a={a} notify={notify} notes={[{ head: "Note from Jordan (AE)", text: a.aeNote ?? "" }, { head: "From your manager", text: s.managerNotes[a.id.replace("h-", "")] ?? "" }]} />
+        </Peek>
       )}
 
-      <ReviewChat open={!!chat} onClose={() => setChat(null)}
-        context={chatTask?.account ?? chatHold?.account ?? ""} sub={chatTask?.sub ?? chatHold?.status}
-        opener={chatHold ? `Why can't I touch ${chatHold.account} today?` : `Help me with the first touch to ${chatTask?.account ?? "this account"}.`}
-        respond={(q): Answer => {
-          if (chatHold) return { paras: [`<b>${chatHold.account} is on hold.</b> ${chatHold.detail}`, "Holding avoids a double touch that could burn Jordan's warm path."], followups: ["When can I reach out?"] };
-          if (!chatTask) return { paras: ["Pick an account to review."] };
-          if (q.toLowerCase().includes("shorter")) return { paras: ["Shorter:", `“${chatTask.draft.split(".")[0]}. Worth a quick look?”`], actions: [{ label: "Approve and send", run: () => send(chatTask.id) }] };
-          return {
-            paras: [`<b>Why now:</b> ${chatTask.why}`, `<b>Suggested first touch:</b> “${chatTask.draft}”`],
-            bullets: chatTask.fromJordan ? [`Jordan's note: ${s.notes[chatTask.id] || "none"}`] : undefined,
-            cites: ["Apollo · signal record", "CRM activity · last 14 days"],
-            actions: [{ label: "Approve and send", run: () => send(chatTask.id) }],
-            followups: ["Make it shorter", "Who else at the account should I reach?"],
-          };
+      <BulkDialog ids={bulk} names={bulkAccts.map((x) => x.name)} onClose={() => setBulk(null)}
+        rules={[
+          { id: "sdr-linkedin", label: "LinkedIn connect requests on Tier 3–4", sub: "No message beyond the connect note" },
+          { id: "sdr-tasks", label: "Call tasks and contact research", sub: "Internal work, inside RevOps' budget" },
+          { id: "sdr-email", label: "First-touch emails on Tier 3–4", sub: "", locked: s.guardrails.sdrSendsTier34 ? "Customer-facing. RevOps requires your approval." : "RevOps turned off SDR sends." },
+        ]}
+        onConfirm={(rules) => {
+          bulkAccts.forEach((x) => act(x, true));
+          rules.forEach((r) => push("autoApprove", r));
+          setBulk(null);
+          notify(`Done: ${bulkAccts.length} first touches`, rules.length ? "to send connects and set up call tasks without asking" : "your preferred openers by tier");
+        }} />
+
+      <ReviewChat open={!!c} onClose={() => setChat(null)} context={c?.name ?? ""} sub={c ? `Tier ${c.tier} · ${c.stage}` : undefined}
+        opener={c ? (c.lane === "next" ? `Why can't I touch ${c.name} today?` : `Help me with ${c.name}. What should I do first?`) : ""}
+        respond={(q) => {
+          const ans = acctAnswer(c!, q, learned(c!), c?.action && !isDone(c) ? { label: c.action, run: () => act(c) } : undefined);
+          if (c?.aeNote && !q.toLowerCase().includes("shorter")) ans.paras.splice(ans.paras.length > 1 ? 1 : 0, 0, `<b>Jordan's note:</b> ${c.aeNote}`);
+          return ans;
         }} />
     </div>
   );
