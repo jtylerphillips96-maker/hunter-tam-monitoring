@@ -21,8 +21,8 @@ Hunter's vendor integrations do one-off, pull-style enrichment today. This proje
 
 Four connected flows. Start at **RevOps**; the other three unlock when RevOps publishes.
 
-1. **RevOps builds the app** (`/revops`): "What would you like to build today?" → Build TAM monitoring. Hunter checks 6 months of wins against the signals your vendors carry, ranks them, and you QA them on real wins one at a time. Then subscribe to the sources each signal needs, confirm the cost, publish the daily brief, and set guardrails and per-AE caps.
-2. **AE gets the brief** (`/ae`): one feed ranked by impact on the rep's number. Hunter's prepared work (approve) is kept apart from the rep's own moves. Open any account to cycle through the sheet: contact, activity history, why now with sources, next step. Meridian gets action; Larkspur waits, and the sheet says why.
+1. **RevOps builds the app** (`/revops`): "What would you like to build today?" → Build TAM monitoring. Hunter checks 6 months of wins against the signals your vendors carry, ranks them, and you review them on real wins one at a time. Then subscribe to the sources each signal needs, confirm the cost, publish the daily brief, and set guardrails and per-AE caps.
+2. **AE gets the brief** (`/ae`): one feed ranked by impact on the rep's number. Hunter's prepared work (approve) is kept apart from the rep's own moves. Open any account to cycle through the sheet: activity history, why now with sources, how T1 moves fit the account strategy, then the next step with the person to reach. Meridian gets action; Larkspur waits, and the sheet says why.
 3. **SDR works the hand-offs** (`/sdr`): the same feed with the AE's notes on each hand-off, and calls placed from Hunter.
 4. **Sales manager** (`/leader`): attainment and forecast, 3× pipeline coverage, then a queue of approvals, including cost and adoption.
 

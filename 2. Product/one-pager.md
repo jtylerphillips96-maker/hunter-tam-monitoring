@@ -36,4 +36,4 @@
 - **#1 hypothesis:** if AEs get a short, explained, quota-framed brief, then they act on it and build incremental pipeline. **Test:** 10+ mid-market AEs. **Pass = ≥40% "very disappointed."**
 - **North star:** pipeline **+20% vs not-yet teams** `[assumption]` → **Input:** positive task interaction **≥60%** → **Safeguard:** signal precision **≥80%**. **The logic:** acting on the right signals builds pipeline.
 
-*Out of scope for v1:* private-company news (next), sending without approval (never), enterprise (later).
+*Out of scope for v1:* private-company news (next), cold sends without approval (never), enterprise (later).

@@ -40,7 +40,7 @@ export default function SdrPage() {
     const next = order.slice(i + 1).find((id) => { const x = list.find((y) => y.id === id); return x && !isDone(x) && x.id !== fromId && x.action; });
     setOpen(next ?? null);
   };
-  const autoType = (a: Acct) => (a.tier >= 3 && a.signals[0]?.kind === "Job change" && a.lane === "approve" ? "first touches on Tier 3–4 job changes" : undefined);
+  const autoType = (a: Acct) => (a.tier >= 3 && a.signals[0]?.kind === "Job change" && a.lane === "approve" ? "follow-ups to existing Tier 3–4 contacts" : undefined);
   const request = (type: string) => set({ autoRequests: [...s.autoRequests.filter((x) => x.type !== type), { who: "Maya", type, status: "pending" }] });
   const asked = (type?: string) => !!type && (s.autoApprove.includes(type) || s.autoRequests.some((x) => x.type === type && x.status !== "declined"));
   const act = (a: Acct, opts?: { quiet?: boolean; fromSheet?: boolean }) => {
@@ -122,7 +122,7 @@ export default function SdrPage() {
         rules={[
           { id: "sdr-linkedin", label: "LinkedIn connect requests on Tier 3–4", sub: "No message beyond the connect note" },
           { id: "sdr-tasks", label: "Call tasks and contact research", sub: "Internal work, inside your monthly credit cap" },
-          { id: "first touches on Tier 3–4 job changes", label: "First touches on Tier 3–4 job changes", sub: "AI messages customers for you; undo within 10 minutes", request: true },
+          { id: "follow-ups to existing Tier 3–4 contacts", label: "Follow-ups to existing Tier 3–4 contacts", sub: "AI messages customers for you; undo within 10 minutes", request: true },
         ]}
         onConfirm={(rules) => {
           bulkAccts.forEach((x) => act(x, { quiet: true }));

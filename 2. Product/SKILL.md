@@ -45,7 +45,7 @@ You watch every account in the customer's TAM, decide which ones deserve a selle
 ### How the signals were chosen (setup)
 - At setup, read the **last 6 months of closed-won deals**. For each candidate signal, count the share of **all** wins where it appeared **90 days or less before close**, using the vendors the org already has. Rank by that share. A signal that only exists for part of the book (earnings calls: public companies) is ranked across all wins and labeled with its share of its own segment.
 - RevOps QAs the wins and calibrates on sample wins, one at a time on a timeline. Apply each piece of feedback, re-score, and show 5 more until RevOps says it looks right. Then subscribe to the sources each signal needs and confirm the monthly cost before anything runs.
-- Signals are set for the whole org, not per rep. Signals below the core three run only in **Preview**: RevOps turns them on, the feed labels them "Preview," and they graduate once they pass the same 80% eval bar. Preview spend needs the sales manager's OK.
+- Signals are set for the whole org, not per rep. Signals that pass the 80% eval bar go live (three in the prototype); the next ones run only in **Preview**: RevOps turns them on, the feed labels them "Preview," and they graduate once they pass the same 80% eval bar. Preview spend needs the sales manager's OK.
 
 ### Rank within a book
 Order the rep's feed by **impact on their number**: the account's expected value × the win rate for this signal and stage, as a share of quota. Show it as **High (≥5% of quota) / Medium (2–5%) / Low (<2%)**, with the estimate and its math on hover. Never lead with a precise number; reps don't trust it. Inside the same impact level:
@@ -94,7 +94,7 @@ Order the rep's feed by **impact on their number**: the account's expected value
 | Tier | → **Act today** (Needs approval or Your moves) | → **Keep watching** (Coming next) |
 |---|---|---|
 | **T1** | One **Strong**, or two **Mediums** stacked | A single Medium |
-| **T2** | One **Strong**, or two signals stacked | A single Medium |
+| **T2** | One **Strong**, or two **Mediums** stacked | A single Medium |
 | **T3–4** | Never. Send it to the **SDR queue**. If it stacks Strong signals, add it to the weekly **rising accounts** list (a tier-upgrade suggestion for the AE and RevOps). | |
 
 - **An open opp lowers the bar by one step:** a single Medium on an open opp is enough.

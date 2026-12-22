@@ -187,7 +187,7 @@ export const comparison = {
     { label: "The evidence", a: "CFO named a program with a number and date; a champion joined; a JD names the need", b: "JDs say “50% travel” but name no T&E need" },
     { label: "Spend", a: "$1.20 act enrichment (contacts)", b: "$0.20 verify only · $0 act" },
     { label: "Hunter did", a: "Drafted the intro ask, updated the account plan, held the SDR", b: "Logged it on the account plan, set a 14-day re-check" },
-    { label: "Seller sees", a: "A full card in Focus today + 1 approval", b: "One line in Keep watching + Promote" },
+    { label: "Seller sees", a: "A full card in Act today + 1 approval", b: "One line in Keep watching + a 14-day re-check" },
   ],
   why: "Need, person and timing are all confirmed at Meridian. Larkspur has an implied need only, with no person and no initiative, and as a private company there's no earnings call to confirm it. Same TAM, same night, same rules.",
 };

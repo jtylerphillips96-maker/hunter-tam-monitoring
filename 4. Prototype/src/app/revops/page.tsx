@@ -478,7 +478,7 @@ function BriefArtifact({ tab, setTab, fb }: { tab: "ae" | "sdr"; setTab: (t: "ae
 
 const rules: { key: string; label: string; sub: string; locked?: boolean }[] = [
   { key: "approveCustomerFacing", label: "Reps approve messages to new contacts", sub: "First notes, intro asks, LinkedIn", locked: true },
-  { key: "repsAutoFollowups", label: "Reps can request auto-approve for follow-ups", sub: "Existing contacts on open opps only; you approve each request" },
+  { key: "repsAutoFollowups", label: "Reps can request auto-approve for follow-ups", sub: "Existing contacts only (AE open opps, SDR Tier 3–4); you approve each request" },
   { key: "assetsOnStrong", label: "Hunter builds assets for Strong signals", sub: "Proposals and one-pagers, attached as drafts for review" },
   { key: "internalAuto", label: "Hunter does internal work on its own", sub: "Enrich, update the account plan, draft, queue SDR tasks" },
   { key: "sdrSendsTier34", label: "SDRs can send on Tier 3–4", sub: "Tier 1–2 stay with the AE unless handed off" },

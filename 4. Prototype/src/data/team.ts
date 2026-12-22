@@ -12,7 +12,7 @@ export const bySignal = [
 ];
 
 export const cost = {
-  // Pilot: 25 live AEs. Customer Flex Credits (1 credit = $0.005) [assumption on unit prices]
+  // Wave 1: 25 live AEs. Customer Flex Credits (1 credit = $0.005) [assumption on unit prices]
   stack: [
     { line: "Vendor events (Apollo, per matched event)", formula: "18,420 events × 10 credits", credits: 184200 },
     { line: "Verify lookups (Exa, per lookup)", formula: "6,110 lookups × 20 credits", credits: 122200 },
@@ -33,7 +33,7 @@ export const cost = {
   vendors: [
     { name: "Apollo", role: "Hiring surges (push) + contacts", status: "Push live", events: "18,420 matched events this month" },
     { name: "Exa", role: "Verify lookups (JDs, bios, press)", status: "Pull · per lookup", events: "6,110 lookups" },
-    { name: "Transcript vendor", role: "Earnings calls (on the earnings calendar)", status: "Calendar-driven", events: "1,930 transcripts" },
+    { name: "Quartr", role: "Earnings calls (on the earnings calendar)", status: "Calendar-driven", events: "1,930 transcripts" },
   ],
   interactionRate: 64,
 };

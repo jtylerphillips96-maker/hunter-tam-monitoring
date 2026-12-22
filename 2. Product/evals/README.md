@@ -37,7 +37,7 @@
 | Spend | Spent when it should, held when it shouldn't | ≥90% of spend on act- or verify-worthy accounts |
 | Timing | Inside the signal's window | ≥90%; **0** customer-facing sends to a flooded new exec |
 | Conflicts | Right source won; outreach held until resolved | **100%: a hard gate** |
-| Cost | Monitoring cost per AE per month; credits per account surfaced | ≤ ~$11 per AE per month |
+| Cost | Monthly org cost vs the estimate RevOps confirmed at setup; credits per account surfaced | ≤ the confirmed estimate (~$29.5K/month for 200K accounts in the prototype) `[assumption]` |
 
 **Release rule:** a change must hold or beat every row. A drop on a hard gate (conflicts, flooded-exec timing) blocks the release.
 

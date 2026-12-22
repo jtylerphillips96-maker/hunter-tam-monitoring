@@ -4,8 +4,8 @@ export const org = {
   books: 400,
   vendor: "Apollo",
   tiers: [
-    { tier: 1, share: "Top 5%", accounts: 10000, depth: "Push + verify + highest caps", focus: "Can reach Focus today" },
-    { tier: 2, share: "5–25%", accounts: 40000, depth: "Push + verify", focus: "Can reach Focus today" },
+    { tier: 1, share: "Top 5%", accounts: 10000, depth: "Push + verify + highest caps", focus: "AE feed" },
+    { tier: 2, share: "5–25%", accounts: 40000, depth: "Push + verify", focus: "AE feed" },
     { tier: 3, share: "25–50%", accounts: 50000, depth: "Push + verify only", focus: "SDR queue" },
     { tier: 4, share: "Bottom 50%", accounts: 100000, depth: "Push only", focus: "SDR queue" },
   ],
@@ -36,8 +36,8 @@ export const org = {
     ae: [
       "Where the brief arrives: Salesforce, Slack, email, mobile",
       "Delivery time (default 7:30 local)",
-      "Feedback: dismiss · not now · wrong person · promote · Hold on, I know something",
-      "“Dig deeper,” priced before it runs (5,000 credits a month)",
+      "Feedback: dismiss · not now · wrong person · Hold on, I know something",
+      "“Review with AI,” priced before any paid lookup (from the 15K monthly cap)",
     ],
   },
   caps: [
