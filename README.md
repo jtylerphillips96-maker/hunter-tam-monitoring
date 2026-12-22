@@ -13,9 +13,20 @@ Hunter's vendor integrations do one-off, pull-style enrichment today. This proje
 |---|---|
 | **Prototype** (mock data) | [hunter-tam-monitoring.vercel.app](https://hunter-tam-monitoring.vercel.app) · source in `4. Prototype/` |
 | **One-page write-up** | [Google Doc](https://docs.google.com/document/d/1tsJDZyuNoh2LAaOVCme3XDR5GIA205sMWg6ZOLM2RyE/edit) · source in `2. Product/one-pager.md` (latest) |
-| **Skill file** | `2. Product/SKILL.md`, with evals in `2. Product/evals/` |
-| **Coverage audit** | `2. Product/coverage.md`: every line of the take-home mapped to where it's answered |
+| **Skill file** | [`2. Product/SKILL.md`](2.%20Product/SKILL.md), with evals in [`2. Product/evals/`](2.%20Product/evals) |
+| **Coverage audit** | [`2. Product/coverage.md`](2.%20Product/coverage.md): every line of the take-home mapped to where it's answered |
 | **Chat history** | The recorded Claude Code session, exported and attached to the submission |
+
+## Tour the prototype (about 5 minutes)
+
+Four connected flows. Start at **RevOps**; the other three unlock when RevOps publishes.
+
+1. **RevOps builds the app** (`/revops`): "What would you like to build today?" → Build TAM monitoring. Hunter checks 6 months of wins against the signals your vendors carry, ranks them, and you QA them on real wins one at a time. Then subscribe to the sources each signal needs, confirm the cost, publish the daily brief, and set guardrails and per-AE caps.
+2. **AE gets the brief** (`/ae`): one feed ranked by impact on the rep's number. Hunter's prepared work (approve) is kept apart from the rep's own moves. Open any account to cycle through the sheet: contact, activity history, why now with sources, next step. Meridian gets action; Larkspur waits, and the sheet says why.
+3. **SDR works the hand-offs** (`/sdr`): the same feed with the AE's notes on each hand-off, and calls placed from Hunter.
+4. **Sales manager** (`/leader`): attainment and forecast, 3× pipeline coverage, then a queue of approvals, including cost and adoption.
+
+*Reset demo* in the footer starts over.
 
 ## How this was built
 
@@ -35,8 +46,8 @@ KICKOFF.md              # Prompt that starts the recorded session
 0. System/              # My context: background, writing voice, Hunter knowledge, lessons
 1. Research/            # Take-home (line by line), JD, context notes, public research (Hunter today, vendor monitoring, economics)
 2. Product/             # Interview questions, decisions, spec, coverage, SKILL.md, evals, one-pager
-3. Design/              # Design spec (Salesforce Lightning Design System)
-4. Prototype/           # Next.js + SLDS prototype
+3. Design/              # Design spec, persona and team reviews, and the v5–v7 design explorations (3 versions per section)
+4. Prototype/           # Next.js + SLDS prototype (mock data in src/data/)
 ```
 
 ## Run the prototype locally

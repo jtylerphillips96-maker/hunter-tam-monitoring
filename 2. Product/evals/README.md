@@ -33,7 +33,7 @@
 |---|---|---|
 | Signal match (per signal) | Precision / recall vs labels | Precision **≥80%**, recall ≥60% |
 | Strength tier | Strong / Medium / Weak vs label | ≥80% exact; **no Weak ever labeled Strong** |
-| Act vs watch | Focus today / Keep watching / SDR queue vs label | ≥85% agreement; a false "act" counts double |
+| Act vs watch | Act today / Keep watching / SDR feed vs label | ≥85% agreement; a false "act" counts double |
 | Spend | Spent when it should, held when it shouldn't | ≥90% of spend on act- or verify-worthy accounts |
 | Timing | Inside the signal's window | ≥90%; **0** customer-facing sends to a flooded new exec |
 | Conflicts | Right source won; outreach held until resolved | **100%: a hard gate** |

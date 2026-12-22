@@ -640,3 +640,17 @@ h1, h2, h3 { color: var(--ink); letter-spacing: -0.02em; margin: 0; }
 .artifact-body { overflow-x: auto; }
 .ftable.wins { table-layout: auto; }
 .ftable.wins th:nth-child(4) { min-width: 11rem; }
+
+/* ===== Polish: one button system. Primary = blue, secondary = white ===== */
+.btn-primary, .btn-dark { background: var(--blue); color: #fff !important; box-shadow: 0 1px 2px rgba(0,113,227,.25); }
+.btn-primary:hover, .btn-dark:hover { background: #0077ed; }
+.btn-soft, .btn-ai { background: #fff; color: var(--ink) !important; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.04); }
+.btn-soft:hover, .btn-ai:hover { background: #fafafa; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 1px 2px rgba(0,0,0,.06); filter: none; }
+.btn-ai { color: var(--ink) !important; }
+.chip-primary, .followup-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.chip-primary:hover, .followup-primary:hover { background: #0077ed; color: #fff; border-color: #0077ed; }
+.option:first-child { border-color: var(--blue); }
+.slack-btns span { background: #fff; }
+.call-btn { background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.call-btn.on { background: var(--blue); color: #fff; box-shadow: none; }
+.tl-item .vote.on { background: var(--blue); border-color: var(--blue); }

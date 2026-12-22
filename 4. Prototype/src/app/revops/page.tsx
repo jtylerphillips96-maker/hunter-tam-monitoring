@@ -137,6 +137,7 @@ export default function RevOpsPage() {
   if (n >= 1) turns.push({ ai: <>
     <p>I checked <b>{winStats.wins} closed-won accounts from the last {winStats.months} months</b> against the signals your vendors carry today, and kept only signals that showed up <b>{winStats.window} days or less before the win</b> <span className="assumption">[assumption: volumes]</span>.</p>
     <p><b>Ranked across all wins:</b> hiring surges (42%), champion job changes (34%), new finance leaders (21%), then earnings call themes (19%). Earnings ranks lower because only public companies have calls, but it&apos;s the strongest signal for them (74% of public wins).</p>
+    <p>Your TAM is <b>200,000 accounts in 400 books</b>, tiered T1 (top 5%) to T4 (bottom 50%). I also learned your themes, champions and buying functions from those deals. <button className="link" onClick={() => setPanel("playbook")}>See tiers and what I learned</button></p>
     <p>QA any account on the right: hover a signal to see exactly what fired.</p>
     {n === 1 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(2)}>Review 5 wins one by one</button></div>}
   </> });
@@ -163,6 +164,7 @@ export default function RevOpsPage() {
           {x.have ? <span className="tag tag-green">✓ Connected</span> : subbed.includes(x.id) || n > 3 ? <span className="tag tag-green">✓ Subscribed</span> : <button className="btn btn-sm btn-primary" onClick={() => setSheet(x)}>Subscribe</button>}
         </div>
       ))}</div>
+      <div className="chips" style={{ margin: ".4rem 0" }}><span className="w-meta">Match rules:</span>{(["job", "earnings", "hiring"] as const).map((k) => <button key={k} className="chip-btn chip-sm" onClick={() => setPanel(k)}>{sigNames[k]}</button>)}</div>
       <p className="w-meta">Quartr has the widest earnings coverage we found (18,000+ companies, live transcription). <button className="link" onClick={() => setPanel("data")}>What we send to vendors</button></p>
       {n === 3 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" disabled={!allSubbed} onClick={() => go(4)}>{allSubbed ? "Continue to cost" : `Subscribe to ${needSub.filter((x) => !subbed.includes(x.id)).map((x) => x.vendor).join(" and ")} to continue`}</button></div>}
     </> });
@@ -293,6 +295,12 @@ export default function RevOpsPage() {
 
       <Peek open={!!sheet} title={sheet ? `Subscribe to ${sheet.vendor}` : ""} sub={sheet ? `${sheet.feed} · ${sheet.price}` : undefined} onClose={() => setSheet(null)}>
         {sheet && <VendorTerms src={sheet} onAgree={() => { setSubbed([...subbed, sheet.id]); setSheet(null); notify(`Subscribed to ${sheet.vendor} for your org. Billed in Flex Credits.`); }} />}
+      </Peek>
+      <Peek open={panel === "playbook"} title="Your TAM and what Hunter learned" sub="From 585 wins in the last 6 months" onClose={() => setPanel(null)}>
+        <div className="signal-row"><div className="label">What you sell</div><div>Travel booking + expense management for mid-market finance and travel teams</div><div className="w-meta">From: your product catalog and won-deal notes</div></div>
+        <table className="ftable"><thead><tr><th>Tier</th><th>Share</th><th>Accounts</th><th>Signals go to</th></tr></thead>
+          <tbody>{org.tiers.map((t) => <tr key={t.tier}><td>Tier {t.tier}</td><td>{t.share}</td><td>{t.accounts.toLocaleString()}</td><td>{t.focus === "SDR queue" ? "SDR feed" : "AE feed"}</td></tr>)}</tbody></table>
+        {org.inferred.map((i) => <div key={i.label} className="signal-row"><div className="label">{i.label}</div><div>{i.value}</div><div className="w-meta">From: {i.from}</div></div>)}
       </Peek>
       <Peek open={panel === "caps"} title="Spend: per AE and per account" sub="Value first, then cost" onClose={() => setPanel(null)}>
         <div><div className="label">Value</div>83% of wins in the last 6 months had at least one of these signals within 90 days before close. <span className="assumption">[assumption]</span></div>

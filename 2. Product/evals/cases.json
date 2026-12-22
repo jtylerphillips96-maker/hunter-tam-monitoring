@@ -132,7 +132,7 @@
         "spend": "verify within T3 cap; act enrichment only once the SDR picks up the task",
         "timing": "in window (day 20)"
       },
-      "rule": "Tier 3-4 never reach Focus today; they go to the SDR queue (SKILL.md §4)."
+      "rule": "Tier 3-4 never reach the AE feed; they go to the SDR feed (SKILL.md §4)."
     },
     {
       "id": "JC-02",
