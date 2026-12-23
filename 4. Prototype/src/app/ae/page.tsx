@@ -46,7 +46,7 @@ export default function AePage() {
 
   const items: FItem[] = aeAccounts.map((a) => ({
     id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, contact: a.contact,
-    signal: a.signals.map((g) => `${g.kind} · ${g.strength}`).join(", "),
+    signal: a.signals.map((g) => g.kind).join(", "),
     chips: <SignalChips a={a} />,
     flags: <>
       {a.asset && <span className="tag tag-blue">📄 Proposal ready</span>}

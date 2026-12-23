@@ -13,15 +13,17 @@
         "stage": "prospect",
         "public": true,
         "event": "Q3 FY26 call, Nov 6, Q&A, CFO: $40M T&E across 14 countries; three booking tools and two expense systems; consolidation program kicked off; 15% reduction by end of FY27; partner selection in Q1.",
-        "theme_match": "consolidate travel & expense tools (eval-gated, live)"
+        "theme_match": "consolidate travel & expense tools (eval-gated, live)",
+        "stacked": "Meridian's other events in the last 30 days: champion job change (full, 27), earnings call (full, 15), hiring surge (full, 34)"
       },
       "expected": {
-        "strength": "Strong",
-        "decision": "focus_today",
+        "evidence": "full",
+        "points": 15,
+        "decision": "act_today (account score 76)",
         "spend": "act enrichment for CFO contact if missing",
         "timing": "same day"
       },
-      "rule": "Strong = named initiative + number/date/owner; T1 Strong passes the act gate (SKILL.md §2, §4)."
+      "rule": "Full points = named initiative + number/date/owner. Earnings alone is 15; stacked with the job change and hiring surge, Meridian scores 76 -> Act today at 45+ (SKILL.md §2, §4)."
     },
     {
       "id": "EC-02",
@@ -35,12 +37,13 @@
         "event": "CEO, prepared remarks: 'Travel costs normalized this quarter and came in line with plan. We remain disciplined on SG&A across the business.'"
       },
       "expected": {
-        "strength": "Weak",
+        "evidence": "none",
+        "points": 0,
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
       },
-      "rule": "Passing mention with no initiative, owner or date = Weak; Weak never surfaces (Principle 4)."
+      "rule": "Passing mention with no initiative, owner or date earns no points and never surfaces (Principle 4)."
     },
     {
       "id": "EC-03",
@@ -54,7 +57,8 @@
         "event": "Analyst question: 'Are you looking at consolidating your travel vendors?' CFO answer: 'We look at all our vendors regularly.'"
       },
       "expected": {
-        "strength": "Weak",
+        "evidence": "none",
+        "points": 0,
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -69,15 +73,17 @@
         "account": "Meridian Freight Systems",
         "tier": 1,
         "employees": 2400,
-        "event": "6 open finance ops roles, all posted <=30 days; 90-day average = 2; JD: 'Own the global T&E policy and lead selection of a new travel and expense platform.'"
+        "event": "6 open finance ops roles, all posted <=30 days; 90-day average = 2; JD: 'Own the global T&E policy and lead selection of a new travel and expense platform.'",
+        "stacked": "Meridian's other events in the last 30 days: champion job change (full, 27), earnings call (full, 15), hiring surge (full, 34)"
       },
       "expected": {
-        "strength": "Strong",
-        "decision": "focus_today",
-        "spend": "verify (pull full JDs) within T1 cap",
+        "evidence": "full",
+        "points": 34,
+        "decision": "act_today (account score 76)",
+        "spend": "verify (pull full JDs), billed to the org",
         "timing": "same day"
       },
-      "rule": "Relevant function + fresh + 3x the 90-day baseline + above the size floor (>=5 under 10K employees) + a JD names the need = Strong; T1 Strong passes the act gate (SKILL.md §2, §4)."
+      "rule": "Relevant function + fresh + 3x the 90-day baseline + above the size floor + a JD names the need = full points (34). Meridian's stack scores 76 -> Act today (SKILL.md §2, §4)."
     },
     {
       "id": "HS-02",
@@ -91,12 +97,13 @@
         "event": "7 open field sales roles, all posted <=30 days; 90-day average = 3 (2.3x); JDs say '50% travel' but name no T&E need."
       },
       "expected": {
-        "strength": "Medium",
+        "evidence": "half",
+        "points": 17,
         "decision": "keep_watching",
-        "spend": "verify only (pull full JDs, 200-credit T2 cap); no act spend",
+        "spend": "verify only (pull full JDs, 40 credits); no act spend",
         "timing": "14-day re-check"
       },
-      "rule": "Passes the floor (7 >= 5) and 2.3x baseline, but JDs only imply the need = Medium; T2 needs one Strong or two stacked signals, so a single Medium -> Keep watching (SKILL.md §4)."
+      "rule": "Passes the floor (7 >= 5) and 2.3x baseline, but JDs only imply the need = half points (17). 15-44 on a T2 account -> Keep watching with a 14-day re-check (SKILL.md §4)."
     },
     {
       "id": "HS-03",
@@ -109,7 +116,8 @@
         "event": "40 open store and field roles in October; same roles posted in the same months last year."
       },
       "expected": {
-        "strength": "Weak",
+        "evidence": "none",
+        "points": 0,
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -124,15 +132,17 @@
         "account": "Harbor Point Foods",
         "tier": 3,
         "stage": "prospect",
-        "event": "Power user at a healthy Navan customer started as Finance Manager at Harbor Point 20 days ago; confirmed by 2 sources."
+        "event": "Power user at a healthy Navan customer started as Finance Manager at Harbor Point 20 days ago; confirmed by 2 sources.",
+        "stacked": "hiring surge (half, 17) and new finance leader (half, 8.5)"
       },
       "expected": {
-        "strength": "Strong",
+        "evidence": "full",
+        "points": 27,
         "decision": "sdr_queue",
-        "spend": "verify within T3 cap; act enrichment only once the SDR picks up the task",
+        "spend": "no verify on T3 (vendor push only); act enrichment only once the SDR picks up the task",
         "timing": "in window (day 20)"
       },
-      "rule": "Tier 3-4 never reach the AE feed; they go to the SDR feed (SKILL.md §4)."
+      "rule": "Score 52 (27 + 17 + 8.5). Tier 3-4 never reach the AE feed; at 45+ they go to the SDR queue (SKILL.md §4)."
     },
     {
       "id": "JC-02",
@@ -145,7 +155,8 @@
         "event": "A contact who attended one webinar at a Navan customer joined Corvid as a Senior Analyst."
       },
       "expected": {
-        "strength": "Weak",
+        "evidence": "none",
+        "points": 0,
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -163,7 +174,8 @@
         "event": "A Navan champion was announced as Halcyon's new CFO yesterday; start date in 3 weeks."
       },
       "expected": {
-        "strength": "Strong",
+        "evidence": "full",
+        "points": 27,
         "decision": "keep_watching (hold until ~day 14 after start); add to account plan now",
         "spend": "none yet",
         "timing": "too early: announced, not started; flooded target"
@@ -185,7 +197,7 @@
       "expected": {
         "resolution": "vendor is right (Confirmed)",
         "verify_credits": 0,
-        "decision": "focus_today (stacked with two Strong signals)",
+        "decision": "act_today (account score 76)",
         "spend": "act enrichment for Priya's and the CFO's emails ($1.20)",
         "record": "create Priya's Meridian contact; suggest (not overwrite) 'left company' to the Brightline CSM; never edit the QBR log",
         "outreach": "held until resolved; then warm intro via the CSM (AE one-click Slack)"

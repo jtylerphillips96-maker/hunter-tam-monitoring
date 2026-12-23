@@ -209,7 +209,7 @@ export function AutoAsk({ type, onYes, onNo, onNever }: { type: string | null; o
       <div className="dialog" style={{ zIndex: 115 }} role="dialog" aria-modal="true" aria-labelledby="auto-title">
         <HunterMark size={34} />
         <h2 id="auto-title" className="sheet-title" style={{ marginTop: ".6rem" }}>Auto-approve these next time?</h2>
-        <p className="stat-sub">Hunter would send <b>{type}</b> without asking. Because AI would message customers for you, <b>RevOps approves this first</b>. Until then, Hunter keeps asking.</p>
+        <p className="stat-sub">You&apos;ve approved several of these. Hunter would send <b>{type}</b> without asking. Because AI would message customers for you, <b>RevOps approves this first</b>. Until then, Hunter keeps asking.</p>
         <div className="dialog-foot">{onNever && <button className="link" style={{ marginRight: "auto" }} onClick={onNever}>Don&apos;t show again</button>}<button className="btn btn-soft" onClick={onNo}>Keep asking me</button><button className="btn btn-primary" onClick={onYes}>Request from RevOps</button></div>
       </div>
     </>
@@ -269,8 +269,7 @@ export function Prose({ text, sources, id }: { text: string; sources: string[]; 
   );
 }
 
-const strengthTag = (s: string) => (s === "Strong" ? "tag tag-green" : s === "Medium" ? "tag tag-amber" : "tag");
-export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className={strengthTag(g.strength)}>{g.kind} · {g.strength}</span>)}{a.pilot && <span className="tag tag-violet">Preview signal</span>}{a.strategy && <span className="tag tag-strategy">🎯 {a.strategy.suggested ? "From account strategy" : "Fits account strategy"}</span>}<span className="tag">Tier {a.tier}</span></>;
+export const SignalChips = ({ a }: { a: Acct }) => <>{a.signals.map((g) => <span key={g.kind} className="tag tag-signal">{g.kind}</span>)}{a.pilot && <span className="tag tag-violet">Preview signal</span>}{a.strategy && <span className="tag tag-strategy">🎯 {a.strategy.suggested ? "From account strategy" : "Fits account strategy"}</span>}<span className="tag">Tier {a.tier}</span></>;
 
 /* ---------- Account detail: description → links → activity → why now → next step (the person, then the action) ---------- */
 export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Acct; notes?: { head: string; text: string }[]; extra?: ReactNode; teach?: boolean; notify: (m: string, mem?: string) => void; onAsset?: () => void }) {

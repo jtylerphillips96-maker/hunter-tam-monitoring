@@ -94,7 +94,7 @@ export const aeAccounts: Acct[] = [
       { date: "Nov 18", text: "Ines opened the pricing deck 3 times" },
       { date: "Oct 2", text: "First meeting, booked by Maya" },
     ],
-    hunterDid: ["Matched the CFO's target to your open opp", "Built a 2-page proposal (Strong signal; RevOps allows assets)", "Drafted the follow-up citing the call"],
+    hunterDid: ["Matched the CFO's target to your open opp", "Built a 2-page proposal (scores 70+; RevOps allows assets)", "Drafted the follow-up citing the call"],
     credits: "0 credits",
   },
   {

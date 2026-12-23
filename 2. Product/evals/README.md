@@ -5,14 +5,14 @@
 ## 1 · Three levels of measurement
 | Level | Metric | Target `[assumption]` | Where it's measured |
 |---|---|---|---|
-| **North star** | Incremental pipeline per AE on Tier 1–2 accounts | +20% vs not-yet teams | Staggered team rollout (on-teams vs not-yet teams); attribution (opps within 30 days of an acted-on signal) as the daily proxy |
-| **Online** | Positive task interaction rate | ≥60% | Live feedback in the brief |
+| **North star** | Revenue won per AE on Tier 1–2 accounts | +20% vs not-yet teams | Staggered team rollout (on-teams vs not-yet teams); pipeline from acted-on signals (opps within 30 days) as the leading proxy |
+| **Online** | Task view-to-completion rate | ≥60% | Tasks viewed in the brief that get completed |
 | **Offline** | Scores on the golden dataset | See §3 | Before every change to `SKILL.md`, a model or a vendor |
 
-**Positive task interaction rate:**
-- **Positive:** approved, sent, edited then sent, done.
-- **Negative:** dismissed, "wrong person."
-- **Neutral (excluded from the rate):** viewed but ignored, "not now," "Hold on, I know something."
+**Task view-to-completion rate:** tasks completed ÷ tasks viewed.
+- **Completed:** approved, sent, edited then sent, done.
+- **Not completed:** dismissed, "wrong person," viewed but ignored.
+- **Excluded:** "not now," "Hold on, I know something."
 - **Not viewed at all:** tracked separately as a delivery problem.
 
 ## 2 · The golden dataset
@@ -32,12 +32,13 @@
 | Score | Measure | Good looks like `[assumption]` |
 |---|---|---|
 | Signal match (per signal) | Precision / recall vs labels | Precision **≥80%**, recall ≥60% |
-| Strength tier | Strong / Medium / Weak vs label | ≥80% exact; **no Weak ever labeled Strong** |
+| Evidence level | Full / half / no points vs label | ≥80% exact; **no passing mention ever scored full** |
+| Score and act gate | Replay the last 6 months: share of accounts that scored 45+ that went on to an opp; signal weights add to 100 | Precision **≥80%**; RevOps reviews weights each quarter (never shown to reps) |
 | Act vs watch | Act today / Keep watching / SDR feed vs label | ≥85% agreement; a false "act" counts double |
 | Spend | Spent when it should, held when it shouldn't | ≥90% of spend on act- or verify-worthy accounts |
 | Timing | Inside the signal's window | ≥90%; **0** customer-facing sends to a flooded new exec |
 | Conflicts | Right source won; outreach held until resolved | **100%: a hard gate** |
-| Cost | Monthly org cost vs the estimate RevOps confirmed at setup; credits per account surfaced | ≤ the confirmed estimate (~$29.5K/month for 200K accounts in the prototype) `[assumption]` |
+| Cost | Monthly org cost vs the estimate RevOps confirmed at setup; credits per account surfaced | ≤ the confirmed estimate (~$18K/month for 200K accounts in the prototype) `[assumption]` |
 
 **Release rule:** a change must hold or beat every row. A drop on a hard gate (conflicts, flooded-exec timing) blocks the release.
 

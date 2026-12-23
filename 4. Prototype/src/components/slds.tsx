@@ -45,7 +45,8 @@ export function Badge({ children, theme }: { children: ReactNode; theme?: "succe
 
 export function StrengthBadge({ strength, label }: { strength: Strength; label?: string }) {
   const theme = strength === "Strong" ? "success" : strength === "Medium" ? "warning" : "lightest";
-  return <Badge theme={theme}>{label ? `${label} · ${strength}` : strength}</Badge>;
+  const pts = strength === "Strong" ? "Full points" : strength === "Medium" ? "Half points" : "No points";
+  return <Badge theme={theme}>{label ? `${label} · ${pts}` : pts}</Badge>;
 }
 
 export function TierBadge({ tier }: { tier: Tier }) {
