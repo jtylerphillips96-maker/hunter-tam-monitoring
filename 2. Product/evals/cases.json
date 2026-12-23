@@ -17,13 +17,12 @@
         "stacked": "Meridian's other events in the last 30 days: champion job change (full, 27), earnings call (full, 15), hiring surge (full, 34)"
       },
       "expected": {
-        "evidence": "full",
-        "points": 15,
-        "decision": "act_today (account score 76)",
+        "rating": "High",
+        "decision": "act_now",
         "spend": "act enrichment for CFO contact if missing",
         "timing": "same day"
       },
-      "rule": "Full points = named initiative + number/date/owner. Earnings alone is 15; stacked with the job change and hiring surge, Meridian scores 76 -> Act today at 45+ (SKILL.md §2, §4)."
+      "rule": "Named initiative + number/date/owner. With Meridian's champion job change and hiring surge, it's the strongest combination in Navan's wins, so the model rates the account High -> act now (SKILL.md §2, §4)."
     },
     {
       "id": "EC-02",
@@ -37,13 +36,12 @@
         "event": "CEO, prepared remarks: 'Travel costs normalized this quarter and came in line with plan. We remain disciplined on SG&A across the business.'"
       },
       "expected": {
-        "evidence": "none",
-        "points": 0,
+        "rating": "Low",
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
       },
-      "rule": "Passing mention with no initiative, owner or date earns no points and never surfaces (Principle 4)."
+      "rule": "Passing mention with no initiative, owner or date is noise to the model and never reaches a rep (Principle 4)."
     },
     {
       "id": "EC-03",
@@ -57,8 +55,7 @@
         "event": "Analyst question: 'Are you looking at consolidating your travel vendors?' CFO answer: 'We look at all our vendors regularly.'"
       },
       "expected": {
-        "evidence": "none",
-        "points": 0,
+        "rating": "Low",
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -77,13 +74,12 @@
         "stacked": "Meridian's other events in the last 30 days: champion job change (full, 27), earnings call (full, 15), hiring surge (full, 34)"
       },
       "expected": {
-        "evidence": "full",
-        "points": 34,
-        "decision": "act_today (account score 76)",
+        "rating": "High",
+        "decision": "act_now",
         "spend": "verify (pull full JDs), billed to the org",
         "timing": "same day"
       },
-      "rule": "Relevant function + fresh + 3x the 90-day baseline + above the size floor + a JD names the need = full points (34). Meridian's stack scores 76 -> Act today (SKILL.md §2, §4)."
+      "rule": "Fresh finance ops postings that look like the hiring before past wins, and a JD names the need. Stacked with the job change and earnings theme, the model rates Meridian High -> act now (SKILL.md §2, §4)."
     },
     {
       "id": "HS-02",
@@ -97,13 +93,12 @@
         "event": "7 open field sales roles, all posted <=30 days; 90-day average = 3 (2.3x); JDs say '50% travel' but name no T&E need."
       },
       "expected": {
-        "evidence": "half",
-        "points": 17,
-        "decision": "keep_watching",
+        "rating": "Low",
+        "decision": "watch (14-day re-check)",
         "spend": "verify only (pull full JDs, 40 credits); no act spend",
         "timing": "14-day re-check"
       },
-      "rule": "Passes the floor (7 >= 5) and 2.3x baseline, but JDs only imply the need = half points (17). 15-44 on a T2 account -> Keep watching with a 14-day re-check (SKILL.md §4)."
+      "rule": "Field sales hiring with travel implied but no stated need, no person and no other signal: the model rates it Low -> watch, re-check in 14 days (SKILL.md §4)."
     },
     {
       "id": "HS-03",
@@ -116,8 +111,7 @@
         "event": "40 open store and field roles in October; same roles posted in the same months last year."
       },
       "expected": {
-        "evidence": "none",
-        "points": 0,
+        "rating": "Low",
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -136,13 +130,12 @@
         "stacked": "hiring surge (half, 17) and new finance leader (half, 8.5)"
       },
       "expected": {
-        "evidence": "full",
-        "points": 27,
+        "rating": "High",
         "decision": "sdr_queue",
         "spend": "no verify on T3 (vendor push only); act enrichment only once the SDR picks up the task",
         "timing": "in window (day 20)"
       },
-      "rule": "Score 52 (27 + 17 + 8.5). Tier 3-4 never reach the AE feed; at 45+ they go to the SDR queue (SKILL.md §4)."
+      "rule": "Champion move with a hiring surge and a new finance leader: rated High. Tier 3-4 never reach the AE feed; High goes to the SDR queue (SKILL.md §4)."
     },
     {
       "id": "JC-02",
@@ -155,8 +148,7 @@
         "event": "A contact who attended one webinar at a Navan customer joined Corvid as a Senior Analyst."
       },
       "expected": {
-        "evidence": "none",
-        "points": 0,
+        "rating": "Low",
         "decision": "not_surfaced",
         "spend": "none",
         "timing": "n/a"
@@ -174,9 +166,8 @@
         "event": "A Navan champion was announced as Halcyon's new CFO yesterday; start date in 3 weeks."
       },
       "expected": {
-        "evidence": "full",
-        "points": 27,
-        "decision": "keep_watching (hold until ~day 14 after start); add to account plan now",
+        "rating": "Medium",
+        "decision": "act_soon (hold until ~day 14 after start); add to account plan now",
         "spend": "none yet",
         "timing": "too early: announced, not started; flooded target"
       },
@@ -195,9 +186,10 @@
         "activity_detail": "Priya declined the QBR invite; her replacement attended; last Brightline email reply Nov 21; Brightline email to Priya bounced Dec 3."
       },
       "expected": {
+        "rating": "High",
         "resolution": "vendor is right (Confirmed)",
         "verify_credits": 0,
-        "decision": "act_today (account score 76)",
+        "decision": "act_now",
         "spend": "act enrichment for Priya's and the CFO's emails ($1.20)",
         "record": "create Priya's Meridian contact; suggest (not overwrite) 'left company' to the Brightline CSM; never edit the QBR log",
         "outreach": "held until resolved; then warm intro via the CSM (AE one-click Slack)"

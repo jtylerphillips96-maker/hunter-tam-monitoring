@@ -17,22 +17,20 @@ export function HiringRules() {
             <table className="slds-table slds-table_bordered slds-table_cell-buffer compare">
               <tbody>{hiring.tests.map((t) => <tr key={t.name}><td><strong>{t.name}</strong></td><td>{t.rule}</td></tr>)}</tbody>
             </table>
-            <p className="slds-text-body_small slds-m-top_x-small">Thresholds <Assumption /> · tuned by the eval set</p>
+            <p className="slds-text-body_small slds-m-top_x-small">Rated by the model trained on your wins · retrained monthly <Assumption /></p>
             <ul className="list-dots slds-text-body_small slds-m-top_small">
-              <li><StrengthBadge strength="Strong" /> tests pass + a JD names the need</li>
-              <li><StrengthBadge strength="Medium" /> tests pass + JDs imply it</li>
-              <li><StrengthBadge strength="Weak" /> count only, never surfaced</li>
+              <li><StrengthBadge strength="Strong" /> act now: hiring like your past wins, and a JD names the need</li>
+              <li><StrengthBadge strength="Medium" /> act soon: hiring like your past wins, need implied</li>
+              <li><StrengthBadge strength="Weak" /> watch: volume only</li>
             </ul>
           </Card>
         </div>
         <div className="slds-col slds-size_1-of-1 slds-large-size_6-of-12 section-gap">
           <Card title={<span>Example: Meridian Freight · finance ops · <StrengthBadge strength="Strong" /></span>} icon="metrics">
-            <p className="slds-text-body_small slds-m-bottom_small">2,400 employees · floor ≥5 · 90-day average 2 a month · this month 6 (3×)</p>
+            <p className="slds-text-body_small slds-m-bottom_small">2,400 employees · usually 2 finance ops postings a month · this month 6, the pattern seen before past wins</p>
             <svg viewBox="0 0 320 150" width="100%" style={{ maxWidth: 420, display: "block" }} role="img" aria-label="Finance ops postings by month">
               <line x1="30" x2="310" y1={120 - (avg / max) * 100} y2={120 - (avg / max) * 100} stroke="#706e6b" strokeDasharray="4 4" />
-              <text x="32" y={116 - (avg / max) * 100} fontSize="9" fill="#706e6b">90-day avg</text>
-              <line x1="30" x2="310" y1={120 - ((avg * 2) / max) * 100} y2={120 - ((avg * 2) / max) * 100} stroke="#a96404" strokeDasharray="4 4" />
-              <text x="32" y={116 - ((avg * 2) / max) * 100} fontSize="9" fill="#a96404">2× baseline</text>
+              <text x="32" y={116 - (avg / max) * 100} fontSize="9" fill="#706e6b">usual</text>
               {hiring.baseline.map((b, i) => {
                 const h = (b.n / max) * 100;
                 const x = 90 + i * 56;

@@ -42,6 +42,8 @@ export interface Acct {
   contact?: { name: string; title: string; how: string; phone?: string; resp?: string };
   /** an asset Hunter already built (Strong signals, RevOps permission) */
   asset?: { title: string; pages: number; sections: { h: string; p: string }[] };
+  /** the model's rating when it differs from the lane default (High = act now, Medium = act soon, Low = watch) */
+  rating?: Rating;
   /** a preview signal beyond the core three */
   pilot?: boolean;
   /** T1 only: the account strategy this step serves; "suggested" = the step came from the strategy, not a signal */
@@ -94,7 +96,7 @@ export const aeAccounts: Acct[] = [
       { date: "Nov 18", text: "Ines opened the pricing deck 3 times" },
       { date: "Oct 2", text: "First meeting, booked by Maya" },
     ],
-    hunterDid: ["Matched the CFO's target to your open opp", "Built a 2-page proposal (scores 70+; RevOps allows assets)", "Drafted the follow-up citing the call"],
+    hunterDid: ["Matched the CFO's target to your open opp", "Built a 2-page proposal (rated High; RevOps allows assets)", "Drafted the follow-up citing the call"],
     credits: "0 credits",
   },
   {
@@ -190,7 +192,7 @@ export const aeAccounts: Acct[] = [
     credits: "0 credits",
   },
   {
-    id: "veritas", attain: 2.2, pilot: true, contact: { name: "Noor Haddad", title: "CFO · started Dec 1", resp: "Owns finance, procurement and the spend tools; new CFOs review tools in their first 90 days", how: "Verified: press release + LinkedIn" },
+    id: "veritas", attain: 2.2, pilot: true, rating: "Medium", contact: { name: "Noor Haddad", title: "CFO · started Dec 1", resp: "Owns finance, procurement and the spend tools; new CFOs review tools in their first 90 days", how: "Verified: press release + LinkedIn" },
     name: "Veritas Home Health", tier: 2, stage: "Prospect", value: "~$100K new pipeline",
     description: "Home health provider. Private, 3,400 caregivers who travel between patients daily.",
     signals: [{ kind: "New finance leader", strength: "Strong" }, { kind: "Hiring surge", strength: "Medium" }, { kind: "Office expansion", strength: "Medium" }],
@@ -308,7 +310,7 @@ export const sdrAccounts: Acct[] = [
     activity: [{ date: "12 months", text: "No touches" }], hunterDid: ["Pulled the JDs", "Found the hiring manager", "Drafted the first touch"], credits: "60 credits · $0.30",
   },
   {
-    id: "kestrel", contact: { name: "Taylor Brooks", title: "VP Finance · started Nov 21", resp: "Owns finance ops and procurement", how: "Verified: Apollo", phone: "+1 (555) 010-6610" }, attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
+    id: "kestrel", rating: "Medium", contact: { name: "Taylor Brooks", title: "VP Finance · started Nov 21", resp: "Owns finance ops and procurement", how: "Verified: Apollo", phone: "+1 (555) 010-6610" }, attain: 1.4, name: "Kestrel Analytics", tier: 3, stage: "Prospect",
     description: "Data analytics firm. Private, 380 employees.",
     signals: [{ kind: "Job change", strength: "Medium" }],
     line: "Connect with the new VP Finance on LinkedIn", short: "An evaluator from a won deal joined 30 days ago",
@@ -394,5 +396,10 @@ export const leaderAccounts: Acct[] = [
     activity: [{ date: "Dec 19", text: "Surfaced in Dev's brief" }], hunterDid: ["Drafted the nudge"], credits: "0 credits",
   },
 ];
+
+export type Rating = "High" | "Medium" | "Low";
+/** The signal model rates each account: High = act now, Medium = act soon, Low = watch. No number is shown to anyone. */
+export const rateOf = (a: Acct): Rating => a.rating ?? (a.lane === "approve" || a.lane === "you" || a.lane === "done" ? "High" : "Low");
+export const ratingOrder: Record<Rating, number> = { High: 0, Medium: 1, Low: 2 };
 
 export const findAcct = (id: string) => [...aeAccounts, ...sdrAccounts, ...leaderAccounts].find((a) => a.id === id);

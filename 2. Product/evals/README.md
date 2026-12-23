@@ -31,9 +31,9 @@
 ## 3 · What gets scored offline
 | Score | Measure | Good looks like `[assumption]` |
 |---|---|---|
-| Signal match (per signal) | Precision / recall vs labels | Precision **≥80%**, recall ≥60% |
-| Evidence level | Full / half / no points vs label | ≥80% exact; **no passing mention ever scored full** |
-| Score and act gate | Replay the last 6 months: share of accounts that scored 45+ that went on to an opp; signal weights add to 100 | Precision **≥80%**; RevOps reviews weights each quarter (never shown to reps) |
+| Signal match (per signal) | Precision / recall vs labels | Recall **≥80%** on closed-won accounts, precision reported |
+| Rating | Model's High / Medium / Low vs the label | ≥80% exact; **no passing mention ever rated High** |
+| The signal model | Held-out sample of wins (and non-wins): **recall and precision on High**, by segment | Recall on High **≥80%** on closed-won accounts (never miss a High), precision reported alongside; retrained monthly from a retro on every closed-won `[assumption]` |
 | Act vs watch | Act today / Keep watching / SDR feed vs label | ≥85% agreement; a false "act" counts double |
 | Spend | Spent when it should, held when it shouldn't | ≥90% of spend on act- or verify-worthy accounts |
 | Timing | Inside the signal's window | ≥90%; **0** customer-facing sends to a flooded new exec |

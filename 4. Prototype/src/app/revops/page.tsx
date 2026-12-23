@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { org } from "@/data/org";
-import { aeAccounts, sdrAccounts } from "@/data/accounts";
-import { actAt, analysis, costEstimate, weights, haveVendors, moreSignals, recentArtifacts, roundFeedback, rounds, sigNames, sources, winStats, wonRows, type Marker, type SigKey, type Source } from "@/data/wins";
+import { aeAccounts, rateOf, ratingOrder, sdrAccounts } from "@/data/accounts";
+import { analysis, combos, costEstimate, modelStats, rateWin, type Rating, haveVendors, moreSignals, recentArtifacts, roundFeedback, rounds, sigNames, sources, winStats, wonRows, type Marker, type SigKey, type Source } from "@/data/wins";
 import { JobChangesRules } from "@/components/signals/JobChanges";
 import { EarningsRules } from "@/components/signals/Earnings";
 import { HiringRules } from "@/components/signals/Hiring";
@@ -26,11 +26,11 @@ const feedbackReply: Record<string, string> = {
 };
 
 const thinkingFor: Record<number, string[]> = {
-  1: [`Closed-won accounts in the last ${winStats.months} months: ${winStats.wins}`, "Signals available on those accounts today", `Looking back your ${winStats.medianDays}-day sales cycle + ${winStats.window} days before each opp opened`],
+  1: [`Closed-won accounts in the last ${winStats.months} months: ${winStats.wins}`, "Signals available on those accounts today", `Pulling the ${winStats.window} days before each opp opened (free preview, paid by Salesforce)`],
   2: ["Picking 5 wins that cover every signal", "Placing each signal on a timeline before close"],
   3: ["Matching signals to the sources that carry them", "Checking what your org already has"],
   4: ["Estimating monthly volume per source", "Pricing it in Flex Credits"],
-  6: ["Drafting the daily brief for AEs and SDRs", "Ranking by impact on each rep's number"],
+  6: ["Drafting the daily brief for AEs and SDRs", "Rating each account High, Medium or Low"],
 };
 const recal = ["Applying your feedback to the match rules", `Re-scoring ${winStats.wins} wins`];
 
@@ -135,8 +135,8 @@ export default function RevOpsPage() {
   const turns: { me?: string; ai?: ReactNode }[] = [];
   turns.push({ me: "Set up signals for my TAM" });
   if (n >= 1) turns.push({ ai: <>
-    <p>I checked <b>{winStats.wins} closed-won accounts from the last {winStats.months} months</b> against the signals your vendors carry today, and kept only signals that showed up <b>in the {winStats.window} days before the opp was created</b>. Your median sales cycle is {winStats.medianDays} days, so I looked back about {winStats.medianDays + winStats.window} days from each close <span className="assumption">[assumption: volumes]</span>.</p>
-    <p><b>Share of wins with each signal:</b> hiring surges (42%), champion job changes (34%), new finance leaders (21%), earnings call themes (19%). I turned that into an <b>internal score</b>: each signal gets points, and they add up to 100. Accounts at {actAt}+ get acted on. Reps never see the score; you can check it on any win.</p>
+    <p>I checked <b>{winStats.wins} closed-won accounts from the last {winStats.months} months</b> against the signals your vendors carry today, and looked at the <b>{winStats.window} days before each opp was created</b>, on a representative sample of {modelStats.sample}. Salesforce covers this one-time history pull as a free preview <span className="assumption">[assumption: volumes]</span>.</p>
+    <p><b>Share of wins with each signal:</b> hiring surges (42%), champion job changes (34%), new finance leaders (21%), earnings call themes (19%). Then I tested which signals and combinations best predict a win. Every account now gets <b>High (act now), Medium (act soon) or Low (watch)</b>. On your wins the model catches <b>{modelStats.recallHigh}% of real Highs</b> (recall), and {modelStats.precisionHigh}% of its Highs are right (precision). I favor recall: missing a High costs a deal. It retrains every month from a retro on each new win.</p>
     <p>Your TAM is <b>200,000 accounts in 400 books</b>, tiered T1 (top 5%) to T4 (bottom 50%) when books were built, from firmographic and behavioral data. I also learned your themes, champions and buying functions from those deals. <button className="link" onClick={() => setPanel("playbook")}>See tiers and what I learned</button></p>
     <p>Hover any signal on the right to see what fired and open the source.</p>
     {n === 1 && !thinking && <div className="ai-actions"><button className="btn btn-sm btn-primary" onClick={() => go(2)}>Review 5 wins one by one</button></div>}
@@ -157,7 +157,7 @@ export default function RevOpsPage() {
     turns.push({ me: "Looks right. Confirm the signals" });
     turns.push({ ai: <>
       <p><b>Confirmed: 3 core signals and 2 in preview.</b> You&apos;re covered on 3 signals with the vendors you already have. 2 need new vendors, and you can sign up here without a contract.</p>
-      <p className="w-meta"><span className="tag tag-violet">Preview</span> signals run for your whole org, labeled Preview in the feed, until they pass the same 80% accuracy bar as the core three.</p>
+      <p className="w-meta"><span className="tag tag-violet">Preview</span> signals run for your whole org, labeled Preview in the feed, until they hold up on the monthly retro of your wins.</p>
       <div className="subs">{sources.map((x) => (
         <div key={x.id} className="sub">
           <VendorMark name={x.vendor} color={x.color} ink={x.ink} />
@@ -202,14 +202,14 @@ export default function RevOpsPage() {
           <div className="subs">{moreSignals.map((m) => <div key={m.name} className="sub"><VendorMark name={m.vendor} color="#6e6e73" /><div style={{ flex: 1 }}><b>{m.name}</b> <span className="w-meta">· {m.vendor}</span><div className="w-meta">{m.why} · {m.lift}</div></div><button className="btn btn-sm btn-soft" onClick={() => notify(`${m.name} added as a pilot. Hunter will check it on your wins first.`)}>Test on my wins</button></div>)}</div></> });
       } else {
         turns.push({ me: "Use signals to improve book creation" });
-        turns.push({ ai: <><p><b>312 Tier 1–2 accounts scoring 45+</b> sit in 9 books that are already at capacity, while 4 books have none. Moving 46 accounts evens it out without touching open opps.</p><div className="ai-actions"><button className="btn btn-sm btn-soft" onClick={() => notify("Book plan draft saved (mock)")}>Draft the book plan</button></div></> });
+        turns.push({ ai: <><p><b>312 Tier 1–2 accounts rated High</b> sit in 9 books that are already at capacity, while 4 books have none. Moving 46 accounts evens it out without touching open opps.</p><div className="ai-actions"><button className="btn btn-sm btn-soft" onClick={() => notify("Book plan draft saved (mock)")}>Draft the book plan</button></div></> });
       }
     });
   }
   if (n >= 6) {
     turns.push({ me: "Add to dashboards" });
     turns.push({ ai: <>
-      <p>I drafted the <b>daily brief</b>: a feed ranked by impact on each rep&apos;s number, with Hunter&apos;s work kept apart from the rep&apos;s. AEs get Tier 1–2; SDRs get Tier 3–4 plus the AE&apos;s hand-offs. 7:30 local, in Salesforce and Slack.</p>
+      <p>I drafted the <b>daily brief</b>: a feed ranked High (act now), Medium (act soon) and Low (watch), with Hunter&apos;s work kept apart from the rep&apos;s. AEs get Tier 1–2; SDRs get Tier 3–4 plus the AE&apos;s hand-offs. 7:30 local, in Salesforce and Slack.</p>
       <p>What would you change?</p>
       {!s.published && !thinking && <div className="followups" style={{ marginLeft: 0 }}>{feedbackChips.filter((f) => !fb.includes(f)).map((f) => <button key={f} className="followup" onClick={() => giveFeedback(f)}>{f}</button>)}</div>}
     </> });
@@ -307,7 +307,7 @@ export default function RevOpsPage() {
       </Peek>
       <Peek open={panel === "data"} title="What we send to vendors" onClose={() => setPanel(null)}>
         <ul className="list-dots">
-          <li><b>Fields:</b> account domain, D-U-N-S, LinkedIn company URL, ticker, function filters. No tiers, themes or deal data.</li>
+          <li><b>Fields:</b> account domain, LinkedIn company URL, ticker, function filters. No tiers, themes or deal data.</li>
           <li><b>Subscriptions:</b> one per org per vendor, billed in Flex Credits.</li>
           <li><b>Region and retention:</b> the org&apos;s data region; 90 days, then expired.</li>
           <li><b>Deletion:</b> removing an account stops events the next day and purges it at the vendor.</li>
@@ -393,20 +393,22 @@ function WinsArtifact() {
       <div className="artifact-title">{winStats.wins} wins. What came first?</div>
       <div className="bars">{analysis.map((a, i) => (
         <div key={a.key} className={`barrow ${a.keep === "drop" ? "bar-drop" : ""}`}>
-          <span className="barname"><span className="w-meta" style={{ width: 14 }}>{i + 1}</span>{a.name}{a.keep === "pilot" && <span className="tag tag-violet" title="Runs for your org, labeled Preview, until it passes the 80% accuracy bar">Preview</span>}{a.keep === "drop" && <span className="tag">Too rare</span>}</span>
+          <span className="barname"><span className="w-meta" style={{ width: 14 }}>{i + 1}</span>{a.name}{a.keep === "pilot" && <span className="tag tag-violet" title="Runs for your org, labeled Preview, until it holds up on the monthly retro">Preview</span>}{a.keep === "drop" && <span className="tag">Too rare</span>}</span>
           <span className="bartrack"><span style={{ width: `${a.pct}%`, background: a.keep === "core" ? "linear-gradient(90deg,#0a84ff,#5e5ce6)" : a.keep === "pilot" ? "#b79cf0" : "#d1d1d6" }} /></span>
-          <span className="barpct"><b>{a.pct}%</b> <span className="w-meta">{a.note || "of all wins"}</span>{a.pts ? <span className="pts">{a.pts} pts</span> : null}</span>
+          <span className="barpct"><b>{a.pct}%</b> <span className="w-meta">{a.note || "of all wins"}</span></span>
         </div>
       ))}</div>
-      <div className="scorenote">🔒 <b>Internal score</b> · weights add up to 100 · act at {actAt}+ (T1–2) · RevOps only, reps never see it</div>
+      <div className="label" style={{ marginTop: "1.25rem" }}>What predicts a win · combinations the model found</div>
+      <div className="combos">{combos.map((c) => <div key={c.combo} className="combo"><span>{c.combo}</span><span className="w-meta">{c.share}% of wins</span><span className={`rate rate-${c.rating.toLowerCase()}`}>{c.rating}</span></div>)}</div>
+      <div className="scorenote">Model on {modelStats.sample} sampled wins · <b>recall on High {modelStats.recallHigh}%</b> · precision {modelStats.precisionHigh}% · retrained monthly · reps see High / Medium / Low only</div>
       <div className="label" style={{ marginTop: "1.25rem" }}>The wins · showing 12 of {winStats.wins} · hover a signal to see what fired</div>
       <table className="ftable wins">
-        <thead><tr><th>Account</th><th>Size</th><th>Deal won</th><th>Signals before the opp</th><th>Score</th></tr></thead>
+        <thead><tr><th>Account</th><th>Size</th><th>Deal won</th><th>Signals before the opp</th><th>Model</th></tr></thead>
         <tbody>{wonRows.map((r) => (
           <tr key={r.name}>
             <td><b>{r.name}</b><div className="w-meta">{r.industry} · won {r.won}</div></td><td>{r.size}</td><td>{r.deal}</td>
             <td><div className="sigchips">{r.hits.length ? r.hits.map((h) => <SigChip key={h.key} hit={h} />) : <span className="w-meta">No signal before the opp</span>}</div></td>
-            <td><span className={`score ${r.hits.reduce((t, h) => t + weights[h.key], 0) >= actAt ? "score-hi" : ""}`}>{r.hits.reduce((t, h) => t + weights[h.key], 0)}</span></td>
+            <td><span className={`rate rate-${rateWin(r.hits.map((h) => h.key)).toLowerCase()}`}>{rateWin(r.hits.map((h) => h.key))}</span></td>
           </tr>
         ))}</tbody>
       </table>
@@ -423,13 +425,15 @@ function Calibration({ round }: { round: number }) {
   const x = samples[i];
   const span = x.opp + winStats.window; // look back the 90 days before the opp opened
   const pos = (d: number) => `${Math.max(0, 100 - (d / span) * 100)}%`;
-  const steps = [...x.markers].sort((a, b) => b.day - a.day).reduce<(Marker & { id: string; p: number; cum: number })[]>((acc, m) => {
+  const steps = [...x.markers].sort((a, b) => b.day - a.day).reduce<(Marker & { id: string; on: boolean; level: Rating })[]>((acc, m) => {
     const id = x.name + m.text;
-    const p = m.flagged || votes[id] === "down" ? 0 : weights[m.key];
-    return [...acc, { ...m, id, p, cum: Math.min(100, (acc[acc.length - 1]?.cum ?? 0) + p) }];
+    const on = !(m.flagged || votes[id] === "down");
+    const keys = [...acc.filter((st) => st.on).map((st) => st.key), ...(on ? [m.key] : [])];
+    return [...acc, { ...m, id, on, level: keys.length ? rateWin(keys) : "Low" }];
   }, []);
-  const total = steps.length ? steps[steps.length - 1].cum : 0;
-  const cross = steps.find((st) => st.cum >= actAt);
+  const final: Rating = steps.length ? steps[steps.length - 1].level : "Low";
+  const cross = steps.find((st) => st.level === "High");
+  const when = (lv: Rating) => steps.find((st) => st.level === lv || (lv === "Medium" && st.level === "High"));
   return (
     <>
       <div className="cal-top">
@@ -441,23 +445,23 @@ function Calibration({ round }: { round: number }) {
         {x.note && <div className="tl-note">✓ {x.note}</div>}
 
         <div className="stack-sum">
-          <div><div className="stack-big">{total}<span>/100</span></div><div className="w-meta">internal score · RevOps only</div></div>
+          <div><span className={`rate rate-big rate-${final.toLowerCase()}`}>{final}</span><div className="w-meta" style={{ marginTop: ".3rem" }}>{final === "High" ? "act now" : final === "Medium" ? "act soon" : "watch"} · what the model says</div></div>
           <div className="stack-verdict">{cross
-            ? <><b>Hunter would have flagged it {cross.day} days before close</b>, {cross.day - x.opp} days before the opp opened, once {steps.indexOf(cross) + 1} signals stacked.</>
-            : <><b>Never crossed {actAt}</b>. Hunter would have kept watching.</>}</div>
+            ? <><b>Hunter would have rated it High {cross.day} days before close</b>, {cross.day - x.opp} days before the opp opened, once {steps.filter((st) => st.on && st.day >= cross.day).length} signals stacked.</>
+            : <><b>Never reached High</b>. A miss like this lowers recall, so the monthly retro learns from it.</>}</div>
         </div>
 
-        <div className="stack-bar" aria-label={`Score ${total} of 100`}>
-          {steps.filter((st) => st.p > 0).map((st) => <span key={st.id} style={{ width: `${st.p}%`, background: dot[st.key] }} title={`${sigNames[st.key]} +${st.p}`}>+{st.p}</span>)}
-          <i className="stack-act" style={{ left: `${actAt}%` }}><em>act at {actAt}</em></i>
-        </div>
+        <div className="ladder">{(["Low", "Medium", "High"] as Rating[]).map((lv) => {
+          const st = lv === "Low" ? steps[0] : when(lv);
+          return <div key={lv} className={`rung rung-${lv.toLowerCase()} ${st ? "on" : ""}`}><b>{lv}</b><span className="w-meta">{st ? `${st.day} days before close` : "not reached"}</span></div>;
+        })}</div>
 
         <div className="tl-scale"><span>{span} days before close</span><span>{Math.round((span * 2) / 3)}</span><span>{Math.round(span / 3)}</span><span>Won</span></div>
         <div className="tl-track tl-big">
           <span className="tl-opp" style={{ left: pos(x.opp) }} title="Opp created">Opp</span>
-          {cross && <span className="tl-cross" style={{ left: pos(cross.day) }} title={`Crossed ${actAt}`} />}
+          {cross && <span className="tl-cross" style={{ left: pos(cross.day) }} title="Rated High" />}
           <span className="tl-won">Won</span>
-          {steps.map((m) => <span key={m.id} className="tl-mark" style={{ left: pos(m.day), background: dot[m.key], opacity: m.p ? 1 : 0.35 }} title={m.text} />)}
+          {steps.map((m) => <span key={m.id} className="tl-mark" style={{ left: pos(m.day), background: dot[m.key], opacity: m.on ? 1 : 0.35 }} title={m.text} />)}
         </div>
 
         <div className="label" style={{ marginTop: ".9rem" }}>How the signals stacked, oldest first</div>
@@ -465,7 +469,7 @@ function Calibration({ round }: { round: number }) {
           <li key={m.id} className={`tl-item ${votes[m.id] === "down" ? "voted-down" : ""}`}>
             <span className="sigdot" style={{ background: dot[m.key] }} />
             <span style={{ flex: 1 }}><b>{sigNames[m.key]}</b> · {m.day} days before close<span className="w-meta" style={{ display: "block" }}>{m.text} · {m.source} · <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">{sourceLink(m.source)} ↗</a></span>{m.flagged && <span className="tag tag-amber">Check this</span>}</span>
-            <span className={`stack-pts ${m.p ? "" : "zero"}`}>+{m.p}<small>{m.cum}</small></span>
+            <span className={`rate rate-${m.level.toLowerCase()} ${m.on ? "" : "rate-off"}`}>→ {m.level}</span>
             <button className={`vote ${votes[m.id] === "up" ? "on" : ""}`} aria-label="Right signal" onClick={() => setVotes({ ...votes, [m.id]: "up" })}>✓</button>
             <button className={`vote ${votes[m.id] === "down" ? "on" : ""}`} aria-label="Wrong signal" onClick={() => setVotes({ ...votes, [m.id]: "down" })}>✗</button>
           </li>
@@ -479,7 +483,7 @@ function Calibration({ round }: { round: number }) {
 function BriefArtifact({ tab, setTab, fb }: { tab: "ae" | "sdr"; setTab: (t: "ae" | "sdr") => void; fb: string[] }) {
   const withNotes = fb.includes("Add sales manager notes");
   const withActivity = fb.includes("Show activity history on each account");
-  const list = (tab === "ae" ? aeAccounts : sdrAccounts).filter((a) => a.lane !== "done").sort((a, b) => (b.attain ?? 0) - (a.attain ?? 0)).slice(0, tab === "sdr" && fb.includes("Give SDRs 10 accounts a day") ? 10 : 6);
+  const list = (tab === "ae" ? aeAccounts : sdrAccounts).filter((a) => a.lane !== "done").sort((a, b) => ratingOrder[rateOf(a)] - ratingOrder[rateOf(b)] || (b.attain ?? 0) - (a.attain ?? 0)).slice(0, tab === "sdr" && fb.includes("Give SDRs 10 accounts a day") ? 10 : 6);
   return (
     <>
       <div className="seg seg-sm" style={{ float: "right" }}><button className={tab === "ae" ? "on" : ""} onClick={() => setTab("ae")}>AE</button><button className={tab === "sdr" ? "on" : ""} onClick={() => setTab("sdr")}>SDR</button></div>
@@ -494,7 +498,7 @@ function BriefArtifact({ tab, setTab, fb }: { tab: "ae" | "sdr"; setTab: (t: "ae
             {withNotes && a.managerNote && <div className="mini-add">📝 {a.managerNote}</div>}
             {withActivity && a.activity[0] && <div className="mini-add">↺ {a.activity[0].date}: {a.activity[0].text}</div>}
           </div>
-          {a.attain ? <Impact attain={a.attain} /> : null}
+          <Impact level={rateOf(a)} why={a.signals.map((g) => g.kind).join(", ")} />
         </div>
       ))}
     </>
@@ -504,7 +508,7 @@ function BriefArtifact({ tab, setTab, fb }: { tab: "ae" | "sdr"; setTab: (t: "ae
 const rules: { key: string; label: string; sub: string; locked?: boolean }[] = [
   { key: "approveCustomerFacing", label: "Reps approve messages to new contacts", sub: "First notes, intro asks, LinkedIn", locked: true },
   { key: "repsAutoFollowups", label: "Reps can request auto-approve for follow-ups", sub: "Existing contacts only (AE open opps, SDR Tier 3–4); you approve each request" },
-  { key: "assetsOnStrong", label: "Hunter builds assets for accounts scoring 70+", sub: "Proposals and one-pagers, attached as drafts for review" },
+  { key: "assetsOnStrong", label: "Hunter builds assets for High accounts", sub: "Proposals and one-pagers, attached as drafts for review" },
   { key: "internalAuto", label: "Hunter does internal work on its own", sub: "Enrich, update the account plan, draft, queue SDR tasks" },
   { key: "sdrSendsTier34", label: "SDRs can send on Tier 3–4", sub: "Tier 1–2 stay with the AE unless handed off" },
   { key: "autoUpdateCrm", label: "Hunter edits CRM fields directly", sub: "Off: Hunter suggests fixes to the record owner" },

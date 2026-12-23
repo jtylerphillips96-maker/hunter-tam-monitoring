@@ -23,9 +23,22 @@ export const analysis = [
   { key: "intent", name: "Website intent spike", pct: 3, pts: 0, keep: "drop", note: "" },
 ] as const;
 
-/** Internal score weights: learned from the wins above, normalized to add up to 100. RevOps only; reps never see them [assumption] */
-export const weights: Record<SigKey, number> = { hiring: 34, job: 27, leader: 17, earnings: 15, expansion: 7 };
-export const actAt = 45;
+/** The signal model: rates accounts High (act now), Medium (act soon) or Low (watch). No number is shown to anyone.
+ *  Prototype stand-in for what the model learns from wins: core signals and combinations decide the rating [assumption]. */
+export type Rating = "High" | "Medium" | "Low";
+const core: SigKey[] = ["hiring", "job", "earnings"];
+export const rateWin = (keys: SigKey[]): Rating => {
+  const k = [...new Set(keys)]; const c = k.filter((x) => core.includes(x)).length;
+  return c >= 2 || (c >= 1 && k.length >= 3) ? "High" : c >= 1 || k.length >= 2 ? "Medium" : "Low";
+};
+export const modelStats = { sample: 400, recallHigh: 91, precisionHigh: 68 };
+export const combos = [
+  { combo: "Hiring surge + champion job change", share: 31, rating: "High" as Rating },
+  { combo: "Any 3 signals within 30 days", share: 22, rating: "High" as Rating },
+  { combo: "Earnings theme + hiring surge", share: 14, rating: "High" as Rating },
+  { combo: "One core signal with a named need", share: 18, rating: "Medium" as Rating },
+  { combo: "New finance leader or office expansion alone", share: 9, rating: "Low" as Rating },
+];
 
 export type SigHit = { key: SigKey; days: number; source: string; text: string };
 export type WonRow = { name: string; industry: string; size: string; deal: string; won: string; hits: SigHit[] };
@@ -74,7 +87,7 @@ export const roundFeedback = [
 /** Data sources by signal. Apollo, ZoomInfo and Demandbase are already connected; Exa and Quartr are new. */
 export type Source = { id: string; vendor: string; color: string; ink?: string; feed: string; signals: string; price: string; have: boolean; terms?: string[] };
 export const sources: Source[] = [
-  { id: "apollo", vendor: "Apollo", color: "#f5c300", ink: "#1d1d1f", feed: "People updates + job postings (push) · 180 days of history on subscribe", signals: "Job changes · New finance leader · Hiring surges", price: "10 credits per matched event", have: true },
+  { id: "apollo", vendor: "Apollo", color: "#f5c300", ink: "#1d1d1f", feed: "People updates + job postings (push) · setup history paid by Salesforce (free preview)", signals: "Job changes · New finance leader · Hiring surges", price: "10 credits per matched event", have: true },
   { id: "zoominfo", vendor: "ZoomInfo", color: "#e4002b", feed: "Firmographics, exec changes, intent", signals: "New finance leader · ranking", price: "10 credits per matched exec change", have: true },
   { id: "demandbase", vendor: "Demandbase", color: "#5a2be6", feed: "Intent + buying groups", signals: "Ranking · buying group for each account", price: "2 credits per account refresh", have: true },
   { id: "exa", vendor: "Exa", color: "#1f3dff", feed: "News and web lookups", signals: "Office expansion · verifying T1–2 signals", price: "20 credits per lookup", have: false,

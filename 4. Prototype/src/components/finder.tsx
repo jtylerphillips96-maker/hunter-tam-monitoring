@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import type { Acct, Lane } from "@/data/accounts";
+import { rateOf, type Acct, type Lane } from "@/data/accounts";
 import { useStory } from "@/state/story";
 import { Avatar, Credits, HunterMark, PersonIcon, SlackGlyph } from "./brand";
 import type { Answer } from "./ui";
@@ -28,7 +28,7 @@ export function PageTop({ title, sub, editing, onEdit, notify }: { title: ReactN
 }
 
 /* ---------- Finder: a feed ranked by estimated attainment; agent and human work kept apart by tabs ---------- */
-export type FItem = { id: string; title: string; line: string; sub: string; lane: Lane; actor: string; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; attain?: number; action?: string; onAct?: () => void; contact?: { name: string; title: string } };
+export type FItem = { rating?: "High" | "Medium" | "Low"; id: string; title: string; line: string; sub: string; lane: Lane; actor: string; when?: string; chips?: ReactNode; flags?: ReactNode; value?: string; signal?: string; attain?: number; action?: string; onAct?: () => void; contact?: { name: string; title: string } };
 export type View = "feed" | "table" | "board";
 
 const LANES: { lane: Lane; title: string; tab: string }[] = [
@@ -39,14 +39,15 @@ const LANES: { lane: Lane; title: string; tab: string }[] = [
 ];
 const laneLabel = (l: Lane) => LANES.find((x) => x.lane === l)!.tab;
 
-export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "All", unit = "of quota" }: { persona: string; items: FItem[]; onOpen: (id: string, order: string[]) => void; onBulk: (ids: string[]) => void; learned?: string[]; label?: string; unit?: string }) {
+export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "All" }: { persona: string; items: FItem[]; onOpen: (id: string, order: string[]) => void; onBulk: (ids: string[]) => void; learned?: string[]; label?: string; unit?: string }) {
   const { s, set } = useStory();
   const raw = s.views[persona] as string | undefined;
   const view: View = raw === "table" || raw === "board" ? raw : "feed";
   const [sel, setSel] = useState<string[]>([]);
   const [tab, setTab] = useState<Lane | "all">("all");
   const can = (i: FItem) => !!i.onAct && (i.lane === "approve" || i.lane === "you");
-  const rank = (a: FItem, b: FItem) => (a.lane === "done" ? 1 : 0) - (b.lane === "done" ? 1 : 0) || (b.attain ?? 0) - (a.attain ?? 0);
+  const ro = { High: 0, Medium: 1, Low: 2 } as const;
+  const rank = (a: FItem, b: FItem) => (a.lane === "done" ? 1 : 0) - (b.lane === "done" ? 1 : 0) || (a.rating ? ro[a.rating] : 3) - (b.rating ? ro[b.rating] : 3) || (b.attain ?? 0) - (a.attain ?? 0);
   const shown = items.filter((i) => (tab === "all" ? true : i.lane === tab)).sort(rank);
   const order = shown.map((i) => i.id);
   const ids = shown.filter(can).map((i) => i.id);
@@ -63,7 +64,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
   const Cta = ({ i }: { i: FItem }) => i.lane === "done" ? <span className="tag tag-green">Done ✓</span>
     : i.onAct ? <button className={`btn btn-sm ${i.lane === "approve" ? "btn-primary" : "btn-dark"}`} onClick={(e) => { e.stopPropagation(); i.onAct!(); }}>{i.action}</button>
     : <span className="w-meta">{i.when}</span>;
-  const Attain = ({ i }: { i: FItem }) => i.attain ? <div className="attain"><Impact attain={i.attain} value={i.value} unit={unit} /></div> : null;
+  const Attain = ({ i }: { i: FItem }) => i.rating ? <div className="attain"><Impact level={i.rating} value={i.value} why={i.signal} /></div> : null;
 
   return (
     <section className="finder">
@@ -114,7 +115,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
             <thead><tr><th style={{ width: 28 }} /><th>Account</th><th>Next step</th><th>Why now</th><th>Signal</th><th>Impact</th><th>Owner</th><th>Status</th><th /></tr></thead>
             <tbody>{shown.map((i) => (
               <tr key={i.id} onClick={() => open(i.id)} className={i.lane === "done" ? "frow-done" : ""}>
-                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.attain ? <Impact attain={i.attain} value={i.value} unit={unit} /> : "—"}</td>
+                <td><Check i={i} /></td><td><b>{i.title}</b></td><td>{i.line}</td><td className="muted">{i.sub}</td><td>{i.signal}</td><td>{i.rating ? <Impact level={i.rating} value={i.value} why={i.signal} /> : "—"}</td>
                 <td><Avatar who={i.actor} size={24} /></td><td><span className={`lane lane-${i.lane}`}>{laneLabel(i.lane)}</span></td><td><Cta i={i} /></td>
               </tr>
             ))}</tbody>
@@ -129,7 +130,7 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
               <div className="bcol-head"><span>{g.tab}</span><span className="w-meta">{count(g.lane)}</span></div>
               {items.filter((i) => i.lane === g.lane).sort(rank).map((i) => (
                 <div key={i.id} className="bcard" role="button" tabIndex={0} onClick={() => open(i.id)} onKeyDown={(e) => key(e, i.id)}>
-                  <div className="bcard-top"><Avatar who={i.actor} size={24} />{i.attain ? <Impact attain={i.attain} value={i.value} unit={unit} /> : null}</div>
+                  <div className="bcard-top"><Avatar who={i.actor} size={24} />{i.rating ? <Impact level={i.rating} value={i.value} why={i.signal} /> : null}</div>
                   <div className="bcard-title">{i.title}</div>
                   <div className="frow-sub">{i.line}</div>
                   <div className="bcard-foot"><span className="w-meta">{i.when}</span><Cta i={i} /></div>
@@ -151,16 +152,17 @@ export function Finder({ persona, items, onOpen, onBulk, learned = [], label = "
   );
 }
 
-/* ---------- Impact: High / Medium / Low, with the estimate and its math on hover (reps don't trust precise numbers) ---------- */
-export function Impact({ attain, value, unit = "of quota" }: { attain: number; value?: string; unit?: string }) {
-  const level = attain >= 5 ? "High" : attain >= 2 ? "Medium" : "Low";
+/* ---------- Rating: the signal model says High (act now), Medium (act soon) or Low (watch). No number, ever. ---------- */
+const act = { High: "act now", Medium: "act soon", Low: "watch" } as const;
+export function Impact({ level, value, why }: { level: "High" | "Medium" | "Low"; value?: string; why?: string }) {
   return (
     <span className={`impact impact-${level.toLowerCase()}`} tabIndex={0} onClick={(e) => e.stopPropagation()}>
-      <span className="impact-bars" aria-hidden="true"><i /><i /><i /></span>{level} impact
+      <span className="impact-bars" aria-hidden="true"><i /><i /><i /></span>{level} · {act[level]}
       <span className="impact-pop" role="tooltip">
-        <b>About +{attain.toFixed(1)}% {unit}</b>
-        <span>{value ? `${value} × the win rate for this signal and stage` : "Expected value × the win rate for this signal"}, as a share of your target.</span>
-        <span className="w-meta">An estimate from your last 6 months of wins, not a forecast.</span>
+        <b>{level}: {act[level]}</b>
+        {why && <span>Driven by: {why}.</span>}
+        {value && <span>Deal value: {value}.</span>}
+        <span className="w-meta">Rated by a model trained on your wins and retrained monthly.</span>
       </span>
     </span>
   );
@@ -281,7 +283,7 @@ export function AccountBody({ a, notes, extra, teach, notify, onAsset }: { a: Ac
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">🌐 Website ↗</a>
           <a href="#" onClick={(e) => e.preventDefault()} title="Mock link">in LinkedIn ↗</a>
           {a.value && <span className="w-meta">{a.value}</span>}
-          {a.attain ? <Impact attain={a.attain} value={a.value} /> : null}
+          <Impact level={rateOf(a)} value={a.value} why={a.signals.map((g) => g.kind).join(", ")} />
         </div>
       </section>
       {notes?.filter((n) => n.text).map((n) => <div key={n.head} className="note"><div className="note-head">{n.head}</div>{n.text}</div>)}

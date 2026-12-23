@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { aeBrief } from "@/data/brief";
-import { aeAccounts, type Acct } from "@/data/accounts";
+import { aeAccounts, rateOf, type Acct } from "@/data/accounts";
 import { AccountBody, AssetViewer, AutoAsk, BulkDialog, Finder, HandOffLink, PageTop, Peek, SignalChips, acctAnswer, type FItem } from "@/components/finder";
 import { ReviewChat, Toast, WidgetHome, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
@@ -45,7 +45,7 @@ export default function AePage() {
   };
 
   const items: FItem[] = aeAccounts.map((a) => ({
-    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, contact: a.contact,
+    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, rating: rateOf(a), contact: a.contact,
     signal: a.signals.map((g) => g.kind).join(", "),
     chips: <SignalChips a={a} />,
     flags: <>
@@ -62,9 +62,9 @@ export default function AePage() {
   const nApprove = items.filter((i) => i.lane === "approve").length;
   const nYou = items.filter((i) => i.lane === "you").length;
 
-  const high = aeAccounts.filter((a) => !isDone(a) && a.lane !== "done" && (a.attain ?? 0) >= 5).length;
+  const high = aeAccounts.filter((a) => !isDone(a) && a.lane !== "done" && rateOf(a) === "High").length;
   const registry = {
-    quota: { title: "Quota", size: "third" as const, render: () => (<><div className="stat-big">{pct}%</div><div className="stat-sub">{money(aeBrief.quota.closed)} of {money(aeBrief.quota.quota)} · {aeBrief.quota.weeksLeft} weeks left</div><div className="bar"><span style={{ width: `${pct}%` }} /></div><div className="stat-sub" style={{ fontSize: ".8rem" }}>{high} high-impact moves in today&apos;s feed</div></>) },
+    quota: { title: "Quota", size: "third" as const, render: () => (<><div className="stat-big">{pct}%</div><div className="stat-sub">{money(aeBrief.quota.closed)} of {money(aeBrief.quota.quota)} · {aeBrief.quota.weeksLeft} weeks left</div><div className="bar"><span style={{ width: `${pct}%` }} /></div><div className="stat-sub" style={{ fontSize: ".8rem" }}>{high} rated High (act now) in today&apos;s feed</div></>) },
     tasks: { title: "Tasks today", size: "third" as const, render: () => (<><div className="stat-big">{nApprove + nYou}</div><div className="stat-sub">{nApprove} to approve · {nYou} your moves</div><div className="stat-sub">{items.filter((i) => i.lane === "done").length} done · Hunter dismissed 2 for you</div></>) },
     scanned: { title: "Scanned overnight", size: "third" as const, render: () => (<><div className="stat-big">412</div><div className="stat-sub">accounts scanned on your book</div><div className="stat-sub">14 fired · 9 made your feed · $2.80 spent</div></>) },
     pipeline: { title: "Could add", size: "third" as const, render: () => (<><div className="stat-big">$710K</div><div className="stat-sub">open and new pipeline across today&apos;s feed</div></>) },
@@ -81,7 +81,7 @@ export default function AePage() {
     <div>
       <Toast msg={msg} />
       <PageTop title={<>Good morning, Jordan.</>}
-        sub={<><span className="blue">{nApprove} need your approval</span> · {nYou} are your moves · ranked by impact on your number</>}
+        sub={<><span className="blue">{nApprove} need your approval</span> · {nYou} are your moves · ranked High / Medium / Low</>}
         editing={editing} onEdit={() => setEditing(!editing)} notify={notify} />
 
       <WidgetHome persona="ae" registry={registry} defaults={["quota", "tasks", "scanned"]} editing={editing} />

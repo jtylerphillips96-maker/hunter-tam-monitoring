@@ -21,9 +21,9 @@ export function EarningsRules() {
           <Card title="2. Who counts, and how strong" icon="people">
             <ul className="list-dots">
               <li><strong>Speaker:</strong> anyone on the company&apos;s side, in prepared remarks or Q&amp;A. Analysts don&apos;t count.</li>
-              <li><strong>Full points:</strong> a named initiative + number, date or owner</li>
-              <li><strong>Half points:</strong> a stated priority</li>
-              <li><strong>No points:</strong> a passing mention, never surfaced</li>
+              <li><strong>Counts most:</strong> a named initiative + number, date or owner</li>
+              <li><strong>Counts less:</strong> a stated priority</li>
+              <li><strong>Doesn&apos;t count:</strong> a passing mention. The model weighs the rest with your other signals.</li>
               <li><strong>Coverage:</strong> public companies only (~9% of a 200K TAM). Private-company news is next after v1.</li>
               <li><strong>Timing:</strong> acted on the same day the transcript posts</li>
             </ul>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { aeAccounts, handoffFor, sdrAccounts, type Acct } from "@/data/accounts";
+import { aeAccounts, handoffFor, rateOf, sdrAccounts, type Acct } from "@/data/accounts";
 import { AccountBody, AutoAsk, BulkDialog, CallSheet, Finder, PageTop, Peek, SignalChips, acctAnswer, type FItem } from "@/components/finder";
 import { ReviewChat, Toast, WidgetHome, useToast } from "@/components/ui";
 import { useStory } from "@/state/story";
@@ -54,7 +54,7 @@ export default function SdrPage() {
   };
 
   const items: FItem[] = list.map((a) => ({
-    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, contact: a.contact,
+    id: a.id, title: a.name, line: a.line, sub: a.short, lane: lane(a), actor: actor(a), when: a.when, value: a.value, attain: a.attain, rating: rateOf(a), contact: a.contact,
     signal: a.signals.map((g) => `${g.kind} · ${g.strength}`).join(", "),
     chips: <SignalChips a={a} />,
     flags: a.aeNote ? <span className="tag tag-blue">✎ Note from Jordan</span> : undefined,

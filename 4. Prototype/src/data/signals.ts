@@ -68,8 +68,7 @@ export const hiring = {
   tests: [
     { name: "Relevant function", rule: "Postings in the functions above (from won deals). Seniority is secondary." },
     { name: "Fresh", rule: "Posted ≤30 days and still open. Reposts collapse to the original date. Seasonal roles are filtered out." },
-    { name: "More than usual", rule: "≥2× the account's own 90-day average in those functions." },
-    { name: "Size floor", rule: "≥3 under 1K employees · ≥5 under 10K · ≥10 above." },
+    { name: "Compared with history", rule: "The vendor's history goes into the model, which rates the surge against the hiring that came before your past wins. No fixed threshold." },
     { name: "Need in the JD", rule: "Hunter reads the job descriptions for responsibilities tied to Navan." },
   ],
   baseline: [

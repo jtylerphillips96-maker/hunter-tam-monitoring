@@ -33,7 +33,7 @@ export default function LeaderPage() {
       body: <><div className="label">What reps will get</div><ul className="list-dots">
         <li><b>Champion job changes:</b> champions and power users joining a Tier 1–2 account, days 0–90</li>
         <li><b>Earnings calls:</b> company-side speakers naming a live theme (≥80% eval gate)</li>
-        <li><b>Hiring surges:</b> ≥2× the 90-day average in relevant functions, above a size floor</li></ul>
+        <li><b>Hiring surges:</b> rated High / Medium / Low by the model trained on your wins</li></ul>
         <Link href="/revops" className="link">Full rules in the RevOps app</Link></> },
     { id: "keystone", title: "Keystone Retail Group", line: "Send Dev a nudge", short: "Act-today account, untouched 2 days · Dev Patel", lane: "approve", who: "Hunter", when: "Now", value: "~$120K", action: "Send nudge", acct: leaderAccounts.find((x) => x.id === "keystone") },
     { id: "recap", title: "Weekly recap to the CRO", line: "Send the recap Hunter drafted", short: `+${lift}% pipeline per AE · 64% task completion`, lane: "approve", who: "Hunter", when: "Fri", action: "Send recap",
