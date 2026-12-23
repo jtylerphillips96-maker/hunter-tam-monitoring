@@ -73,6 +73,29 @@ Run from `4. Prototype/`:
 ## Terminology
 See `0. System/knowledge.md`. Key terms: **TAM**, **signal**, **pull vs push**, **pass-through enrichment**, **flex credits**, **Data Gateway**, **SDR / full-cycle AE / closing AE**.
 
+## Session Retros
+After a session has had no activity for a day, write a short retro: what worked, what Tyler corrected, and the rules below. Add new rules here, newest retro first, and keep `0. System/lessons.md` in sync. A daily scheduled task (`session-retro`) does this automatically.
+
+### Retro · 2026-12-23 · final passes on the prototype, one-pager and skill file
+**What worked:** short rounds of feedback, edit, check and publish; consistency sweeps across all deliverables; checking the PDF export after every Doc change; logging every call in `decisions.md`.
+
+**Rules learned:**
+- **Keep the four deliverables in lockstep.** The prototype, the one-pager (repo copy and Google Doc), `SKILL.md` and `evals/` must say the same thing. After any change, search all four for the old wording (and the public source, which reviewers can read) and fix every hit in the same round.
+- **Tyler edits the Google Doc directly, sometimes mid-turn.** Before writing, re-read the Doc and diff it against the repo copy. Fold his edits into `one-pager.md` and never overwrite them. Replace only the paragraphs that change, with a revision check. If his text looks half-typed, leave it and say so.
+- **The one-pager is strictly one page.** Export the PDF after every Doc edit and count the pages. Trim wording before touching layout.
+- **Changing the font in the Docs API clears bold** (a 400 weight overrides it). Re-apply bold after any font change and check the PDF.
+- **The one-pager describes the skill, not the demo.** Don't present prototype mock numbers as facts. Every number shows its math or carries `[assumption]`.
+- **Signals, as Tyler designed them:** look at the 90 days before each won deal's sales cycle started (a representative sample if there are many wins); Salesforce pays for the one-time history pull as a free preview. A model finds the signals and combinations that predict a win, and rates each account **High (act now), Medium (act soon) or Low (watch)**. No numeric score is shown to anyone. Track precision and recall, favoring recall on High (≥80% on closed-won). Retrain monthly from a retro on every win. Hiring surges are rated by the model, not fixed thresholds.
+- **Signals are set and billed for the org, never per AE.** Every vendor charges Flex Credits, and the cost stays lean (cut volume, not prices).
+- **Never auto-approve messages to new contacts.** Auto-approve covers only follow-ups to existing contacts, offered after a rep completes several tasks of the same type, and RevOps approves it.
+- **Fixture data must not contradict itself.** The same person or account can't tell two different stories in different places.
+- **Each round ships to the public production URL.** Vercel preview links need a login, so reviewers can't open them.
+- **Ask before every commit and push.** Commit only files this session changed.
+- **Keep scratch work in the scratchpad.** A helper script once wrote its output into the repo.
+- **Write in Tyler's voice:** sections as short prose paragraphs, each opening with a bold label and ending on a bold takeaway; plain words, no jargon.
+
+**Open items:** restructure `SKILL.md` around the public Apollo plug-in's skill patterns (a trigger-style description, ground rules, numbered steps, references loaded on demand); the trailing comma in the Doc's Out of scope line.
+
 ## Workflow Orchestration
 1. **Plan mode** for any non-trivial task (3+ steps). If something goes sideways, stop and re-plan.
 2. **Subagents** for research and parallel analysis, to keep the main context clean.

@@ -36,3 +36,8 @@
 - **Signals are org-level**: frame signal cost and setup for the whole org, never per AE. Only contact enrichment comes out of an AE's cap.
 - **Show every number's math where it appears** (e.g., the ~$600K naive cost): Tyler will ask where it came from.
 - **Fixture people must not contradict each other**: a person in a live card can't also appear in the closed-won table with a different story.
+- **Deliverables in lockstep**: the prototype, one-pager (repo + Doc), SKILL.md and evals drifted apart between rounds. → After every change, search all four for the old wording and fix every hit in the same round.
+- **Tyler edits the Doc live**: a full replace would overwrite his edits. → Re-read and diff before writing; replace only changed paragraphs with a revision check; fold his edits into the repo copy.
+- **Docs API font changes clear bold**: setting Calibri at weight 400 removed all bold. → Re-apply bold after any font change; check the PDF export.
+- **No numeric scores for users**: Tyler wants High (act now) / Medium (act soon) / Low (watch) from a model trained on wins, favoring recall. → Never expose points or thresholds.
+- **New contacts are never auto-approved**: two prototype auto-approve types messaged new people. → Auto-approve only follow-ups to existing contacts, and only with RevOps' approval.
